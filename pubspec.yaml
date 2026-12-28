@@ -8,7 +8,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  tasukami_core: ^0.1.1
+  tasukami_core: ^0.1.2
   path_provider: ^2.1.6
   path: ^1.9.1
   flutter_riverpod: ^3.5.0

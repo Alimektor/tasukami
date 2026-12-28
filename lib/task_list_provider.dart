@@ -98,5 +98,6 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
 String messageOf(Object error) => switch (error) {
   TaskConflictException(:final message) => message,
   ArgumentError(:final message) => 'Invalid task: $message',
+  FormatException(:final message) => message,
   _ => '$error',
 };

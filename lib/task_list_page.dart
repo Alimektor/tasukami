@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/edit_task_dialog.dart';
+import 'package:tasukami/filter_bar.dart';
+import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami/task_tile.dart';
 import 'package:tasukami_core/tasukami_core.dart';
@@ -35,7 +37,13 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
     super.dispose();
   }
 
-  Future<void> _refresh() async => _showError(await _tasks.refresh());
+  Future<void> _refresh() async {
+    final (tasksError, filtersError) = await (
+      _tasks.refresh(),
+      ref.read(savedFiltersProvider.notifier).refresh(),
+    ).wait;
+    _showError(tasksError ?? filtersError);
+  }
 
   Future<void> _toggle(TaskEntry entry) async =>
       _showError(await _tasks.toggle(entry));
@@ -112,13 +120,18 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
     return Column(
       children: [
         Padding(padding: const EdgeInsets.all(16), child: _buildNewTask()),
-        Expanded(child: _buildList(ref.watch(sortedTasksProvider))),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: FilterBar(),
+        ),
+        Expanded(child: _buildList(ref.watch(visibleTasksProvider))),
       ],
     );
   }
 
   Widget _buildNewTask() {
     return TextField(
+      key: const ValueKey('new task'),
       controller: _newTask,
       focusNode: _newTaskFocus,
       onSubmitted: (_) => _add(),
@@ -135,7 +148,10 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
   }
 
   Widget _buildList(List<TaskEntry> entries) {
-    if (entries.isEmpty) return const Center(child: Text('No tasks'));
+    if (entries.isEmpty) {
+      final isFiltered = ref.watch(filterProvider).filter != null;
+      return Center(child: Text(isFiltered ? 'No matching tasks' : 'No tasks'));
+    }
     return ListView.builder(
       itemCount: entries.length,
       itemBuilder: (context, index) {

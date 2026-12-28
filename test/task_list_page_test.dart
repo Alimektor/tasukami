@@ -10,7 +10,10 @@ void main() {
     final store = MemoryTaskStore(text);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [taskStoreProvider.overrideWith((ref) => store)],
+        overrides: [
+          taskStoreProvider.overrideWith((ref) => store),
+          configStoreProvider.overrideWith((ref) => MemoryTaskStore()),
+        ],
         child: const TasukamiApp(),
       ),
     );
@@ -19,7 +22,7 @@ void main() {
   }
 
   Future<void> add(WidgetTester tester, String line) async {
-    await tester.enterText(find.byType(TextField), line);
+    await tester.enterText(find.byKey(const ValueKey('new task')), line);
     await tester.tap(find.byTooltip('Add'));
     await tester.pumpAndSettle();
   }

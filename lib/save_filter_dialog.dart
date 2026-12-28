@@ -1,0 +1,66 @@
+import 'package:flutter/material.dart';
+
+/// Asks for a name of a filter and saves it.
+///
+/// Stays open with the error if saving fails.
+class SaveFilterDialog extends StatefulWidget {
+  final String name;
+  final String query;
+
+  /// Saves the filter. Returns an error message, or `null`.
+  final Future<String?> Function(String name) onSave;
+
+  const SaveFilterDialog({
+    super.key,
+    required this.name,
+    required this.query,
+    required this.onSave,
+  });
+
+  @override
+  State<SaveFilterDialog> createState() => _SaveFilterDialogState();
+}
+
+class _SaveFilterDialogState extends State<SaveFilterDialog> {
+  late String _name = widget.name;
+  String? _error;
+
+  Future<void> _save() async {
+    final error = await widget.onSave(_name);
+    // The user could close the dialog in the meantime.
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    if (error == null) {
+      Navigator.pop(context);
+    } else {
+      setState(() => _error = error);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Save filter'),
+      content: TextFormField(
+        initialValue: _name,
+        autofocus: true,
+        decoration: InputDecoration(
+          labelText: 'Name',
+          helperText:
+              '${widget.query}\nA filter with the same name is replaced.',
+          helperMaxLines: 5,
+          errorText: _error,
+          errorMaxLines: 5,
+        ),
+        onChanged: (value) => _name = value,
+        onEditingComplete: _save,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(onPressed: _save, child: const Text('Save')),
+      ],
+    );
+  }
+}

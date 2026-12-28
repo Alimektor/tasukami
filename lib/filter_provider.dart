@@ -1,0 +1,77 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tasukami/task_list_provider.dart';
+import 'package:tasukami/task_store_provider.dart';
+import 'package:tasukami_core/tasukami_core.dart';
+
+/// What the user typed, and the filter that is used now.
+///
+/// If the [query] is not finished yet or is invalid, there is an [error], and
+/// the previous [filter] is still used. The [filter] is `null` if all tasks
+/// are shown, including completed ones.
+typedef FilterState = ({String query, TaskFilter? filter, String? error});
+
+final filterProvider = NotifierProvider<FilterNotifier, FilterState>(
+  FilterNotifier.new,
+);
+
+class FilterNotifier extends Notifier<FilterState> {
+  @override
+  FilterState build() => (query: '', filter: null, error: null);
+
+  void setQuery(String query) {
+    if (query.trim().isEmpty) {
+      state = (query: query, filter: null, error: null);
+      return;
+    }
+    try {
+      final filter = TaskFilter.parse(query);
+      state = (query: query, filter: filter, error: null);
+    } on FormatException catch (error) {
+      state = (query: query, filter: state.filter, error: error.message);
+    }
+  }
+}
+
+/// Sorted tasks that match the current filter.
+final visibleTasksProvider = Provider<List<TaskEntry>>((ref) {
+  final entries = ref.watch(sortedTasksProvider);
+  final filter = ref.watch(filterProvider.select((state) => state.filter));
+  return filter == null ? entries : filter.select(entries);
+});
+
+final savedFiltersProvider =
+    AsyncNotifierProvider<SavedFiltersNotifier, List<SavedFilter>>(
+      SavedFiltersNotifier.new,
+      retry: neverRetry,
+    );
+
+/// Changes saved filters.
+///
+/// Methods return a message for the user if they failed, or `null` otherwise.
+class SavedFiltersNotifier extends AsyncNotifier<List<SavedFilter>> {
+  @override
+  Future<List<SavedFilter>> build() async => (await _open()).filters;
+
+  /// Reads filters again, because another program could change them.
+  Future<String?> refresh() => _run((saved) async {});
+
+  Future<String?> save(String name, String query) =>
+      _run((saved) => saved.save(name, query));
+
+  Future<String?> remove(String name) => _run((saved) => saved.remove(name));
+
+  Future<SavedFilters> _open() async =>
+      SavedFilters.open(await ref.read(configStoreProvider.future));
+
+  // The file is small, so it is simply opened every time.
+  Future<String?> _run(Future<void> Function(SavedFilters saved) action) async {
+    try {
+      final saved = await _open();
+      await action(saved);
+      if (ref.mounted) state = AsyncData(saved.filters);
+      return null;
+    } catch (error) {
+      return messageOf(error);
+    }
+  }
+}

@@ -9,7 +9,10 @@ void main() {
   testWidgets('Check if app starts', (WidgetTester tester) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [taskStoreProvider.overrideWith((ref) => MemoryTaskStore())],
+        overrides: [
+          taskStoreProvider.overrideWith((ref) => MemoryTaskStore()),
+          configStoreProvider.overrideWith((ref) => MemoryTaskStore()),
+        ],
         child: const TasukamiApp(),
       ),
     );

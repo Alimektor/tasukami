@@ -10,12 +10,33 @@ import 'package:tasukami_core/tasukami_core_io.dart';
 /// This is the same file as in `tasu` on desktop, and TODO.txt in the private
 /// directory of the application on mobile.
 final taskStoreProvider = FutureProvider<TaskStore>((ref) async {
-  if (Platform.isMacOS || Platform.isLinux || Platform.isWindows) {
-    return FileTaskStore.fromPath(todoPathOf(Platform.environment));
-  }
-  final directory = await getApplicationSupportDirectory();
-  return FileTaskStore.fromPath('${directory.path}/TODO.txt');
+  return FileTaskStore.fromPath(
+    _isDesktop
+        ? todoPathOf(Platform.environment)
+        : await _privatePathOf('TODO.txt'),
+  );
 }, retry: neverRetry);
+
+/// The config with saved filters. It is shared with `tasu` on desktop.
+final configStoreProvider = FutureProvider<TaskStore>((ref) async {
+  if (!_isDesktop) {
+    return FileTaskStore.fromPath(await _privatePathOf('config.toml'));
+  }
+  // Otherwise a new config would have only filters and no "todo_file".
+  TasukamiConfig.createDefault(Platform.environment);
+  return FileTaskStore.fromPath(
+    TasukamiConfig.pathOf(Platform.environment) ?? _failNoHome(),
+  );
+}, retry: neverRetry);
+
+final bool _isDesktop =
+    Platform.isMacOS || Platform.isLinux || Platform.isWindows;
+
+Future<String> _privatePathOf(String name) async =>
+    p.join((await getApplicationSupportDirectory()).path, name);
+
+Never _failNoHome() =>
+    throw const ConfigException('The home directory is not found');
 
 /// Returns the path to the file with tasks on desktop.
 ///
@@ -24,10 +45,7 @@ final taskStoreProvider = FutureProvider<TaskStore>((ref) async {
 ///
 /// Throws a [ConfigException] if the config is invalid.
 String todoPathOf(Map<String, String> environment) {
-  final configPath = TasukamiConfig.pathOf(environment);
-  if (configPath == null) {
-    throw const ConfigException('The home directory is not found');
-  }
+  final configPath = TasukamiConfig.pathOf(environment) ?? _failNoHome();
   return TasukamiConfig.load(environment).todoFile ??
       p.join(p.dirname(configPath), 'TODO.txt');
 }

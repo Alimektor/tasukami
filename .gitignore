@@ -110,6 +110,7 @@ Thumbs.db
 
 # Pub-specific
 pubspec.lock
+pubspec_overrides.yaml
 
 # Coverage
 coverage/
