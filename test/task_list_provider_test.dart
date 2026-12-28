@@ -1,9 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tasukami/config.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami/task_store_provider.dart';
-import 'package:tasukami_core/tasukami_core.dart';
+import 'package:tasukami_core/tasukami_core_io.dart';
 
 void main() {
   late MemoryTaskStore store;
