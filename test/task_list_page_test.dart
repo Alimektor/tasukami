@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tasukami/main.dart';
+import 'package:tasukami/task_store_provider.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 void main() {
   Future<MemoryTaskStore> open(WidgetTester tester, [String? text]) async {
     final store = MemoryTaskStore(text);
-    await tester.pumpWidget(TasukamiApp(openStore: () async => store));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [taskStoreProvider.overrideWith((ref) => store)],
+        child: const TasukamiApp(),
+      ),
+    );
     await tester.pumpAndSettle();
     return store;
   }
@@ -93,14 +100,57 @@ void main() {
   });
 
   testWidgets('can open the list again after an error', (tester) async {
-    final store = MemoryTaskStore('<<<<<<< HEAD\n');
-    await tester.pumpWidget(TasukamiApp(openStore: () async => store));
-    await tester.pumpAndSettle();
+    final store = await open(tester, '<<<<<<< HEAD\n');
     expect(find.textContaining('merge conflict'), findsOneWidget);
 
     store.text = 'Buy milk\n';
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(find.text('Buy milk'), findsOneWidget);
+  });
+
+  testWidgets('keeps the text if an edit fails', (tester) async {
+    final store = await open(tester, 'Buy milk\n');
+    await tester.tap(find.text('Buy milk'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField), '<<<<<<< x');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Invalid task'), findsOneWidget);
+
+    store.text = 'Buy bread\n';
+    await tester.enterText(find.byType(TextFormField), 'Buy milk @shop');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('changed or removed'), findsOneWidget);
+    expect(find.text('Buy milk @shop'), findsOneWidget);
+    expect(store.text, 'Buy bread\n');
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Buy bread'), findsOneWidget);
+  });
+
+  testWidgets('reads tasks again when resumed', (tester) async {
+    final store = await open(tester, '<<<<<<< HEAD\n');
+    // The first time after an error, the second one after a change.
+    for (final task in ['Buy milk', 'Buy bread']) {
+      store.text = '$task\n';
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(find.text(task), findsOneWidget);
+    }
+  });
+
+  testWidgets('ignores a double tap on a checkbox', (tester) async {
+    await open(tester, 'Buy milk\n');
+    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.byType(Checkbox));
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsNothing);
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
   });
 }

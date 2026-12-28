@@ -1,0 +1,102 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tasukami/task_store_provider.dart';
+import 'package:tasukami_core/tasukami_core.dart';
+
+/// Tasks in the order of lines in the file.
+final taskListProvider =
+    AsyncNotifierProvider<TaskListNotifier, List<TaskEntry>>(
+      TaskListNotifier.new,
+      retry: neverRetry,
+    );
+
+/// Pending tasks, the nearest due date first, and then completed ones.
+final sortedTasksProvider = Provider<List<TaskEntry>>((ref) {
+  final entries = ref.watch(taskListProvider).value ?? const <TaskEntry>[];
+  return [...entries.pending.sortedByDue(), ...entries.completed];
+});
+
+/// Changes tasks.
+///
+/// Methods do not throw. They return a message for the user if a change
+/// failed, or `null` otherwise. Call them only when tasks are loaded, except
+/// for [refresh].
+class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
+  final Set<TaskEntry> _toggled = {};
+  late TaskService _service;
+
+  @override
+  Future<List<TaskEntry>> build() async {
+    final store = await ref.watch(taskStoreProvider.future);
+    _service = await TaskService.open(store);
+    return _service.entries;
+  }
+
+  /// Reads tasks again, because another program could change them.
+  ///
+  /// If they could not be loaded before, also looks for the file again. If
+  /// this fails, the error is in the state.
+  Future<String?> refresh() async {
+    if (state.hasValue) return _run((service) => service.refresh());
+    if (state.isLoading) return null;
+    ref.invalidate(taskStoreProvider);
+    ref.invalidateSelf();
+    return null;
+  }
+
+  /// Adds a task from a [line] in the TODO.txt format.
+  Future<String?> add(String line) =>
+      _run((service) => service.add(TaskItem.parse(line)));
+
+  /// Replaces the task of [entry] with the one from [line].
+  Future<String?> edit(TaskEntry entry, String line) =>
+      _run((service) => service.update(entry, TaskItem.parse(line)));
+
+  Future<String?> remove(TaskEntry entry) =>
+      _run((service) => service.remove(entry));
+
+  /// Completes a pending task or restores a completed one.
+  ///
+  /// Does nothing if [entry] is being changed or has just been changed here,
+  /// e.g., by the first tap of a double one.
+  Future<String?> toggle(TaskEntry entry) async {
+    if (!state.requireValue.contains(entry)) return null;
+    if (!_toggled.add(entry)) return null;
+    final isCompleted = entry.task.completion == Completion.completed;
+    try {
+      return await _run(
+        (service) =>
+            isCompleted ? service.uncomplete(entry) : service.complete(entry),
+      );
+    } finally {
+      _toggled.remove(entry);
+    }
+  }
+
+  Future<String?> _run(
+    Future<void> Function(TaskService service) action,
+  ) async {
+    String? message;
+    try {
+      await action(_service);
+    } catch (error) {
+      message = messageOf(error);
+      if (error is TaskConflictException) {
+        // Show the current tasks, so that the user can try again.
+        try {
+          await _service.refresh();
+        } catch (_) {
+          // The original error is more important.
+        }
+      }
+    }
+    if (ref.mounted) state = AsyncData(_service.entries);
+    return message;
+  }
+}
+
+/// Returns the text of [error] for the user.
+String messageOf(Object error) => switch (error) {
+  TaskConflictException(:final message) => message,
+  ArgumentError(:final message) => 'Invalid task: $message',
+  _ => '$error',
+};
