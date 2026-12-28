@@ -1,0 +1,106 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tasukami/main.dart';
+import 'package:tasukami_core/tasukami_core.dart';
+
+void main() {
+  Future<MemoryTaskStore> open(WidgetTester tester, [String? text]) async {
+    final store = MemoryTaskStore(text);
+    await tester.pumpWidget(TasukamiApp(openStore: () async => store));
+    await tester.pumpAndSettle();
+    return store;
+  }
+
+  Future<void> add(WidgetTester tester, String line) async {
+    await tester.enterText(find.byType(TextField), line);
+    await tester.tap(find.byTooltip('Add'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('shows an empty list', (tester) async {
+    await open(tester);
+    expect(find.text('No tasks'), findsOneWidget);
+  });
+
+  testWidgets('adds a task', (tester) async {
+    final store = await open(tester);
+    await add(tester, '(A) Call mom +family @phone');
+
+    expect(store.text?.trim(), '(A) Call mom +family @phone');
+    expect(find.text('Call mom'), findsOneWidget);
+    expect(find.text('(A) +family @phone'), findsOneWidget);
+  });
+
+  testWidgets('keeps the text of a rejected task', (tester) async {
+    final store = await open(tester);
+    await add(tester, '<<<<<<< x');
+
+    expect(store.text, isNull);
+    expect(find.textContaining('Invalid task'), findsOneWidget);
+    expect(find.text('<<<<<<< x'), findsOneWidget);
+  });
+
+  testWidgets('sorts by due date, completed tasks last', (tester) async {
+    await open(tester, 'x Done\nLater due:2099-02-01\nSoon due:2099-01-01\n');
+
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('Soon'), lessThan(top('Later')));
+    expect(top('Later'), lessThan(top('Done')));
+  });
+
+  testWidgets('completes and restores a task', (tester) async {
+    final store = await open(tester, 'Buy milk\n');
+
+    await tester.tap(find.byType(Checkbox));
+    await tester.pumpAndSettle();
+    expect(store.text, 'x ${TaskDate(DateTime.now())} Buy milk\n');
+
+    await tester.tap(find.byType(Checkbox));
+    await tester.pumpAndSettle();
+    expect(store.text, 'Buy milk\n');
+  });
+
+  testWidgets('edits a task', (tester) async {
+    final store = await open(tester, 'Buy milk\nRead\n');
+
+    await tester.tap(find.text('Buy milk'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'Buy bread @shop');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(store.text, 'Buy bread @shop\nRead\n');
+  });
+
+  testWidgets('deletes a task', (tester) async {
+    final store = await open(tester, 'Buy milk\nRead\n');
+
+    await tester.tap(find.text('Buy milk'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(store.text, 'Read\n');
+  });
+
+  testWidgets('reports a change by another program', (tester) async {
+    final store = await open(tester, 'Buy milk\n');
+    store.text = 'Buy bread\n';
+
+    await tester.tap(find.byType(Checkbox));
+    await tester.pumpAndSettle();
+    expect(store.text, 'Buy bread\n');
+    expect(find.textContaining('changed or removed'), findsOneWidget);
+    expect(find.text('Buy bread'), findsOneWidget);
+  });
+
+  testWidgets('can open the list again after an error', (tester) async {
+    final store = MemoryTaskStore('<<<<<<< HEAD\n');
+    await tester.pumpWidget(TasukamiApp(openStore: () async => store));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('merge conflict'), findsOneWidget);
+
+    store.text = 'Buy milk\n';
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.text('Buy milk'), findsOneWidget);
+  });
+}
