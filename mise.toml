@@ -1,0 +1,47 @@
+[tasks.build]
+description = "Build the application for an OS (the current one by default)"
+usage = '''
+arg "[os]" help="Target OS" {
+  choices "macos" "linux" "windows" "android" "ios"
+}
+'''
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+
+fail() {
+    echo "build: ${1}" >&2
+    exit 1
+}
+
+case "$(uname -s)" in
+    Darwin) current_os=macos ;;
+    Linux) current_os=linux ;;
+    MINGW* | MSYS* | CYGWIN*) current_os=windows ;;
+    *) fail "unknown OS: $(uname -s)" ;;
+esac
+os="${usage_os:-${current_os}}"
+
+# Flutter can build for Android on any OS, but not for the others.
+case "${os}" in
+    android) required_os="${current_os}" ;;
+    ios) required_os=macos ;;
+    *) required_os="${os}" ;;
+esac
+if [[ "${current_os}" != "${required_os}" ]]; then
+    fail "the application for ${os} can be built only on ${required_os}"
+fi
+
+case "${os}" in
+    macos)
+        # Flutter 3.44 can not check a build for two architectures with lipo
+        # from Xcode 27, so only the current one is built.
+        FLUTTER_XCODE_ARCHS="$(uname -m)" flutter build macos --release
+        ;;
+    linux) flutter build linux --release ;;
+    windows) flutter build windows --release ;;
+    android) flutter build apk --release ;;
+    # The result must be signed before it is installed on a device.
+    ios) flutter build ios --release --no-codesign ;;
+esac
+'''
