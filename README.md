@@ -11,3 +11,5 @@ Saved filters are shared with `tasu` on desktop: they are in the `[filters]` tab
 ## Design
 
 Colors are from [Catppuccin](https://catppuccin.com/palette): Mocha in the dark theme and Latte in the light one. The rules are in [DESIGN.md](DESIGN.md).
+
+The icon is drawn from the same cat as in the application: `tool/make_icons.sh`.
