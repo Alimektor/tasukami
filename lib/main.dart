@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tasukami/app_theme.dart';
 import 'package:tasukami/task_list_page.dart';
 
 void main() {
@@ -14,11 +15,8 @@ class TasukamiApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Tasukami',
-      theme: ThemeData(colorSchemeSeed: Colors.blue),
-      darkTheme: ThemeData(
-        colorSchemeSeed: Colors.blue,
-        brightness: Brightness.dark,
-      ),
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
       home: const TaskListPage(),
     );
   }

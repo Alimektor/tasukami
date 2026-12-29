@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tasukami/cat.dart';
 import 'package:tasukami/main.dart';
+import 'package:tasukami/paw_checkbox.dart';
 import 'package:tasukami/task_store_provider.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
@@ -30,6 +32,10 @@ void main() {
   testWidgets('shows an empty list', (tester) async {
     await open(tester);
     expect(find.text('No tasks'), findsOneWidget);
+    expect(
+      tester.widgetList<Cat>(find.byType(Cat)).map((cat) => cat.mood),
+      everyElement(CatMood.asleep),
+    );
   });
 
   testWidgets('adds a task', (tester) async {
@@ -38,7 +44,9 @@ void main() {
 
     expect(store.text?.trim(), '(A) Call mom +family @phone');
     expect(find.text('Call mom'), findsOneWidget);
-    expect(find.text('(A) +family @phone'), findsOneWidget);
+    for (final detail in ['A', '+family', '@phone']) {
+      expect(find.text(detail), findsOneWidget);
+    }
   });
 
   testWidgets('keeps the text of a rejected task', (tester) async {
@@ -61,11 +69,11 @@ void main() {
   testWidgets('completes and restores a task', (tester) async {
     final store = await open(tester, 'Buy milk\n');
 
-    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.byType(PawCheckbox));
     await tester.pumpAndSettle();
     expect(store.text, 'x ${TaskDate(DateTime.now())} Buy milk\n');
 
-    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.byType(PawCheckbox));
     await tester.pumpAndSettle();
     expect(store.text, 'Buy milk\n');
   });
@@ -75,10 +83,29 @@ void main() {
 
     await tester.tap(find.text('Buy milk'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), 'Buy bread @shop');
+    await tester.enterText(
+      find.byKey(const ValueKey('edit text')),
+      'Buy bread @shop',
+    );
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(store.text, 'Buy bread @shop\nRead\n');
+  });
+
+  testWidgets('changes a priority and a due date', (tester) async {
+    final store = await open(tester, 'Buy milk due:2020-01-01 est:5m\n');
+    expect(find.textContaining('Overdue'), findsOneWidget);
+    expect(find.text('est:5m'), findsOneWidget);
+
+    await tester.tap(find.text('Buy milk'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Tomorrow'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'B'));
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final tomorrow = TaskDate(DateTime.now()).addDays(1);
+    expect(store.text, '(B) Buy milk est:5m due:$tomorrow\n');
+    expect(find.textContaining('Upcoming'), findsOneWidget);
   });
 
   testWidgets('deletes a task', (tester) async {
@@ -89,13 +116,17 @@ void main() {
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
     expect(store.text, 'Read\n');
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(store.text, 'Read\nBuy milk\n');
   });
 
   testWidgets('reports a change by another program', (tester) async {
     final store = await open(tester, 'Buy milk\n');
     store.text = 'Buy bread\n';
 
-    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.byType(PawCheckbox));
     await tester.pumpAndSettle();
     expect(store.text, 'Buy bread\n');
     expect(find.textContaining('changed or removed'), findsOneWidget);
@@ -117,13 +148,19 @@ void main() {
     await tester.tap(find.text('Buy milk'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextFormField), '<<<<<<< x');
+    await tester.enterText(
+      find.byKey(const ValueKey('edit text')),
+      '<<<<<<< x',
+    );
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(find.textContaining('Invalid task'), findsOneWidget);
 
     store.text = 'Buy bread\n';
-    await tester.enterText(find.byType(TextFormField), 'Buy milk @shop');
+    await tester.enterText(
+      find.byKey(const ValueKey('edit text')),
+      'Buy milk @shop',
+    );
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.textContaining('changed or removed'), findsOneWidget);
@@ -150,10 +187,10 @@ void main() {
 
   testWidgets('ignores a double tap on a checkbox', (tester) async {
     await open(tester, 'Buy milk\n');
-    await tester.tap(find.byType(Checkbox));
-    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.byType(PawCheckbox));
+    await tester.tap(find.byType(PawCheckbox));
     await tester.pumpAndSettle();
     expect(find.byType(SnackBar), findsNothing);
-    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+    expect(tester.widget<PawCheckbox>(find.byType(PawCheckbox)).value, isTrue);
   });
 }

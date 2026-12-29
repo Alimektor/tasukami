@@ -78,7 +78,6 @@ class _FilterBarState extends ConsumerState<FilterBar> {
           onChanged: ref.read(filterProvider.notifier).setQuery,
           decoration: InputDecoration(
             isDense: true,
-            border: const OutlineInputBorder(),
             prefixIcon: const Icon(Icons.search),
             hintText: 'Search or filter: (today | overdue) & @work',
             errorText: error,

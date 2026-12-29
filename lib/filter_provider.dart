@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/task_list_provider.dart';
+import 'package:tasukami/task_sections.dart';
 import 'package:tasukami/task_store_provider.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
@@ -38,6 +39,11 @@ final visibleTasksProvider = Provider<List<TaskEntry>>((ref) {
   final filter = ref.watch(filterProvider.select((state) => state.filter));
   return filter == null ? entries : filter.select(entries);
 });
+
+/// [visibleTasksProvider] by due date.
+final sectionsProvider = Provider<List<TaskSection>>(
+  (ref) => sectionsOf(ref.watch(visibleTasksProvider)),
+);
 
 final savedFiltersProvider =
     AsyncNotifierProvider<SavedFiltersNotifier, List<SavedFilter>>(

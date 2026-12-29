@@ -7,3 +7,7 @@
 The field above the list searches tasks and filters them, similar to Todoist: `(today | overdue) & @work & !+home`. All conditions are described in [tasukami_core](https://pub.dev/packages/tasukami_core). Completed tasks are shown only if the filter contains `done` or `all`.
 
 Saved filters are shared with `tasu` on desktop: they are in the `[filters]` table of `config.toml`.
+
+## Design
+
+Colors are from [Catppuccin](https://catppuccin.com/palette): Mocha in the dark theme and Latte in the light one. The rules are in [DESIGN.md](DESIGN.md).

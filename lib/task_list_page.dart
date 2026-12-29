@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tasukami/edit_task_dialog.dart';
+import 'package:tasukami/cat.dart';
+import 'package:tasukami/edit_task_sheet.dart';
 import 'package:tasukami/filter_bar.dart';
 import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/task_list_provider.dart';
+import 'package:tasukami/task_sections.dart';
 import 'package:tasukami/task_tile.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
@@ -61,70 +63,95 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
   }
 
   void _edit(TaskEntry entry) {
-    showDialog<void>(
+    showModalBottomSheet<void>(
       context: context,
-      builder: (context) => EditTaskDialog(
-        line: entry.line,
-        onSave: (line) => _tasks.edit(entry, line),
-        onDelete: () => _tasks.remove(entry),
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) => EditTaskSheet(
+        task: entry.task,
+        onSave: (task) => _tasks.edit(entry, '$task'),
+        onDelete: () => _delete(entry),
       ),
     );
   }
 
+  Future<String?> _delete(TaskEntry entry) async {
+    final error = await _tasks.remove(entry);
+    if (error == null) {
+      _show(
+        SnackBar(
+          content: const Text('Task deleted'),
+          persist: false,
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () async => _showError(await _tasks.add(entry.line)),
+          ),
+        ),
+      );
+    }
+    return error;
+  }
+
   void _showError(String? message) {
-    if (message == null || !mounted) return;
+    if (message != null) _show(SnackBar(content: Text(message)));
+  }
+
+  void _show(SnackBar snackBar) {
+    if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(snackBar);
   }
 
   @override
   Widget build(BuildContext context) {
     final tasks = ref.watch(taskListProvider);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Tasukami'),
-        actions: [
-          IconButton(
-            tooltip: 'Refresh',
-            onPressed: tasks.hasValue ? _refresh : null,
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
-      ),
       body: SafeArea(
-        child: switch (tasks) {
-          AsyncValue(hasValue: true) => _buildTasks(),
-          AsyncValue(isLoading: true) => const Center(
-            child: CircularProgressIndicator(),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: switch (tasks) {
+              AsyncValue(hasValue: true, :final value) => _buildTasks(value!),
+              AsyncValue(isLoading: true) => const CatMessage(
+                mood: CatMood.asleep,
+                title: 'Loading tasks',
+              ),
+              AsyncValue(:final error) => CatMessage(
+                mood: CatMood.worried,
+                title: 'Could not load tasks',
+                text: messageOf(error!),
+                action: FilledButton(
+                  onPressed: _refresh,
+                  child: const Text('Try again'),
+                ),
+              ),
+            },
           ),
-          AsyncValue(:final error) => _buildError(messageOf(error!)),
-        },
+        ),
       ),
     );
   }
 
-  Widget _buildError(String message) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(message, textAlign: TextAlign.center),
-          TextButton(onPressed: _refresh, child: const Text('Try again')),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTasks() {
+  Widget _buildTasks(List<TaskEntry> entries) {
     return Column(
       children: [
-        Padding(padding: const EdgeInsets.all(16), child: _buildNewTask()),
+        _Header(
+          entries: entries,
+          actions: [
+            IconButton(
+              tooltip: 'Refresh',
+              onPressed: _refresh,
+              icon: const Icon(Icons.refresh),
+            ),
+          ],
+        ),
         const Padding(
-          padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+          padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: FilterBar(),
         ),
-        Expanded(child: _buildList(ref.watch(visibleTasksProvider))),
+        Expanded(child: _buildList(ref.watch(sectionsProvider))),
+        Padding(padding: const EdgeInsets.all(16), child: _buildNewTask()),
       ],
     );
   }
@@ -134,10 +161,10 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
       key: const ValueKey('new task'),
       controller: _newTask,
       focusNode: _newTaskFocus,
-      onSubmitted: (_) => _add(),
+      // Unlike onSubmitted, keeps the keyboard open for the next task.
+      onEditingComplete: _add,
       decoration: InputDecoration(
-        border: const OutlineInputBorder(),
-        hintText: '(A) Call mom +family @phone due:2026-12-31',
+        hintText: 'New task: (A) Buy cat food +home due:2026-12-31',
         suffixIcon: IconButton(
           tooltip: 'Add',
           onPressed: _add,
@@ -147,22 +174,97 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
     );
   }
 
-  Widget _buildList(List<TaskEntry> entries) {
-    if (entries.isEmpty) {
-      final isFiltered = ref.watch(filterProvider).filter != null;
-      return Center(child: Text(isFiltered ? 'No matching tasks' : 'No tasks'));
+  Widget _buildList(List<TaskSection> sections) {
+    if (sections.isEmpty) {
+      return ref.watch(filterProvider).filter != null
+          ? const CatMessage(mood: CatMood.awake, title: 'No matching tasks')
+          : const CatMessage(
+              mood: CatMood.asleep,
+              title: 'No tasks',
+              text: 'Add the first one below. The cat can wait.',
+            );
     }
-    return ListView.builder(
-      itemCount: entries.length,
-      itemBuilder: (context, index) {
-        final entry = entries[index];
-        return TaskTile(
-          key: ValueKey(entry),
-          entry: entry,
-          onToggle: () => _toggle(entry),
-          onEdit: () => _edit(entry),
-        );
-      },
+    final titleStyle = Theme.of(context).textTheme.titleSmall
+        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
+    return CustomScrollView(
+      slivers: [
+        for (final (:title, :entries) in sections) ...[
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+            sliver: SliverToBoxAdapter(
+              child: Semantics(
+                header: true,
+                child: Text('$title · ${entries.length}', style: titleStyle),
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            sliver: SliverList.separated(
+              itemCount: entries.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              itemBuilder: (context, index) {
+                final entry = entries[index];
+                return TaskTile(
+                  key: ValueKey(entry),
+                  entry: entry,
+                  onToggle: () => _toggle(entry),
+                  onEdit: () => _edit(entry),
+                );
+              },
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  final List<TaskEntry> entries;
+  final List<Widget> actions;
+
+  const _Header({required this.entries, required this.actions});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final left = entries.pending.length;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 24, 16, 8),
+      child: Row(
+        children: [
+          Cat(
+            mood: switch (left) {
+              _ when entries.isEmpty => CatMood.asleep,
+              0 => CatMood.happy,
+              _ => CatMood.awake,
+            },
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(switch (left) {
+                  _ when entries.isEmpty => 'Tasukami',
+                  0 => 'All done',
+                  1 => '1 task left',
+                  _ => '$left tasks left',
+                }, style: theme.textTheme.headlineSmall),
+                if (entries.isNotEmpty)
+                  Text(
+                    '${entries.length - left} of ${entries.length} done',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          ...actions,
+        ],
+      ),
     );
   }
 }
