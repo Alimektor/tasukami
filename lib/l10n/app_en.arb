@@ -87,14 +87,6 @@
       }
     }
   },
-  "tasksLeft": "{count, plural, =1{1 task left} other{{count} tasks left}}",
-  "@tasksLeft": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "tasksDone": "{done} of {count} done",
   "@tasksDone": {
     "placeholders": {

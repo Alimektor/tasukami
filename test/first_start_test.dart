@@ -51,7 +51,7 @@ void main() {
     expect(mood(), CatMood.awake);
     await tester.drag(find.text('Now'), const Offset(200, 0));
     await tester.pumpAndSettle();
-    expect(find.text('All done for today  1 task left'), findsOneWidget);
+    expect(find.text('All done for today  1 of 2 done'), findsOneWidget);
     expect(mood(), CatMood.happy);
   });
 }

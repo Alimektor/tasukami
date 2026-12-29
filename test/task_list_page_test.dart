@@ -323,8 +323,7 @@ void main() {
 
   testWidgets('the header is one low line with any font', (tester) async {
     await open(tester, 'Buy milk\nRead\n');
-    final header = find.textContaining('2 tasks left');
-    expect(find.textContaining('0 of 2 done'), findsOneWidget);
+    final header = find.text('0 of 2 done');
     expect(tester.getSize(header).height, lessThanOrEqualTo(32));
     final before = tester.getTopLeft(find.byTooltip('Filter')).dy;
     expect(before, lessThan(60));

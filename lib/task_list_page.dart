@@ -311,10 +311,12 @@ class _Header extends ConsumerWidget {
     final texts = Texts.of(context);
     final left = entries.pending.length;
     final isTodayDone = left > 0 && entries.isTodayDone();
-    final details = switch (left) {
-      _ when entries.isEmpty => null,
-      _ when isTodayDone => texts.tasksLeft(left),
-      _ => texts.tasksDone(entries.length - left, entries.length),
+    final count = texts.tasksDone(entries.length - left, entries.length);
+    final (title, details) = switch (left) {
+      _ when entries.isEmpty => ('Tasukami', null),
+      0 => (texts.allDone, count),
+      _ when isTodayDone => (texts.allDoneToday, count),
+      _ => (count, null),
     };
     final hasMenu = hasButtons && !isWideWindow(context, ref);
     return Container(
@@ -338,12 +340,7 @@ class _Header extends ConsumerWidget {
             // task is completed.
             child: Text.rich(
               TextSpan(
-                text: switch (left) {
-                  _ when entries.isEmpty => 'Tasukami',
-                  0 => texts.allDone,
-                  _ when isTodayDone => texts.allDoneToday,
-                  _ => texts.tasksLeft(left),
-                },
+                text: title,
                 children: [
                   if (details != null)
                     TextSpan(
