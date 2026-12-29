@@ -76,6 +76,27 @@ void main() {
     expect(store.text, lines);
   });
 
+  testWidgets('does not return to the search field by itself', (tester) async {
+    await openApp(tester, tasks: lines);
+    bool isSearching() => tester
+        .widget<TextField>(find.byKey(const ValueKey('filter')))
+        .focusNode!
+        .hasFocus;
+    expect(isSearching(), isFalse, reason: 'the application is just open');
+    await tester.tap(find.byKey(const ValueKey('filter')));
+    await tester.pumpAndSettle();
+    expect(isSearching(), isTrue);
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNWidgets(2));
+    await press(tester, LogicalKeyboardKey.escape);
+    expect(find.byType(TextField), findsOneWidget);
+    expect(isSearching(), isFalse);
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    expect(chosen(tester), 'A', reason: 'keys still work');
+  }, variant: TargetPlatformVariant.all());
+
   testWidgets('opens pages and selects tasks', (tester) async {
     await openApp(tester, tasks: lines);
     await press(tester, LogicalKeyboardKey.keyA, withKey: control);

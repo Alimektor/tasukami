@@ -66,6 +66,11 @@ class _FilterBarState extends ConsumerState<FilterBar> {
       controller: _query,
       focusNode: ref.watch(searchFocusProvider),
       onChanged: ref.read(filterProvider.notifier).setQuery,
+      // Otherwise, on a phone the field keeps focus, and the keyboard opens again
+      // when another page is closed. Focus returns to the shortcuts.
+      onTapOutside: (_) => ref
+          .read(searchFocusProvider)
+          .unfocus(disposition: UnfocusDisposition.previouslyFocusedChild),
       decoration: InputDecoration(
         isDense: true,
         border: searchBorder,
