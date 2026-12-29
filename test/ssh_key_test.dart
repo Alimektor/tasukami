@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,10 +13,30 @@ import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/ssh_key.dart';
 import 'package:tasukami/ssh_key_field.dart';
 
-const _key =
-    '-----BEGIN OPENSSH PRIVATE KEY-----\n'
-    'YWJj\n'
-    '-----END OPENSSH PRIVATE KEY-----';
+/// Makes a text with the structure of an OpenSSH key, but without a real key.
+String _fakeKey([String cipher = 'none']) {
+  List<int> field(List<int> bytes) => [0, 0, 0, bytes.length, ...bytes];
+  final bytes = [
+    ...ascii.encode('openssh-key-v1\x00'),
+    ...field(ascii.encode(cipher)),
+    ...field(ascii.encode('none')),
+    ...field([]),
+    ...[0, 0, 0, 1],
+    ...field([
+      ...field(ascii.encode('ssh-ed25519')),
+      ...field([1, 2, 3]),
+    ]),
+    ...field(List.filled(64, 7)),
+  ];
+  final lines = RegExp('.{1,70}').allMatches(base64.encode(bytes));
+  return [
+    '-----BEGIN OPENSSH PRIVATE KEY-----',
+    for (final line in lines) line[0]!,
+    '-----END OPENSSH PRIVATE KEY-----',
+  ].join('\n');
+}
+
+final String _key = _fakeKey();
 
 class _MemorySecrets extends SecretStore {
   final Map<Secret, String> values = {};
@@ -30,19 +51,30 @@ class _MemorySecrets extends SecretStore {
 
 void main() {
   test('repairs line ends and spaces around lines', () {
-    final text = '\n  ${_key.replaceAll('\n', ' \r\n  ')}\n\n';
-    expect(parsePrivateKey(text), '$_key\n');
+    final lines = _key.split('\n');
+    final body = lines.sublist(1, lines.length - 1).join();
+    for (final text in [
+      '\n  ${_key.replaceAll('\n', ' \r\n  ')}\n\n',
+      '${lines.first}\n$body\n${lines.last}',
+      _key.replaceAll('\n', ' '),
+      _key.replaceAll('\n', '\n\n'),
+    ]) {
+      expect(parsePrivateKey(text, passphrase: ''), '$_key\n');
+    }
   });
 
   test('rejects other texts without showing them', () {
+    final lines = _key.split('\n');
     for (final (text, message) in [
       ('ssh-ed25519 YWJj me', 'public key'),
       ('YWJj', 'not a whole'),
       (_key.substring(0, 45), 'not a whole'),
       ('', 'not a whole'),
+      ('${lines.first}\nYWJj\n${lines.last}', 'damaged'),
+      ('${lines.first}\n${lines[1]}\n${lines.last}', 'damaged'),
     ]) {
       expect(
-        () => parsePrivateKey(text),
+        () => parsePrivateKey(text, passphrase: ''),
         throwsA(
           isA<FormatException>()
               .having((e) => e.message, 'message', contains(message))
@@ -50,6 +82,36 @@ void main() {
         ),
       );
     }
+  });
+
+  test('asks for a passphrase only if the key has it', () {
+    final encrypted = _fakeKey('aes256-ctr');
+    const pem =
+        '-----BEGIN RSA PRIVATE KEY-----\n'
+        'Proc-Type: 4,ENCRYPTED\n\n'
+        'YWJj\n'
+        '-----END RSA PRIVATE KEY-----';
+    for (final key in [encrypted, pem]) {
+      expect(
+        () => parsePrivateKey(key, passphrase: ''),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            contains('has a passphrase'),
+          ),
+        ),
+      );
+      expect(parsePrivateKey(key, passphrase: 'cat'), '$key\n');
+    }
+    expect(parsePrivateKey(_key, passphrase: 'cat'), '$_key\n');
+    expect(
+      () => parsePrivateKey(
+        _fakeKey('chacha20-poly1305@openssh.com'),
+        passphrase: 'cat',
+      ),
+      throwsFormatException,
+    );
   });
 
   test('finds the public part of a key', () {
@@ -61,15 +123,20 @@ void main() {
         ...['-q', '-t', type, '-N', passphrase, '-C', '', '-f', file.path],
       ]);
       expect(result.exitCode, 0, reason: '${result.stderr}');
-      final key = parsePrivateKey(file.readAsStringSync());
+      final key = parsePrivateKey(
+        file.readAsStringSync(),
+        passphrase: passphrase,
+      );
+      expect(key, file.readAsStringSync());
       expect(
         publicKeyOf(key).trim(),
         File('${file.path}.pub').readAsStringSync().trim(),
       );
     }
-    for (final text in [_key, _key.replaceAll('OPENSSH', 'RSA')]) {
-      expect(() => publicKeyOf(text), throwsFormatException);
-    }
+    expect(
+      () => publicKeyOf(_key.replaceAll('OPENSSH', 'RSA')),
+      throwsFormatException,
+    );
   });
 
   testWidgets('saves and removes a pasted key', (tester) async {
@@ -89,12 +156,18 @@ void main() {
     expect(find.textContaining('This is a public key'), findsOneWidget);
     expect(secrets.values, isEmpty);
 
-    await tester.enterText(field, _key);
+    final key = _fakeKey('aes256-ctr');
+    await tester.enterText(field, key);
+    await tester.tap(find.text('Save key'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('This key has a passphrase'), findsOneWidget);
+    expect(secrets.values, isEmpty);
+
     await tester.enterText(find.byKey(const ValueKey('passphrase')), 'cat');
     await tester.tap(find.text('Save key'));
     await tester.pumpAndSettle();
     expect(secrets.values, {
-      Secret.sshKey: '$_key\n',
+      Secret.sshKey: '$key\n',
       Secret.sshPassphrase: 'cat',
     });
     expect(field, findsNothing);

@@ -52,7 +52,7 @@ class _SshKeyFieldState extends ConsumerState<SshKeyField> {
   }
 
   Future<void> _save() => _run(() async {
-    final key = parsePrivateKey(_key.text);
+    final key = parsePrivateKey(_key.text, passphrase: _passphrase.text);
     final secrets = ref.read(secretStoreProvider);
     await secrets.write(Secret.sshPassphrase, _passphrase.text);
     await secrets.write(Secret.sshKey, key);

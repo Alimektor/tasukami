@@ -585,7 +585,12 @@ class Libgit2Backend implements GitBackend {
       );
       return (task(url, callbacks), null, null);
     } on _Failure catch (error) {
-      return (null, error.message, unknown);
+      // libssh2 has the same message for all problems with a key.
+      final message = error.message.contains('private key file')
+          ? 'the SSH key cannot be read. Its passphrase is missing or wrong, '
+                'or the key is damaged'
+          : error.message;
+      return (null, message, unknown);
     } on FormatException catch (error) {
       return (null, error.message, null);
     } finally {
