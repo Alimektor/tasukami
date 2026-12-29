@@ -39,7 +39,7 @@ void main() {
     await tap(tester, box('work'));
     expect(query(tester), '', reason: 'it is not applied yet');
     await tab(tester, 'Sort');
-    await tap(tester, find.text('by Priority'));
+    await tap(tester, find.text('Priority'));
     await tap(tester, find.text('Apply'));
 
     expect(query(tester), '!@phone & (+home | +work) sort by priority');
@@ -53,8 +53,8 @@ void main() {
 
     // Any order can be written, also the default one, and removed again.
     for (final (order, text) in [
-      ('by Due Date', ' sort by due'),
-      ('Default (by Due Date)', ''),
+      ('Due Date', ' sort by due'),
+      ('Default (Due Date)', ''),
     ]) {
       await tap(tester, find.byTooltip('Filter'));
       await tab(tester, 'Sort');
@@ -90,7 +90,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Expected ")"'), findsOneWidget);
     await tab(tester, 'Sort');
-    await tap(tester, find.text('by Priority'));
+    await tap(tester, find.text('Priority'));
     await tab(tester, 'Query');
     expect(tester.widget<TextField>(field).controller!.text, '(+a');
     final apply = find.widgetWithText(FilledButton, 'Apply');
@@ -109,7 +109,7 @@ void main() {
     expect(isChecked(tester, 'home'), isTrue);
     await tap(tester, box('work'));
     await tab(tester, 'Sort');
-    await tap(tester, find.text('by Priority'));
+    await tap(tester, find.text('Priority'));
     await tap(tester, find.text('Apply'));
     expect(query(tester), '(+home | +work) sort by priority');
     expect(
@@ -136,8 +136,8 @@ void main() {
     await tap(tester, find.byTooltip('Filter'));
     await tap(tester, box('phone'));
     await tab(tester, 'Sort');
-    expect(find.text('Default (by File Order)'), findsOneWidget);
-    await tap(tester, find.text('by Priority'));
+    expect(find.text('Default (File Order)'), findsOneWidget);
+    await tap(tester, find.text('Priority'));
     await tap(tester, find.text('Apply'));
     expect(query(tester), '@phone sort by priority');
     expect(

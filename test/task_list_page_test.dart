@@ -503,7 +503,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Sort'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('by Project'));
+    await tester.tap(find.text('Project'));
     await tester.pumpAndSettle();
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
     final rows = [

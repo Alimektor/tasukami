@@ -644,28 +644,28 @@ class TextsEn extends Texts {
   String get sort => 'Sort';
 
   @override
-  String get sortDue => 'by Due Date';
+  String get sortDue => 'Due Date';
 
   @override
-  String get sortPriority => 'by Priority';
+  String get sortPriority => 'Priority';
 
   @override
-  String get sortProject => 'by Project';
+  String get sortProject => 'Project';
 
   @override
-  String get sortContext => 'by Context';
+  String get sortContext => 'Context';
 
   @override
-  String get sortAlphabetical => 'Alphabetical';
+  String get sortText => 'Task Text';
 
   @override
-  String get sortCreated => 'by Creation Date';
+  String get sortCreated => 'Creation Date';
 
   @override
-  String get sortStart => 'by Start Date';
+  String get sortStart => 'Start Date';
 
   @override
-  String get sortFile => 'by File Order';
+  String get sortFile => 'File Order';
 
   @override
   String get detailedLayout => 'Detailed layout';
@@ -1012,7 +1012,7 @@ class TextsEn extends Texts {
 
   @override
   String get querySort =>
-      'The order, always at the end: due, priority, project, context, alphabetical, created, start, file';
+      'The order, always at the end: due, priority, project, context, text, created, start, file';
 
   @override
   String get pin => 'Pin above the list';

@@ -109,15 +109,15 @@ void main() {
     await type(tester, '@x sort by file');
     expect(shown(), ['B', 'C']);
 
-    await choose('by Priority');
+    await choose('Priority');
     expect(shown(), ['C', 'B']);
     expect(typed(tester), '@x sort by priority');
     expect(setting(), TaskSorting.due);
 
-    await type(tester, 'sort by alphabetical');
+    await type(tester, 'sort by text');
     expect(shown(), ['A', 'B', 'C'], reason: 'future tasks are still hidden');
     await type(tester, '@x');
-    await choose('by File Order');
+    await choose('File Order');
     expect(typed(tester), '@x', reason: 'the text has no order');
     expect(setting(), TaskSorting.file);
   });
@@ -188,7 +188,7 @@ void main() {
 
   testWidgets('searches in the chosen filter', (tester) async {
     config = MemoryTaskStore(
-      "[filters]\nLate = 'overdue | (A) sort by alphabetical'\nBad = 'a &'\n",
+      "[filters]\nLate = 'overdue | (A) sort by text'\nBad = 'a &'\n",
     );
     await openApp(
       tester,
@@ -216,7 +216,7 @@ void main() {
     await type(tester, '@x');
     await tester.tap(find.byTooltip('Sort'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('by Priority'));
+    await tester.tap(find.text('Priority'));
     await tester.pumpAndSettle();
     expect(typed(tester), '@x sort by priority');
     expect(shown(), ['C', 'B']);
@@ -248,7 +248,7 @@ void main() {
 
     await openMenu(tester);
     await choose(tester, row('Late'), 'Edit in Smart Filter');
-    expect(typed(tester), 'overdue | (A) sort by alphabetical');
+    expect(typed(tester), 'overdue | (A) sort by text');
     expect(chip, findsNothing);
 
     await type(tester, '');

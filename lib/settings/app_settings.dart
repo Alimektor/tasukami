@@ -195,7 +195,7 @@ abstract final class AppSettings {
       TaskSorting.priority: (texts) => texts.sortPriority,
       TaskSorting.project: (texts) => texts.sortProject,
       TaskSorting.context: (texts) => texts.sortContext,
-      TaskSorting.alphabetical: (texts) => texts.sortAlphabetical,
+      TaskSorting.text: (texts) => texts.sortText,
       TaskSorting.created: (texts) => texts.sortCreated,
       TaskSorting.start: (texts) => texts.sortStart,
       TaskSorting.file: (texts) => texts.sortFile,

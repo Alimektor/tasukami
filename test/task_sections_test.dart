@@ -83,12 +83,7 @@ void main() {
       'noDate',
       'done',
     ]);
-    expect(split(lines, TaskSorting.alphabetical)['all'], [
-      '(B) wrong',
-      'a',
-      'b',
-      'c',
-    ]);
+    expect(split(lines, TaskSorting.text)['all'], ['(B) wrong', 'a', 'b', 'c']);
     expect(split(lines, TaskSorting.file)['all'], ['b', '(B) wrong', 'a', 'c']);
   });
 

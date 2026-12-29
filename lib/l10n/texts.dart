@@ -1239,49 +1239,49 @@ abstract class Texts {
   /// No description provided for @sortDue.
   ///
   /// In en, this message translates to:
-  /// **'by Due Date'**
+  /// **'Due Date'**
   String get sortDue;
 
   /// No description provided for @sortPriority.
   ///
   /// In en, this message translates to:
-  /// **'by Priority'**
+  /// **'Priority'**
   String get sortPriority;
 
   /// No description provided for @sortProject.
   ///
   /// In en, this message translates to:
-  /// **'by Project'**
+  /// **'Project'**
   String get sortProject;
 
   /// No description provided for @sortContext.
   ///
   /// In en, this message translates to:
-  /// **'by Context'**
+  /// **'Context'**
   String get sortContext;
 
-  /// No description provided for @sortAlphabetical.
+  /// No description provided for @sortText.
   ///
   /// In en, this message translates to:
-  /// **'Alphabetical'**
-  String get sortAlphabetical;
+  /// **'Task Text'**
+  String get sortText;
 
   /// No description provided for @sortCreated.
   ///
   /// In en, this message translates to:
-  /// **'by Creation Date'**
+  /// **'Creation Date'**
   String get sortCreated;
 
   /// No description provided for @sortStart.
   ///
   /// In en, this message translates to:
-  /// **'by Start Date'**
+  /// **'Start Date'**
   String get sortStart;
 
   /// No description provided for @sortFile.
   ///
   /// In en, this message translates to:
-  /// **'by File Order'**
+  /// **'File Order'**
   String get sortFile;
 
   /// No description provided for @detailedLayout.
@@ -1827,7 +1827,7 @@ abstract class Texts {
   /// No description provided for @querySort.
   ///
   /// In en, this message translates to:
-  /// **'The order, always at the end: due, priority, project, context, alphabetical, created, start, file'**
+  /// **'The order, always at the end: due, priority, project, context, text, created, start, file'**
   String get querySort;
 
   /// No description provided for @pin.

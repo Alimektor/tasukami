@@ -74,7 +74,7 @@ List<TaskSection> sectionsOf(
         addTags(task.projects);
       case TaskSorting.context:
         addTags(task.contexts);
-      case TaskSorting.alphabetical || TaskSorting.file:
+      case TaskSorting.text || TaskSorting.file:
         add(SectionKind.all, null, entry);
     }
   }
