@@ -34,8 +34,8 @@ fi
 
 case "${os}" in
     macos)
-        # Flutter 3.44 can not check a build for two architectures with lipo
-        # from Xcode 27, so only the current one is built.
+        # Only for ARM Macs: a universal application also has code for Intel and
+        # is twice as large.
         FLUTTER_XCODE_ARCHS="$(uname -m)" flutter build macos --release
         ;;
     linux) flutter build linux --release ;;

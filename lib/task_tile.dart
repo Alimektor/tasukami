@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 /// Shows one task of the list.

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Edits a task as a line in the TODO.txt format, or deletes it.
 ///
