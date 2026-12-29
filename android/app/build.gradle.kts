@@ -35,6 +35,15 @@ android {
         versionName = flutter.versionName
     }
 
+    packaging {
+        jniLibs {
+            // Libraries of tool/build_git_libraries.sh are used instead of the
+            // ones in git2dart_binaries.
+            pickFirsts += listOf("libgit2", "libssh2", "libssl", "libcrypto")
+                .map { "**/$it.so" }
+        }
+    }
+
     signingConfigs {
         if (uploadStoreFile != null) {
             create("upload") {

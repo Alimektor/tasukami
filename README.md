@@ -41,6 +41,15 @@ A release is signed with a key that is outside of the repository. Without it, `m
     tasukamiKeyPassword=...
     ```
 
+3. Raise the version in `pubspec.yaml` and `lib/version.dart`. The number after `+` must grow with every upload.
+4. Build `build/app/outputs/bundle/release/app-release.aab`:
+
+    ```bash
+    mise run build google-play
+    ```
+
+The first build also compiles Git libraries with memory pages of 16 KB by `tool/build_git_libraries.sh`: the ones in `git2dart_binaries` are for 4 KB. It needs NDK 28.2.13676358 and CMake from Android Studio.
+
 ## Design
 
 Colors are from [Catppuccin](https://catppuccin.com/palette): Mocha in the dark theme and Latte in the light one. The rules are in [DESIGN.md](DESIGN.md).
