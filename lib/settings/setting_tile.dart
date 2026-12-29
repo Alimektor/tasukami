@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/duration_dialog.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/settings/setting.dart';
 import 'package:tasukami/settings_provider.dart';
@@ -30,6 +31,22 @@ class SettingTile extends ConsumerWidget {
           title: title,
           subtitle: Text([setting.labelOf(value, texts), ?help].join('\n')),
           onTap: () => _choose(context, ref, setting, value),
+        );
+      case final DurationSetting setting:
+        final value = ref.setting(setting);
+        return ListTile(
+          title: title,
+          subtitle: Text([setting.labelOf(value, texts), ?help].join('\n')),
+          onTap: () async {
+            final settings = ref.read(settingsProvider.notifier);
+            final chosen = await DurationDialog.show(
+              context,
+              title: setting.title(texts),
+              value: value,
+              max: setting.max,
+            );
+            if (chosen != null) await settings.set(setting, chosen);
+          },
         );
       case final TimeSetting setting:
         final value = ref.setting(setting);

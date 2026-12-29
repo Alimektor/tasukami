@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/period.dart';
+import 'package:tasukami/repetitions.dart';
 import 'package:tasukami/settings/setting.dart';
+import 'package:tasukami/stats/stats.dart';
 import 'package:tasukami/task_sections.dart';
 
 enum TaskLayout { compact, detailed }
@@ -292,6 +294,65 @@ abstract final class AppSettings {
     false,
     title: (texts) => texts.pullPeriod,
     help: (texts) => texts.pullPeriodHelp,
+  );
+
+  /// Is changed only on the page with statistics.
+  static final statsPeriod = ChoiceSetting(
+    'stats_period',
+    PeriodKind.week,
+    title: (texts) => texts.period,
+    labels: {
+      PeriodKind.week: (texts) => texts.week,
+      PeriodKind.month: (texts) => texts.month,
+      PeriodKind.year: (texts) => texts.year,
+    },
+  );
+
+  static final taskRate = DurationSetting(
+    'task_rate',
+    const Duration(hours: 16),
+    title: (texts) => texts.taskRate,
+    help: (texts) => texts.taskRateHelp,
+    max: const Duration(hours: 24),
+  );
+
+  static final defaultEstimate = DurationSetting(
+    'default_estimate',
+    const Duration(hours: 1),
+    title: (texts) => texts.defaultEstimate,
+    help: (texts) => texts.defaultEstimateHelp,
+  );
+
+  static final countDays = ChoiceSetting(
+    'count_days',
+    CountDays.fromToday,
+    title: (texts) => texts.countDays,
+    labels: {
+      CountDays.fromToday: (texts) => texts.countDaysToday,
+      CountDays.wholePeriod: (texts) => texts.countDaysWhole,
+    },
+  );
+
+  static final countRepetitions = ChoiceSetting(
+    'count_repetitions',
+    RepetitionKind.all,
+    title: (texts) => texts.countRepetitions,
+    labels: {
+      RepetitionKind.all: (texts) => texts.countRepetitionsAll,
+      RepetitionKind.strict: (texts) => texts.countRepetitionsStrict,
+      RepetitionKind.none: (texts) => texts.countRepetitionsNone,
+    },
+  );
+
+  static final workloadTasks = ChoiceSetting(
+    'workload_tasks',
+    WorkloadTasks.due,
+    title: (texts) => texts.workloadTasks,
+    labels: {
+      WorkloadTasks.due: (texts) => texts.workloadTasksDue,
+      WorkloadTasks.completed: (texts) => texts.workloadTasksCompleted,
+      WorkloadTasks.everything: (texts) => texts.workloadTasksEverything,
+    },
   );
 
   static final tasksWithTime = SwitchSetting(

@@ -6,6 +6,7 @@ import 'package:tasukami/l10n/texts.dart';
 enum HomeTab {
   tasks(Icons.check_circle_outline, Icons.check_circle),
   calendar(Icons.calendar_month_outlined, Icons.calendar_month),
+  stats(Icons.insert_chart_outlined, Icons.insert_chart),
   settings(Icons.settings_outlined, Icons.settings);
 
   final IconData icon;
@@ -19,6 +20,7 @@ enum HomeTab {
   String label(Texts texts) => switch (this) {
     tasks => texts.tasks,
     calendar => texts.calendar,
+    stats => texts.stats,
     settings => texts.settings,
   };
 }

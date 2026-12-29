@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/app_theme.dart';
 import 'package:tasukami/date_label.dart';
+import 'package:tasukami/duration_dialog.dart';
 import 'package:tasukami/duration_label.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/task_edit.dart';
@@ -208,9 +209,10 @@ class EstimateChoices extends StatelessWidget {
   });
 
   Future<void> _pick(BuildContext context, Duration? current) async {
-    final picked = await showDialog<Duration>(
-      context: context,
-      builder: (context) => _DurationDialog(current),
+    final picked = await DurationDialog.show(
+      context,
+      title: Texts.of(context).estimate,
+      value: current,
     );
     if (picked == null) return;
     onChange((task) => task.withField('est', EstField(picked)));
@@ -246,55 +248,6 @@ class EstimateChoices extends StatelessWidget {
         onSelected: (_) => _pick(context, current),
       ),
     ]);
-  }
-}
-
-class _DurationDialog extends StatefulWidget {
-  final Duration? value;
-
-  const _DurationDialog(this.value);
-
-  @override
-  State<_DurationDialog> createState() => _DurationDialogState();
-}
-
-class _DurationDialogState extends State<_DurationDialog> {
-  late String _text = switch (widget.value) {
-    final value? => EstField(value).value,
-    null => '',
-  };
-  bool _isWrong = false;
-
-  void _save() {
-    final field = EstField.tryParse(_text.trim());
-    if (field != null) return Navigator.pop(context, field.duration);
-    setState(() => _isWrong = true);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final texts = Texts.of(context);
-    return AlertDialog(
-      title: Text(texts.estimate),
-      content: TextFormField(
-        initialValue: _text,
-        autofocus: true,
-        decoration: InputDecoration(
-          labelText: texts.estimate,
-          helperText: texts.estimateHelp,
-          errorText: _isWrong ? texts.estimateHelp : null,
-        ),
-        onChanged: (value) => _text = value,
-        onEditingComplete: _save,
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(texts.cancel),
-        ),
-        FilledButton(onPressed: _save, child: Text(texts.save)),
-      ],
-    );
   }
 }
 

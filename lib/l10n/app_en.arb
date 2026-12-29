@@ -563,5 +563,78 @@
   "notificationsInexact": "Reminders can be a few minutes late. Allow alarms to have them on time.",
   "notificationsAllowed": "Notifications are allowed",
   "openSystemSettings": "Open system settings",
-  "allowExact": "Allow"
+  "allowExact": "Allow",
+  "stats": "Stats",
+  "left": "Left",
+  "itFits": "It fits",
+  "tooMuch": "Too much",
+  "loadOfRate": "{load} of {rate}",
+  "@loadOfRate": {
+    "placeholders": {
+      "load": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "leftInPeriod": "{time} left this {period, select, week{week} month{month} other{year}}",
+  "@leftInPeriod": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "busyDays": "Days that do not fit",
+  "moreDays": "{count, plural, =1{and 1 more day} other{and {count} more days}}",
+  "@moreDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workload": "Workload",
+  "completedTime": "Time of completed tasks",
+  "rateLine": "Dashed line: {rate} a day",
+  "@rateLine": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "approximate": "Some future repetitions are approximate: as if every task is completed on its due date.",
+  "calendarHasLess": "The calendar shows only exact ones, so it can have fewer tasks.",
+  "withoutDate": "Without a date",
+  "withoutEstimate": "{count, plural, =1{1 task without an estimate} other{{count} tasks without an estimate}}, {time} each",
+  "@withoutEstimate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "noStats": "Nothing to count yet",
+  "noStatsHelp": "Add tasks with a due date and an estimate.",
+  "taskRate": "Task Rate",
+  "taskRateHelp": "Time for tasks in one day",
+  "defaultEstimate": "Default Estimate",
+  "defaultEstimateHelp": "For tasks without est:",
+  "countDays": "Count Days",
+  "countDaysToday": "From Today",
+  "countDaysWhole": "Whole Period",
+  "countRepetitions": "Count Repetitions",
+  "countRepetitionsAll": "All",
+  "countRepetitionsStrict": "Only Strict",
+  "countRepetitionsNone": "None",
+  "workloadTasks": "Workload Includes",
+  "workloadTasksDue": "Due and Overdue",
+  "workloadTasksCompleted": "Also Completed",
+  "workloadTasksEverything": "Everything Left"
 }

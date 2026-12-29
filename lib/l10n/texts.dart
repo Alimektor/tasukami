@@ -2021,6 +2021,198 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Allow'**
   String get allowExact;
+
+  /// No description provided for @stats.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats'**
+  String get stats;
+
+  /// No description provided for @left.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get left;
+
+  /// No description provided for @itFits.
+  ///
+  /// In en, this message translates to:
+  /// **'It fits'**
+  String get itFits;
+
+  /// No description provided for @tooMuch.
+  ///
+  /// In en, this message translates to:
+  /// **'Too much'**
+  String get tooMuch;
+
+  /// No description provided for @loadOfRate.
+  ///
+  /// In en, this message translates to:
+  /// **'{load} of {rate}'**
+  String loadOfRate(String load, String rate);
+
+  /// No description provided for @leftInPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} left this {period, select, week{week} month{month} other{year}}'**
+  String leftInPeriod(String time, String period);
+
+  /// No description provided for @busyDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days that do not fit'**
+  String get busyDays;
+
+  /// No description provided for @moreDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{and 1 more day} other{and {count} more days}}'**
+  String moreDays(int count);
+
+  /// No description provided for @workload.
+  ///
+  /// In en, this message translates to:
+  /// **'Workload'**
+  String get workload;
+
+  /// No description provided for @completedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time of completed tasks'**
+  String get completedTime;
+
+  /// No description provided for @rateLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashed line: {rate} a day'**
+  String rateLine(String rate);
+
+  /// No description provided for @approximate.
+  ///
+  /// In en, this message translates to:
+  /// **'Some future repetitions are approximate: as if every task is completed on its due date.'**
+  String get approximate;
+
+  /// No description provided for @calendarHasLess.
+  ///
+  /// In en, this message translates to:
+  /// **'The calendar shows only exact ones, so it can have fewer tasks.'**
+  String get calendarHasLess;
+
+  /// No description provided for @withoutDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a date'**
+  String get withoutDate;
+
+  /// No description provided for @withoutEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task without an estimate} other{{count} tasks without an estimate}}, {time} each'**
+  String withoutEstimate(int count, String time);
+
+  /// No description provided for @noStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to count yet'**
+  String get noStats;
+
+  /// No description provided for @noStatsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add tasks with a due date and an estimate.'**
+  String get noStatsHelp;
+
+  /// No description provided for @taskRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Task Rate'**
+  String get taskRate;
+
+  /// No description provided for @taskRateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for tasks in one day'**
+  String get taskRateHelp;
+
+  /// No description provided for @defaultEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Estimate'**
+  String get defaultEstimate;
+
+  /// No description provided for @defaultEstimateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For tasks without est:'**
+  String get defaultEstimateHelp;
+
+  /// No description provided for @countDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Count Days'**
+  String get countDays;
+
+  /// No description provided for @countDaysToday.
+  ///
+  /// In en, this message translates to:
+  /// **'From Today'**
+  String get countDaysToday;
+
+  /// No description provided for @countDaysWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole Period'**
+  String get countDaysWhole;
+
+  /// No description provided for @countRepetitions.
+  ///
+  /// In en, this message translates to:
+  /// **'Count Repetitions'**
+  String get countRepetitions;
+
+  /// No description provided for @countRepetitionsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get countRepetitionsAll;
+
+  /// No description provided for @countRepetitionsStrict.
+  ///
+  /// In en, this message translates to:
+  /// **'Only Strict'**
+  String get countRepetitionsStrict;
+
+  /// No description provided for @countRepetitionsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get countRepetitionsNone;
+
+  /// No description provided for @workloadTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Workload Includes'**
+  String get workloadTasks;
+
+  /// No description provided for @workloadTasksDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due and Overdue'**
+  String get workloadTasksDue;
+
+  /// No description provided for @workloadTasksCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Also Completed'**
+  String get workloadTasksCompleted;
+
+  /// No description provided for @workloadTasksEverything.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything Left'**
+  String get workloadTasksEverything;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

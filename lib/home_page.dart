@@ -9,6 +9,7 @@ import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_page.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/shortcuts.dart';
+import 'package:tasukami/stats/stats_page.dart';
 import 'package:tasukami/task_actions.dart';
 import 'package:tasukami/task_list_page.dart';
 import 'package:tasukami/task_list_provider.dart';
@@ -39,6 +40,7 @@ class HomePage extends ConsumerWidget {
           switch (tab) {
             HomeTab.tasks => const TaskListPage(),
             HomeTab.calendar => const CalendarPage(),
+            HomeTab.stats => const StatsPage(),
             HomeTab.settings => const SettingsPage(),
           },
       ],

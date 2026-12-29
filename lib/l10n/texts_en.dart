@@ -1133,4 +1133,129 @@ class TextsEn extends Texts {
 
   @override
   String get allowExact => 'Allow';
+
+  @override
+  String get stats => 'Stats';
+
+  @override
+  String get left => 'Left';
+
+  @override
+  String get itFits => 'It fits';
+
+  @override
+  String get tooMuch => 'Too much';
+
+  @override
+  String loadOfRate(String load, String rate) {
+    return '$load of $rate';
+  }
+
+  @override
+  String leftInPeriod(String time, String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'week',
+      'month': 'month',
+      'other': 'year',
+    });
+    return '$time left this $_temp0';
+  }
+
+  @override
+  String get busyDays => 'Days that do not fit';
+
+  @override
+  String moreDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'and $count more days',
+      one: 'and 1 more day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get workload => 'Workload';
+
+  @override
+  String get completedTime => 'Time of completed tasks';
+
+  @override
+  String rateLine(String rate) {
+    return 'Dashed line: $rate a day';
+  }
+
+  @override
+  String get approximate =>
+      'Some future repetitions are approximate: as if every task is completed on its due date.';
+
+  @override
+  String get calendarHasLess =>
+      'The calendar shows only exact ones, so it can have fewer tasks.';
+
+  @override
+  String get withoutDate => 'Without a date';
+
+  @override
+  String withoutEstimate(int count, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks without an estimate',
+      one: '1 task without an estimate',
+    );
+    return '$_temp0, $time each';
+  }
+
+  @override
+  String get noStats => 'Nothing to count yet';
+
+  @override
+  String get noStatsHelp => 'Add tasks with a due date and an estimate.';
+
+  @override
+  String get taskRate => 'Task Rate';
+
+  @override
+  String get taskRateHelp => 'Time for tasks in one day';
+
+  @override
+  String get defaultEstimate => 'Default Estimate';
+
+  @override
+  String get defaultEstimateHelp => 'For tasks without est:';
+
+  @override
+  String get countDays => 'Count Days';
+
+  @override
+  String get countDaysToday => 'From Today';
+
+  @override
+  String get countDaysWhole => 'Whole Period';
+
+  @override
+  String get countRepetitions => 'Count Repetitions';
+
+  @override
+  String get countRepetitionsAll => 'All';
+
+  @override
+  String get countRepetitionsStrict => 'Only Strict';
+
+  @override
+  String get countRepetitionsNone => 'None';
+
+  @override
+  String get workloadTasks => 'Workload Includes';
+
+  @override
+  String get workloadTasksDue => 'Due and Overdue';
+
+  @override
+  String get workloadTasksCompleted => 'Also Completed';
+
+  @override
+  String get workloadTasksEverything => 'Everything Left';
 }

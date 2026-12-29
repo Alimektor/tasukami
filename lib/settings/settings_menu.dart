@@ -67,6 +67,16 @@ class SettingsMenu {
       ],
     ),
     SettingsMenu(
+      icon: Icons.bar_chart,
+      title: (texts) => texts.stats,
+      settings: [AppSettings.taskRate, AppSettings.defaultEstimate],
+      advanced: [
+        AppSettings.countDays,
+        AppSettings.countRepetitions,
+        AppSettings.workloadTasks,
+      ],
+    ),
+    SettingsMenu(
       icon: Icons.notifications_outlined,
       title: (texts) => texts.reminders,
       settings: [
@@ -111,6 +121,7 @@ class SettingsMenu {
   static Iterable<Setting<Object?>> get allSettings => [
     AppSettings.sorting,
     AppSettings.calendarPeriod,
+    AppSettings.statsPeriod,
     for (final menu in all) ...[...menu.settings, ...menu.advanced],
   ];
 }

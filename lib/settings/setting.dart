@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/duration_label.dart';
 import 'package:tasukami/l10n/texts.dart';
+import 'package:tasukami_core/tasukami_core.dart' show EstField;
 
 typedef Label = String Function(Texts texts);
 
@@ -91,4 +93,31 @@ final class TimeSetting extends Setting<TimeOfDay> {
 
   @override
   String labelOf(TimeOfDay value, Texts texts) => encode(value);
+}
+
+/// Time in the format of the field "est:".
+final class DurationSetting extends Setting<Duration> {
+  /// The longest time that is allowed.
+  final Duration? max;
+
+  const DurationSetting(
+    super.key,
+    super.defaultValue, {
+    required super.title,
+    super.help,
+    this.max,
+  });
+
+  @override
+  Duration? decode(String text) {
+    final value = EstField.tryParse(text)?.duration;
+    final max = this.max;
+    return value == null || (max != null && value > max) ? null : value;
+  }
+
+  @override
+  String encode(Duration value) => EstField(value).value;
+
+  @override
+  String labelOf(Duration value, Texts texts) => durationLabel(texts, value);
 }
