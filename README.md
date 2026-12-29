@@ -20,6 +20,27 @@ Tasks can be in your own Git repository, as in `tasu sync`, and both use the sam
 - On mobile, paste the text of a private key in the settings. It is kept in the secure storage of the system. The first time, compare the fingerprint of the server with the published one. iOS supports only the OpenSSH format of keys.
 - An HTTPS address works with a token, which is kept in the secure storage of the system.
 
+## Release for Android
+
+A release is signed with a key that is outside of the repository. Without it, `mise run build android` signs with the debug key: such a build works, but cannot be published.
+
+1. Create the key once, and keep a copy of the file and its passwords. `keytool` is a part of Java, which Android Studio also has:
+
+    ```bash
+    mkdir -p ~/keys
+    export PATH="${PATH}:/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin"
+    keytool -genkeypair -v -keystore ~/keys/tasukami-upload.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000
+    ```
+
+2. Write in `~/.gradle/gradle.properties`:
+
+    ```properties
+    tasukamiStoreFile=/absolute/path/to/tasukami-upload.jks
+    tasukamiStorePassword=...
+    tasukamiKeyAlias=upload
+    tasukamiKeyPassword=...
+    ```
+
 ## Design
 
 Colors are from [Catppuccin](https://catppuccin.com/palette): Mocha in the dark theme and Latte in the light one. The rules are in [DESIGN.md](DESIGN.md).

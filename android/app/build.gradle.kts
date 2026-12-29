@@ -4,6 +4,10 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// The key is outside of the repository: its properties are in
+// ~/.gradle/gradle.properties, see README.md.
+val uploadStoreFile = providers.gradleProperty("tasukamiStoreFile").orNull
+
 android {
     namespace = "io.github.alimektor.tasukami"
     compileSdk = flutter.compileSdkVersion
@@ -31,11 +35,22 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (uploadStoreFile != null) {
+            create("upload") {
+                storeFile = file(uploadStoreFile)
+                storePassword = providers.gradleProperty("tasukamiStorePassword").get()
+                keyAlias = providers.gradleProperty("tasukamiKeyAlias").get()
+                keyPassword = providers.gradleProperty("tasukamiKeyPassword").get()
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the key, the application can be built, but not published.
+            signingConfig = signingConfigs.findByName("upload")
+                ?: signingConfigs.getByName("debug")
         }
     }
 }
