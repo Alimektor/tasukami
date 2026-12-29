@@ -1,0 +1,107 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/git_connection.dart';
+import 'package:tasukami/paw_checkbox.dart';
+import 'package:tasukami/settings/app_settings.dart';
+import 'package:tasukami/sync_notifier.dart';
+import 'package:tasukami_core/tasukami_core.dart';
+
+import 'support.dart';
+
+class FakeSync implements SyncProvider {
+  int count = 0;
+  Object? error;
+
+  @override
+  Future<SyncStatus> sync() async {
+    count++;
+    if (error case final error?) throw error;
+    return const SyncStatus.synced();
+  }
+
+  @override
+  String get id => 'fake';
+
+  @override
+  Future<SyncStatus> status() async => const SyncStatus.synced();
+}
+
+void main() {
+  late FakeSync sync;
+  setUp(() => sync = FakeSync());
+
+  final hidden = find.byTooltip('Open filters');
+  final failed = find.byTooltip('Open filters. Synchronization has failed.');
+
+  testWidgets('sends several changes together', (tester) async {
+    await openApp(tester, tasks: 'A\nB\n', sync: sync);
+    expect(sync.count, 1, reason: 'the application is opened');
+
+    await tester.tap(find.byType(PawCheckbox).first);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(find.byType(PawCheckbox).first);
+    await tester.pump(const Duration(seconds: 3));
+    expect(sync.count, 1);
+    await tester.pump(SyncNotifier.delay);
+    expect(sync.count, 2);
+  });
+
+  testWidgets('sends changes when the application is hidden', (tester) async {
+    await openApp(tester, tasks: 'A\n', sync: sync);
+    await tester.tap(find.byType(PawCheckbox));
+    await tester.pump(const Duration(milliseconds: 100));
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await tester.pumpAndSettle();
+    expect(sync.count, 2);
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(sync.count, 3);
+  });
+
+  testWidgets('does nothing by itself if it is manual', (tester) async {
+    await openApp(tester, tasks: 'A\n', sync: sync);
+    await changeSetting(tester, AppSettings.syncMode, SyncMode.manually);
+    await tester.tap(find.byType(PawCheckbox));
+    await tester.pump(const Duration(minutes: 1));
+    expect(sync.count, 1);
+    await tester.tap(hidden);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, 'Synchronize'));
+    await tester.pumpAndSettle();
+    expect(sync.count, 2);
+    expect(find.text('Synchronized'), findsOneWidget);
+  });
+
+  testWidgets('shows an error in the menu, but not without a network', (
+    tester,
+  ) async {
+    sync.error = const OfflineException('failed to resolve address');
+    await openApp(tester, tasks: 'A\n', sync: sync);
+    expect(find.byType(SnackBar), findsNothing);
+    expect(hidden, findsOneWidget);
+    await tester.tap(hidden);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No network'), findsOneWidget);
+
+    sync.error = const SyncException('Access denied');
+    await tester.tap(find.widgetWithText(ListTile, 'Synchronize'));
+    await tester.pumpAndSettle();
+    expect(find.text('Access denied'), findsNWidgets(2));
+    expect(failed, findsOneWidget);
+  });
+
+  test('recognizes problems with a network', () {
+    for (final (message, isNetwork) in [
+      ('failed to resolve address for github.com: No address', true),
+      ('failed to connect to a.b: Connection refused', true),
+      ('failed to authenticate SSH session', false),
+      ('repository not found', false),
+    ]) {
+      expect(isNetworkFailure(message), isNetwork, reason: message);
+    }
+  });
+}

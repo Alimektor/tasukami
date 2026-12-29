@@ -57,7 +57,7 @@ class GitConnection {
       Future<_Result<T>> start(String? trusted) =>
           _start(login, trusted, task).timeout(
             timeout,
-            onTimeout: () => throw SyncException(
+            onTimeout: () => throw OfflineException(
               'git $name did not finish in ${timeout.inSeconds} s',
             ),
           );
@@ -79,6 +79,9 @@ class GitConnection {
       // The first way is the main one, so its error is more useful.
       message ??= failure;
       isUnknownHost |= unknown != null && hostKeys == null;
+    }
+    if (!isUnknownHost && isNetworkFailure(message!)) {
+      throw OfflineException('git $name failed: $message');
     }
     throw SyncException(
       isUnknownHost
@@ -175,3 +178,19 @@ class GitFailure implements Exception {
 
   const GitFailure(this.message);
 }
+
+/// The server is not available now, so it is enough to try again later.
+class OfflineException extends SyncException {
+  const OfflineException(super.message);
+}
+
+/// Whether [message] of libgit2 means that there is no connection.
+bool isNetworkFailure(String message) => const [
+  'failed to resolve address',
+  'failed to connect',
+  'could not connect',
+  'network is unreachable',
+  'no route to host',
+  'timed out',
+  'timeout',
+].any(message.toLowerCase().contains);

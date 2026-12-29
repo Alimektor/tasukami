@@ -7,6 +7,7 @@ import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/name_dialog.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
+import 'package:tasukami/sync_row.dart';
 import 'package:tasukami/task_actions.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami_core/tasukami_core.dart';
@@ -133,6 +134,7 @@ class SideMenu extends ConsumerWidget {
             (task) => task.contexts,
           ),
           const Divider(),
+          const SyncRow(),
           ListTile(
             dense: true,
             leading: const Icon(Icons.inventory_2_outlined),

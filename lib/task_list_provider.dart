@@ -3,6 +3,7 @@ import 'package:tasukami/examples.dart';
 import 'package:tasukami/held_tasks.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
+import 'package:tasukami/sync_notifier.dart';
 import 'package:tasukami/task_store_provider.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
@@ -69,6 +70,7 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
   void _remember(TaskAction action) {
     _actions.add(action);
     if (_actions.length > _maxActions) _actions.removeAt(0);
+    ref.read(syncProvider.notifier).onChanged();
   }
 
   /// The last change, which can be given to [undo].
@@ -190,7 +192,9 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
       CompletionEffectKind.none;
 
   /// Synchronizes tasks using [provider]. Other changes wait until it ends.
-  Future<String?> sync(SyncProvider provider) => _run((service) async {
+  ///
+  /// Unlike other methods, throws an exception if it fails.
+  Future<void> sync(SyncProvider provider) => _runOrThrow((service) async {
     final status = await service.sync(provider);
     if (status.state == SyncState.conflict) {
       throw SyncException(
@@ -203,25 +207,34 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
     Future<void> Function(TaskService service) action, {
     bool keepsHeld = false,
   }) async {
-    String? message;
+    try {
+      await _runOrThrow(action, keepsHeld: keepsHeld);
+      return null;
+    } catch (error) {
+      return messageOf(error);
+    }
+  }
+
+  Future<void> _runOrThrow(
+    Future<void> Function(TaskService service) action, {
+    bool keepsHeld = false,
+  }) async {
     try {
       await action(_service);
-    } catch (error) {
-      message = messageOf(error);
-      if (error is TaskConflictException) {
-        // Show the current tasks, so that the user can try again.
-        try {
-          await _service.refresh();
-        } catch (_) {
-          // The original error is more important.
-        }
+    } on TaskConflictException {
+      // Show the current tasks, so that the user can try again.
+      try {
+        await _service.refresh();
+      } catch (_) {
+        // The original error is more important.
+      }
+      rethrow;
+    } finally {
+      if (ref.mounted) {
+        if (!keepsHeld) ref.read(heldTasksProvider.notifier).release();
+        state = AsyncData(_service.entries);
       }
     }
-    if (ref.mounted) {
-      if (!keepsHeld) ref.read(heldTasksProvider.notifier).release();
-      state = AsyncData(_service.entries);
-    }
-    return message;
   }
 }
 

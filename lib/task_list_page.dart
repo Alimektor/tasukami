@@ -39,7 +39,17 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
   void initState() {
     super.initState();
     // Another program could change the file in the meantime.
-    _lifecycle = AppLifecycleListener(onResume: _refresh);
+    _lifecycle = AppLifecycleListener(
+      onResume: () async {
+        await _refresh();
+        if (mounted) await ref.read(syncProvider.notifier).onOpened();
+      },
+      onHide: () => ref.read(syncProvider.notifier).onHidden(),
+    );
+    // Providers can not be changed while widgets are being built.
+    Future.microtask(() {
+      if (mounted) ref.read(syncProvider.notifier).onOpened();
+    });
   }
 
   @override
@@ -56,16 +66,10 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
     _actions.showError(tasksError ?? filtersError);
   }
 
-  Future<void> _sync() async {
-    try {
-      final providers = await ref.read(syncProvidersProvider.future);
-      if (!mounted) return;
-      if (providers.isEmpty) return await SyncSetupPage.open(context);
-    } catch (error) {
-      return _actions.showError(messageOf(error));
-    }
-    final error = await ref.read(syncProvider.notifier).sync();
-    if (mounted) _actions.showError(error ?? Texts.of(context).synchronized);
+  /// Synchronizes tasks, or only reads them again without a repository.
+  Future<void> _pull() async {
+    final providers = ref.read(syncProvidersProvider).value ?? const [];
+    await (providers.isEmpty ? _refresh() : _actions.sync());
   }
 
   void _openSettings() =>
@@ -116,33 +120,7 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
   Widget _buildTasks(List<TaskEntry> entries) {
     return Column(
       children: [
-        _Header(
-          entries: entries,
-          actions: [
-            if (ref.watch(syncProvider).isRunning)
-              SizedBox.square(
-                dimension: 48,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: CircularProgressIndicator(
-                    strokeWidth: 3,
-                    semanticsLabel: Texts.of(context).synchronizing,
-                  ),
-                ),
-              )
-            else
-              IconButton(
-                tooltip: Texts.of(context).synchronize,
-                onPressed: _sync,
-                icon: const Icon(Icons.sync),
-              ),
-            IconButton(
-              tooltip: Texts.of(context).refresh,
-              onPressed: _refresh,
-              icon: const Icon(Icons.refresh),
-            ),
-          ],
-        ),
+        _Header(entries: entries),
         const Padding(
           padding: EdgeInsets.fromLTRB(8, 8, 8, 0),
           child: Row(
@@ -155,7 +133,12 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
           ),
         ),
         if (entries.examples.isNotEmpty) _buildExamples(),
-        Expanded(child: _buildList(ref.watch(shownSectionsProvider))),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: _pull,
+            child: _buildList(ref.watch(shownSectionsProvider)),
+          ),
+        ),
       ],
     );
   }
@@ -193,7 +176,7 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
       final entries = ref.watch(taskListProvider).value ?? const [];
       final hasTasks = entries.pending.isNotEmpty;
       final hasDone = entries.isNotEmpty;
-      return ref.watch(filterProvider).filter != null
+      final message = ref.watch(filterProvider).filter != null
           ? CatMessage(
               mood: CatMood.awake,
               title: Texts.of(context).noMatchingTasks,
@@ -215,6 +198,8 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
               title: Texts.of(context).noTasks,
               text: Texts.of(context).noTasksHint,
             );
+      // It can be pulled down too.
+      return CustomScrollView(slivers: [SliverFillRemaining(child: message)]);
     }
     final isDoneOpen = ref.watch(isDoneOpenProvider);
     final leaving = ref.watch(heldTasksProvider)?.leaving ?? const {};
@@ -262,22 +247,27 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
   }
 }
 
-class _MenuButton extends StatelessWidget {
+class _MenuButton extends ConsumerWidget {
   const _MenuButton();
 
   @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: Texts.of(context).openFilters,
-    onPressed: Scaffold.of(context).openDrawer,
-    icon: const Icon(Icons.menu),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
+    final hasError =
+        ref.watch(syncProvider).error != null ||
+        ref.watch(syncProvidersProvider).hasError;
+    return IconButton(
+      tooltip: hasError ? texts.openFiltersError : texts.openFilters,
+      onPressed: Scaffold.of(context).openDrawer,
+      icon: Badge(isLabelVisible: hasError, child: const Icon(Icons.menu)),
+    );
+  }
 }
 
 class _Header extends StatelessWidget {
   final List<TaskEntry> entries;
-  final List<Widget> actions;
 
-  const _Header({required this.entries, required this.actions});
+  const _Header({required this.entries});
 
   @override
   Widget build(BuildContext context) {
@@ -322,7 +312,6 @@ class _Header extends StatelessWidget {
               ],
             ),
           ),
-          ...actions,
         ],
       ),
     );

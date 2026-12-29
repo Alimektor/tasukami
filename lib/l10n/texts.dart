@@ -216,12 +216,6 @@ abstract class Texts {
   /// **'Synchronized'**
   String get synchronized;
 
-  /// No description provided for @refresh.
-  ///
-  /// In en, this message translates to:
-  /// **'Refresh'**
-  String get refresh;
-
   /// No description provided for @taskDeleted.
   ///
   /// In en, this message translates to:
@@ -1517,6 +1511,60 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Other tasks start later.'**
   String get nothingNowHelp;
+
+  /// No description provided for @syncIsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off. Tap to connect a repository.'**
+  String get syncIsOff;
+
+  /// No description provided for @syncOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No network. Changes will be sent later.'**
+  String get syncOffline;
+
+  /// No description provided for @syncTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Last time at {time}'**
+  String syncTime(String time);
+
+  /// No description provided for @syncNotYetShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet since the start'**
+  String get syncNotYetShort;
+
+  /// No description provided for @syncMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronize'**
+  String get syncMode;
+
+  /// No description provided for @syncAutomatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically'**
+  String get syncAutomatically;
+
+  /// No description provided for @syncWhenOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'When Opened'**
+  String get syncWhenOpened;
+
+  /// No description provided for @syncManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Manually'**
+  String get syncManually;
+
+  /// No description provided for @openFiltersError.
+  ///
+  /// In en, this message translates to:
+  /// **'Open filters. Synchronization has failed.'**
+  String get openFiltersError;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

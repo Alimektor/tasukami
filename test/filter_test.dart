@@ -160,7 +160,7 @@ void main() {
   testWidgets('reads filters again', (tester) async {
     await open(tester);
     config.text = "[filters]\nHome = '@home'\n";
-    await tester.tap(find.byTooltip('Refresh'));
+    await tester.fling(find.text('Read'), const Offset(0, 400), 1000);
     await tester.pumpAndSettle();
     await openMenu(tester);
     expect(row('Home'), findsOneWidget);

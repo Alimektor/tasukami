@@ -16,6 +16,8 @@ enum TagOrder { alphabetical, mostTasks }
 /// Where completed tasks are shown.
 enum DoneTasks { section, archiveView }
 
+enum SyncMode { automatically, whenOpened, manually }
+
 enum FutureTasks { hidden, pale, normal }
 
 enum OverdueTasks { sectionWithButton, section, byDate }
@@ -186,6 +188,17 @@ abstract final class AppSettings {
     'show_tag_counts',
     true,
     title: (texts) => texts.showTagCounts,
+  );
+
+  static final syncMode = ChoiceSetting(
+    'sync_mode',
+    SyncMode.automatically,
+    title: (texts) => texts.syncMode,
+    labels: {
+      SyncMode.automatically: (texts) => texts.syncAutomatically,
+      SyncMode.whenOpened: (texts) => texts.syncWhenOpened,
+      SyncMode.manually: (texts) => texts.syncManually,
+    },
   );
 
   static final undoMessages = SwitchSetting(

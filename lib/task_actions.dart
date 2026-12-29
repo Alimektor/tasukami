@@ -7,6 +7,8 @@ import 'package:tasukami/messenger.dart';
 import 'package:tasukami/quick_panel.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
+import 'package:tasukami/sync_notifier.dart';
+import 'package:tasukami/sync_setup_page.dart';
 import 'package:tasukami/task_form.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami/task_menu.dart';
@@ -105,6 +107,21 @@ class TaskActions {
     ),
     hasHandle: true,
   );
+
+  /// Synchronizes tasks, or opens the setup if there is no repository yet.
+  Future<void> sync() async {
+    final List<SyncProvider> providers;
+    try {
+      providers = await _ref.read(syncProvidersProvider.future);
+    } catch (error) {
+      return showError(messageOf(error));
+    }
+    if (providers.isEmpty) return _openSyncSetup();
+    final error = await _ref.read(syncProvider.notifier).sync();
+    showError(error ?? _texts.synchronized);
+  }
+
+  Future<void> _openSyncSetup() => SyncSetupPage.open(_context);
 
   Future<void> moveToToday(Iterable<TaskEntry> entries) async {
     final tasks = entries.toList();

@@ -15,6 +15,7 @@ Future<MemoryTaskStore> openApp(
   String? tasks,
   MemoryTaskStore? config,
   MemoryTaskStore? archive,
+  SyncProvider? sync,
   bool isFirstStart = false,
 }) async {
   tester.view
@@ -27,9 +28,8 @@ Future<MemoryTaskStore> openApp(
       key: UniqueKey(),
       overrides: [
         taskStoreProvider.overrideWith((ref) => store),
-        if (isFirstStart)
-          syncProvidersProvider.overrideWith((ref) => const [])
-        else
+        syncProvidersProvider.overrideWith((ref) => [?sync]),
+        if (!isFirstStart)
           firstTasksProvider.overrideWithValue(() async => const []),
         archiveStoreProvider.overrideWith(
           (ref) => archive ?? MemoryTaskStore(),

@@ -51,6 +51,11 @@ void main() {
     await tester.pump();
   }
 
+  Future<void> openMenu(WidgetTester tester) async {
+    await tap(tester, find.byTooltip('Open filters'));
+    await waitFor(tester, find.widgetWithText(ListTile, 'Synchronize'));
+  }
+
   testWidgets('sets up synchronization and sends tasks', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -60,7 +65,8 @@ void main() {
         child: const TasukamiApp(),
       ),
     );
-    await tap(tester, find.byTooltip('Synchronize'));
+    await openMenu(tester);
+    await tap(tester, find.widgetWithText(ListTile, 'Synchronize'));
 
     final address = find.byKey(const ValueKey('address'));
     await waitFor(tester, address);
@@ -93,7 +99,7 @@ void main() {
     );
 
     file('todo/TODO.txt').writeAsStringSync('Задача\nЕщё одна\n');
-    await tap(tester, find.byTooltip('Synchronize'));
+    await tap(tester, find.widgetWithText(ListTile, 'Synchronize'));
     await waitFor(tester, find.text('Synchronized'));
     expect(git(['show', 'main:TODO.txt']), 'Задача\nЕщё одна');
     expect(find.text('Ещё одна'), findsOneWidget);

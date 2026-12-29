@@ -45,6 +45,8 @@ class SettingsMenuPage extends ConsumerWidget {
                   child: content,
                 ),
               ),
+            if (menu.content != null && menu.settings.isNotEmpty)
+              const SizedBox(height: 16),
             if (menu.settings.isNotEmpty)
               Card(
                 child: Column(

@@ -21,7 +21,6 @@
   "synchronizing": "Synchronizing",
   "synchronize": "Synchronize",
   "synchronized": "Synchronized",
-  "refresh": "Refresh",
   "taskDeleted": "Task deleted",
   "noMatchingTasks": "No matching tasks",
   "noTasks": "No tasks",
@@ -399,5 +398,21 @@
   "doneTasksArchive": "Archive View",
   "showDoneTasks": "Show done tasks",
   "nothingNow": "Nothing to do now",
-  "nothingNowHelp": "Other tasks start later."
+  "nothingNowHelp": "Other tasks start later.",
+  "syncIsOff": "Off. Tap to connect a repository.",
+  "syncOffline": "No network. Changes will be sent later.",
+  "syncTime": "Last time at {time}",
+  "@syncTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "syncNotYetShort": "Not yet since the start",
+  "syncMode": "Synchronize",
+  "syncAutomatically": "Automatically",
+  "syncWhenOpened": "When Opened",
+  "syncManually": "Manually",
+  "openFiltersError": "Open filters. Synchronization has failed."
 }

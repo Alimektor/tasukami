@@ -73,9 +73,6 @@ class TextsEn extends Texts {
   String get synchronized => 'Synchronized';
 
   @override
-  String get refresh => 'Refresh';
-
-  @override
   String get taskDeleted => 'Task deleted';
 
   @override
@@ -796,4 +793,33 @@ class TextsEn extends Texts {
 
   @override
   String get nothingNowHelp => 'Other tasks start later.';
+
+  @override
+  String get syncIsOff => 'Off. Tap to connect a repository.';
+
+  @override
+  String get syncOffline => 'No network. Changes will be sent later.';
+
+  @override
+  String syncTime(String time) {
+    return 'Last time at $time';
+  }
+
+  @override
+  String get syncNotYetShort => 'Not yet since the start';
+
+  @override
+  String get syncMode => 'Synchronize';
+
+  @override
+  String get syncAutomatically => 'Automatically';
+
+  @override
+  String get syncWhenOpened => 'When Opened';
+
+  @override
+  String get syncManually => 'Manually';
+
+  @override
+  String get openFiltersError => 'Open filters. Synchronization has failed.';
 }
