@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.tasukami"
+    namespace = "io.github.alimektor.tasukami"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -17,8 +17,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.tasukami"
+        // Must not be changed: it is the name in Google Play.
+        applicationId = "io.github.alimektor.tasukami"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
