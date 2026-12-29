@@ -414,5 +414,57 @@
   "syncAutomatically": "Automatically",
   "syncWhenOpened": "When Opened",
   "syncManually": "Manually",
-  "openFiltersError": "Open filters. Synchronization has failed."
+  "openFiltersError": "Open filters. Synchronization has failed.",
+  "gestureSelect": "Select",
+  "closeSelection": "Close selection",
+  "selectAll": "Select all",
+  "tasksSelected": "{count, plural, =1{1 task is selected} other{{count} tasks are selected}}",
+  "@tasksSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "projectsAndContexts": "Projects and contexts",
+  "tasksCompleted": "{count, plural, =1{1 task completed} other{{count} tasks completed}}",
+  "@tasksCompleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tasksReturned": "{count, plural, =1{1 task returned} other{{count} tasks returned}}",
+  "@tasksReturned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tasksChanged": "{count, plural, =1{1 task changed} other{{count} tasks changed}}",
+  "@tasksChanged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tasksDeleted": "{count, plural, =1{1 task deleted} other{{count} tasks deleted}}",
+  "@tasksDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteTasks": "{count, plural, =1{Delete 1 task?} other{Delete {count} tasks?}}",
+  "@deleteTasks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

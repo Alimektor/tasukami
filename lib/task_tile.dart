@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/app_theme.dart';
@@ -5,6 +6,7 @@ import 'package:tasukami/date_label.dart';
 import 'package:tasukami/duration_label.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/paw_checkbox.dart';
+import 'package:tasukami/selection.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/task_actions.dart';
@@ -18,10 +20,29 @@ class TaskTile extends ConsumerWidget {
 
   const TaskTile(this.entry, {super.key});
 
+  void _onTap(WidgetRef ref) {
+    final selection = ref.read(selectionProvider.notifier);
+    final keyboard = HardwareKeyboard.instance;
+    if (keyboard.isShiftPressed) {
+      selection.extendTo(entry);
+    } else if (keyboard.isControlPressed ||
+        keyboard.isMetaPressed ||
+        ref.read(selectionProvider) != null) {
+      selection.toggle(entry);
+    } else {
+      ref.read(taskActionsProvider).openForm(entry);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final actions = ref.read(taskActionsProvider);
+    // Is `null` if tasks are not being selected.
+    final isSelected = ref.watch(
+      selectionProvider.select((state) => state?.entries.contains(entry)),
+    );
     final task = entry.task;
     final isCompleted = task.completion == Completion.completed;
     final hasPriority = task.priority != Priority.noPriority;
@@ -34,7 +55,6 @@ class TaskTile extends ConsumerWidget {
         ? _detailedRows(context, entry)
         : _compactDetails(context, entry);
 
-    final actions = ref.read(taskActionsProvider);
     // It can be the only sign that the task starts later, so the date is shown
     // too.
     final isPale =
@@ -46,8 +66,9 @@ class TaskTile extends ConsumerWidget {
       child: Opacity(
         opacity: isPale ? 0.6 : 1,
         child: Card(
+          color: isSelected ?? false ? scheme.secondaryContainer : null,
           child: InkWell(
-            onTap: () => actions.openForm(entry),
+            onTap: () => _onTap(ref),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
               child: Row(
@@ -55,12 +76,20 @@ class TaskTile extends ConsumerWidget {
                     ? CrossAxisAlignment.start
                     : CrossAxisAlignment.center,
                 children: [
-                  PawCheckbox(
-                    value: isCompleted,
-                    onChanged: () => actions.toggle(entry),
-                    color: hasPriority ? color : scheme.outline,
-                    label: Texts.of(context).doneLabel(title),
-                  ),
+                  isSelected == null
+                      ? PawCheckbox(
+                          value: isCompleted,
+                          onChanged: () => actions.toggle(entry),
+                          color: hasPriority ? color : scheme.outline,
+                          label: Texts.of(context).doneLabel(title),
+                        )
+                      : IgnorePointer(
+                          child: Checkbox(
+                            value: isSelected,
+                            onChanged: (_) {},
+                            semanticLabel: title,
+                          ),
+                        ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Column(

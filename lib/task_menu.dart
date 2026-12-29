@@ -7,12 +7,14 @@ import 'package:tasukami_core/tasukami_core.dart';
 class TaskMenu extends StatelessWidget {
   final TaskItem task;
   final void Function(TaskItem task) onChanged;
+  final VoidCallback onSelect;
   final VoidCallback onDelete;
 
   const TaskMenu({
     super.key,
     required this.task,
     required this.onChanged,
+    required this.onSelect,
     required this.onDelete,
   });
 
@@ -49,6 +51,12 @@ class TaskMenu extends StatelessWidget {
             Text(texts.priority, style: theme.textTheme.labelLarge),
             PriorityChoices(task: task, onChange: change),
             const SizedBox(height: 8),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.check_box_outlined),
+              title: Text(texts.gestureSelect),
+              onTap: () => close(onSelect),
+            ),
             ListTile(
               contentPadding: EdgeInsets.zero,
               iconColor: theme.colorScheme.error,

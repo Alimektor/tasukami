@@ -9,6 +9,8 @@ import 'package:tasukami/held_tasks.dart';
 import 'package:tasukami/home_page.dart';
 import 'package:tasukami/leaving.dart';
 import 'package:tasukami/section_header.dart';
+import 'package:tasukami/selection.dart';
+import 'package:tasukami/selection_bar.dart';
 import 'package:tasukami/side_menu.dart';
 import 'package:tasukami/sort_button.dart';
 import 'package:tasukami/sync_notifier.dart';
@@ -118,19 +120,24 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
   }
 
   Widget _buildTasks(List<TaskEntry> entries) {
+    final isSelecting = ref.watch(
+      selectionProvider.select((state) => state != null),
+    );
     return Column(
       children: [
         _Header(entries: entries),
-        const Padding(
-          padding: EdgeInsets.fromLTRB(8, 8, 8, 0),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _MenuButton(),
-              Expanded(child: FilterBar()),
-              SortButton(),
-            ],
-          ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+          child: isSelecting
+              ? const SelectionBar()
+              : const Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _MenuButton(),
+                    Expanded(child: FilterBar()),
+                    SortButton(),
+                  ],
+                ),
         ),
         if (entries.examples.isNotEmpty) _buildExamples(),
         Expanded(

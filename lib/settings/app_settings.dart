@@ -28,6 +28,7 @@ enum TaskGesture {
   editText(Icons.edit_outlined),
   openForm(Icons.tune),
   openMenu(Icons.more_horiz),
+  select(Icons.check_box_outlined),
   delete(Icons.delete_outline),
   nothing(Icons.block);
 
@@ -40,6 +41,7 @@ enum TaskGesture {
     editText => texts.gestureEditText,
     openForm => texts.gestureOpenForm,
     openMenu => texts.gestureOpenMenu,
+    select => texts.gestureSelect,
     delete => texts.gestureDelete,
     nothing => texts.gestureNothing,
   };

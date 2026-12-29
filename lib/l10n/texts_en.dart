@@ -822,4 +822,82 @@ class TextsEn extends Texts {
 
   @override
   String get openFiltersError => 'Open filters. Synchronization has failed.';
+
+  @override
+  String get gestureSelect => 'Select';
+
+  @override
+  String get closeSelection => 'Close selection';
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
+  String tasksSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks are selected',
+      one: '1 task is selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectsAndContexts => 'Projects and contexts';
+
+  @override
+  String tasksCompleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks completed',
+      one: '1 task completed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksReturned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks returned',
+      one: '1 task returned',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksChanged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks changed',
+      one: '1 task changed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks deleted',
+      one: '1 task deleted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count tasks?',
+      one: 'Delete 1 task?',
+    );
+    return '$_temp0';
+  }
 }

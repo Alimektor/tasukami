@@ -14,6 +14,25 @@ extension TaskEdit on TaskItem {
     );
   }
 
+  /// Adds and removes projects and contexts, which have their signs.
+  TaskItem withTags({required Set<String> add, required Set<String> remove}) {
+    final added = TaskItem.parse(add.join(' '));
+    List<T> change<T>(List<T> tags, List<T> added) {
+      final known = {for (final tag in tags) '$tag'};
+      return [
+        for (final tag in tags)
+          if (!remove.contains('$tag')) tag,
+        for (final tag in added)
+          if (!known.contains('$tag')) tag,
+      ];
+    }
+
+    return copyWith(
+      projects: change(projects, added.projects),
+      contexts: change(contexts, added.contexts),
+    );
+  }
+
   TaskItem withDueDate(TaskDate? date) => date == null
       // Time without a date means nothing.
       ? withField('due', null).withField('time', null)

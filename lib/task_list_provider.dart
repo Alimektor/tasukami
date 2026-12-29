@@ -126,14 +126,29 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
     ),
   );
 
+  /// Changes all [entries] in the same way, as one action.
+  Future<String?> changeAll(
+    Iterable<TaskEntry> entries,
+    TaskItem Function(TaskItem task) change,
+  ) => _run(
+    (service) => service.updateAll({
+      for (final entry in entries) entry: change(entry.task),
+    }),
+  );
+
+  Future<String?> removeAll(Iterable<TaskEntry> entries) =>
+      _run((service) => service.removeAll(entries));
+
+  Future<String?> completeAll(Iterable<TaskEntry> entries) =>
+      _run((service) => _complete(service, entries), keepsHeld: true);
+
+  Future<String?> uncompleteAll(Iterable<TaskEntry> entries) =>
+      _run((service) => service.uncompleteAll(entries));
+
   /// Changes the due date of all [entries] to today.
   Future<String?> moveToToday(Iterable<TaskEntry> entries) {
     final today = TaskDate(DateTime.now());
-    return _run(
-      (service) => service.updateAll({
-        for (final entry in entries) entry: entry.task.withDue(today),
-      }),
-    );
+    return changeAll(entries, (task) => task.withDue(today));
   }
 
   /// Replaces a project or context in all tasks. Names have signs.
@@ -176,14 +191,22 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
       if (isCompleted) {
         return await _run((service) => service.uncomplete(entry));
       }
-      return await _run((service) async {
-        final completed = await service.complete(entry);
-        if (_hasEffect && ref.mounted) {
-          ref.read(heldTasksProvider.notifier).hold(entry, completed);
-        }
-      }, keepsHeld: true);
+      return await completeAll([entry]);
     } finally {
       _toggled.remove(entry);
+    }
+  }
+
+  Future<void> _complete(
+    TaskService service,
+    Iterable<TaskEntry> entries,
+  ) async {
+    final old = entries.toList();
+    final completed = await service.completeAll(old);
+    if (!_hasEffect || !ref.mounted) return;
+    final held = ref.read(heldTasksProvider.notifier);
+    for (final (index, entry) in old.indexed) {
+      held.hold(entry, completed[index]);
     }
   }
 

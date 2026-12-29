@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
+import 'package:tasukami/selection.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_page.dart';
 import 'package:tasukami/settings_provider.dart';
@@ -30,11 +31,16 @@ class HomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tab = ref.watch(homeTabProvider);
     final tabs = ref.read(homeTabProvider.notifier);
+    final isSelecting = ref.watch(
+      selectionProvider.select((state) => state != null),
+    );
     return PopScope(
       // The back gesture returns to tasks first.
-      canPop: tab == HomeTab.tasks,
+      canPop: tab == HomeTab.tasks && !isSelecting,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) tabs.open(HomeTab.tasks);
+        if (didPop) return;
+        if (tab == HomeTab.tasks) ref.read(selectionProvider.notifier).close();
+        tabs.open(HomeTab.tasks);
       },
       child: Scaffold(
         body: IndexedStack(
@@ -49,7 +55,9 @@ class HomePage extends ConsumerWidget {
         ),
         // Here and not in the page, so that messages are above it.
         floatingActionButton:
-            tab == HomeTab.tasks && ref.watch(taskListProvider).hasValue
+            tab == HomeTab.tasks &&
+                !isSelecting &&
+                ref.watch(taskListProvider).hasValue
             ? FloatingActionButton(
                 tooltip: Texts.of(context).newTask,
                 onPressed: ref.read(taskActionsProvider).addTask,

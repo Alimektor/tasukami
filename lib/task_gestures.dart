@@ -3,6 +3,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
+import 'package:tasukami/selection.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/task_actions.dart';
@@ -18,6 +19,9 @@ class TaskGestures extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(selectionProvider.select((state) => state != null))) {
+      return child;
+    }
     final right = ref.setting(AppSettings.swipeRight);
     final left = ref.setting(AppSettings.swipeLeft);
     final long = ref.setting(AppSettings.longTap);

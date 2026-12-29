@@ -1565,6 +1565,66 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Open filters. Synchronization has failed.'**
   String get openFiltersError;
+
+  /// No description provided for @gestureSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get gestureSelect;
+
+  /// No description provided for @closeSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Close selection'**
+  String get closeSelection;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAll;
+
+  /// No description provided for @tasksSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task is selected} other{{count} tasks are selected}}'**
+  String tasksSelected(int count);
+
+  /// No description provided for @projectsAndContexts.
+  ///
+  /// In en, this message translates to:
+  /// **'Projects and contexts'**
+  String get projectsAndContexts;
+
+  /// No description provided for @tasksCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task completed} other{{count} tasks completed}}'**
+  String tasksCompleted(int count);
+
+  /// No description provided for @tasksReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task returned} other{{count} tasks returned}}'**
+  String tasksReturned(int count);
+
+  /// No description provided for @tasksChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task changed} other{{count} tasks changed}}'**
+  String tasksChanged(int count);
+
+  /// No description provided for @tasksDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task deleted} other{{count} tasks deleted}}'**
+  String tasksDeleted(int count);
+
+  /// No description provided for @deleteTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete 1 task?} other{Delete {count} tasks?}}'**
+  String deleteTasks(int count);
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

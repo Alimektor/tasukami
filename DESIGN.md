@@ -25,6 +25,9 @@ Cozy, soft and calm. Cats are an accent, not a background.
 
 - Tabs are in the bottom menu. A tab without a visible label still has it for
   screen readers and in a tooltip.
+- Saved filters, projects, contexts, the archive and the state of
+  synchronization are in the side menu. Its button has a dot after an error.
+- While tasks are being selected, actions replace the search field.
 - Settings are described in `lib/settings/app_settings.dart`, and menus in
   `lib/settings/settings_menu.dart`. Rare ones go to `advanced`.
 
@@ -37,7 +40,8 @@ Cozy, soft and calm. Cats are an accent, not a background.
   completed ones at the bottom.
 - What gestures do is chosen in the settings. Everything can also be done
   without them.
-- After every change there is a message with "Undo".
+- After every change there is a message with "Undo". Changes of several tasks
+  have one.
 - A completed task stays in its place for a second. The paw is filled, the
   phone vibrates. Paws over the screen are only for those who turn them on.
 - Without animations in the system there are none here.

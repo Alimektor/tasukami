@@ -5,10 +5,14 @@ import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/messenger.dart';
 import 'package:tasukami/quick_panel.dart';
+import 'package:tasukami/selection.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/sync_notifier.dart';
 import 'package:tasukami/sync_setup_page.dart';
+import 'package:tasukami/tags_sheet.dart';
+import 'package:tasukami/task_choices.dart';
+import 'package:tasukami/task_edit.dart';
 import 'package:tasukami/task_form.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami/task_menu.dart';
@@ -47,7 +51,7 @@ class TaskActions {
     if (error != null || action == null || identical(action, before)) {
       return error;
     }
-    if (_ref.read(settingsProvider).of(AppSettings.undoMessages)) {
+    if (_hasUndo) {
       _messenger.show(message, onUndo: () => undo(action));
     }
     return null;
@@ -73,6 +77,8 @@ class TaskActions {
         openForm(entry);
       case TaskGesture.openMenu:
         openMenu(entry);
+      case TaskGesture.select:
+        _selection.start(entry);
       case TaskGesture.delete:
         delete(entry);
       case TaskGesture.nothing:
@@ -93,6 +99,98 @@ class TaskActions {
     }
   }
 
+  SelectionNotifier get _selection => _ref.read(selectionProvider.notifier);
+
+  List<TaskEntry> get _selected => [...?_ref.read(selectionProvider)?.entries];
+
+  /// Changes selected tasks as one action and closes the selection.
+  Future<void> _changeSelected(
+    TaskItem Function(TaskItem task) change, {
+    required List<TaskEntry> entries,
+  }) async {
+    _selection.close();
+    final error = await _change(
+      () => _tasks.changeAll(entries, change),
+      _texts.tasksChanged(entries.length),
+    );
+    showError(error);
+  }
+
+  /// Completes selected tasks. If all of them are completed, returns them.
+  Future<void> completeSelected() async {
+    final entries = _selected;
+    final pending = entries.pending.toList();
+    _selection.close();
+    if (pending.isEmpty) {
+      final error = await _change(
+        () => _tasks.uncompleteAll(entries),
+        _texts.tasksReturned(entries.length),
+      );
+      return showError(error);
+    }
+    final error = await _change(
+      () => _tasks.completeAll(pending),
+      _texts.tasksCompleted(pending.length),
+    );
+    showError(error);
+    if (error == null) _ref.read(completionEffectProvider.notifier).play();
+  }
+
+  void changeSelectedDates() => _chooseForSelected(
+    (onChange) => DateChoices(task: TaskItem.parse(''), onChange: onChange),
+  );
+
+  void changeSelectedPriorities() => _chooseForSelected(
+    (onChange) => PriorityChoices(task: TaskItem.parse(''), onChange: onChange),
+  );
+
+  void _chooseForSelected(Widget Function(ChangeTask onChange) build) {
+    final entries = _selected;
+    _showSheet(
+      (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+          child: build((change) {
+            Navigator.pop(context);
+            _changeSelected(change, entries: entries);
+          }),
+        ),
+      ),
+      hasHandle: true,
+    );
+  }
+
+  void changeSelectedTags() {
+    final entries = _selected;
+    _showSheet(
+      (context) => TagsSheet(
+        tasks: [for (final entry in entries) entry.task],
+        onSave: (added, removed) => _changeSelected(
+          (task) => task.withTags(add: added, remove: removed),
+          entries: entries,
+        ),
+      ),
+      hasHandle: true,
+    );
+  }
+
+  Future<void> deleteSelected() async {
+    final entries = _selected;
+    final texts = _texts;
+    if (!_hasUndo &&
+        !await _confirm(texts.deleteTasks(entries.length), texts.delete)) {
+      return;
+    }
+    _selection.close();
+    final error = await _change(
+      () => _tasks.removeAll(entries),
+      texts.tasksDeleted(entries.length),
+    );
+    showError(error);
+  }
+
+  bool get _hasUndo => _ref.read(settingsProvider).of(AppSettings.undoMessages);
+
   Future<String?> _add(String line) =>
       _change(() => _tasks.add(line), _texts.taskAdded);
 
@@ -103,6 +201,7 @@ class TaskActions {
     (context) => TaskMenu(
       task: entry.task,
       onChanged: (task) async => showError(await _edit(entry, '$task')),
+      onSelect: () => _selection.start(entry),
       onDelete: () => delete(entry),
     ),
     hasHandle: true,
@@ -203,8 +302,7 @@ class TaskActions {
   /// Asks first if the task can not be returned with a message.
   Future<String?> _delete(TaskEntry entry) async {
     final texts = _texts;
-    final hasUndo = _ref.read(settingsProvider).of(AppSettings.undoMessages);
-    if (!hasUndo && !await _confirm(texts.deleteTask, texts.delete)) {
+    if (!_hasUndo && !await _confirm(texts.deleteTask, texts.delete)) {
       return null;
     }
     return _change(() => _tasks.remove(entry), texts.taskDeleted);

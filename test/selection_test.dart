@@ -1,0 +1,92 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/selection.dart';
+import 'package:tasukami_core/tasukami_core.dart';
+
+import 'support.dart';
+
+void main() {
+  const lines = 'Buy @shop\nRead +home\nCall +home\nx Done\n';
+  late MemoryTaskStore store;
+
+  Future<void> tap(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> start(WidgetTester tester) async {
+    store = await openApp(tester, tasks: lines);
+    await tester.longPress(find.text('Buy'));
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Select'));
+  }
+
+  Set<String>? selected(WidgetTester tester) =>
+      containerOf(tester)
+          .read(selectionProvider)
+          ?.entries
+          .map((entry) => entry.task.content.value)
+          .toSet();
+
+  testWidgets('selects tasks with taps and all at once', (tester) async {
+    await start(tester);
+    expect(selected(tester), {'Buy'});
+    await tester.drag(find.text('Read'), const Offset(200, 0));
+    await tester.pumpAndSettle();
+    expect(store.text, lines, reason: 'swipes do not work');
+
+    await tap(tester, find.text('Read'));
+    expect(selected(tester), {'Buy', 'Read'});
+    await tap(tester, find.byTooltip('Select all'));
+    expect(selected(tester), {'Buy', 'Read', 'Call'});
+    await tap(tester, find.byTooltip('Select all'));
+    expect(selected(tester), {'Buy', 'Read'});
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(selected(tester), isNull);
+    expect(store.text, lines);
+  });
+
+  testWidgets('changes all tasks with one undo', (tester) async {
+    final today = TaskDate(DateTime.now());
+    for (final (tooltip, choice, expected) in [
+      ('Due date', 'Today', 'Buy @shop due:$today\nRead +home due:$today\n'),
+      ('Priority', 'B', '(B) Buy @shop\n(B) Read +home\n'),
+      ('Delete', null, 'Call +home\nx Done\n'),
+      ('Complete', null, 'x $today Buy @shop\nx $today Read +home\n'),
+    ]) {
+      await start(tester);
+      await tap(tester, find.text('Read'));
+      await tap(tester, find.byTooltip(tooltip));
+      if (choice != null) await tap(tester, find.text(choice));
+      expect(store.text, startsWith(expected));
+      expect(selected(tester), isNull);
+      await tap(tester, find.text('Undo'));
+      expect(store.text, lines);
+    }
+  });
+
+  testWidgets('changes projects and contexts', (tester) async {
+    await start(tester);
+    await tap(tester, find.text('Read'));
+    await tap(tester, find.byTooltip('Projects and contexts'));
+    await tap(tester, find.widgetWithText(FilterChip, 'home'));
+    await tap(tester, find.text('Save'));
+    expect(store.text, startsWith('Buy @shop +home\nRead +home\nCall'));
+  });
+
+  testWidgets('uses the keyboard with a mouse', (tester) async {
+    store = await openApp(tester, tasks: lines);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tap(tester, find.text('Buy'));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    expect(selected(tester), {'Buy'});
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tap(tester, find.text('Call'));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    expect(selected(tester), {'Buy', 'Read', 'Call'});
+  });
+}
