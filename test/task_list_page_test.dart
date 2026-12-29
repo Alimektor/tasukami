@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tasukami/cat.dart';
 import 'package:tasukami/paw_checkbox.dart';
+import 'package:tasukami/settings/app_settings.dart';
+import 'package:tasukami/task_text.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 import 'support.dart';
@@ -82,7 +84,7 @@ void main() {
   testWidgets('changes a priority and a due date', (tester) async {
     final store = await open(tester, 'Buy milk due:2020-01-01 est:5m\n');
     expect(find.textContaining('Overdue'), findsOneWidget);
-    expect(find.text('est:5m'), findsOneWidget);
+    expect(find.textContaining('5 min'), findsOneWidget);
 
     await tester.tap(find.text('Buy milk'));
     await tester.pumpAndSettle();
@@ -179,5 +181,60 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SnackBar), findsNothing);
     expect(tester.widget<PawCheckbox>(find.byType(PawCheckbox)).value, isTrue);
+  });
+
+  testWidgets('shows fields in both layouts', (tester) async {
+    await open(
+      tester,
+      '(B) Pay +home +flat @bank t:2099-01-01 due:2099-01-05 time:18:00 '
+      'est:1:30 rec:+1m url:x\n',
+    );
+    Finder part(String text) => find.textContaining(text);
+    for (final text in ['2099 18:00', '+1m', '1 h 30 min', '@bank']) {
+      expect(part(text), findsOneWidget, reason: text);
+    }
+    expect(find.text('+home'), findsOneWidget);
+    expect(part('Jan 1, 2099'), findsOneWidget, reason: 'the start date');
+    expect(part('url:x'), findsOneWidget);
+
+    await changeSetting(tester, AppSettings.taskLayout, TaskLayout.detailed);
+    double top(String text) => tester.getTopLeft(part(text)).dy;
+    final rows = [
+      for (final text in [
+        'Pay',
+        'home, flat',
+        'bank',
+        'Jan 1, 2099',
+        'Jan 5, 2099',
+        '1 h 30 min',
+        '+1m',
+      ])
+        top(text),
+    ];
+    expect(rows, orderedEquals([...rows]..sort()));
+    expect(top('18:00'), top('Jan 5, 2099'));
+  });
+
+  testWidgets('limits a long text', (tester) async {
+    final text = 'Long ' * 100;
+    await open(tester, '$text\n');
+    final finder = find.textContaining('Long Long');
+    double height() => tester.getSize(finder).height;
+    final three = height();
+    await changeSetting(tester, AppSettings.textLines, TextLines.one);
+    expect(height(), three / 3);
+    await changeSetting(tester, AppSettings.textLines, TextLines.all);
+    expect(height(), greaterThan(three));
+  });
+
+  test('splits links', () {
+    expect(splitLinks('Read https://dart.dev/guides?a=b now'), [
+      (text: 'Read ', link: null),
+      (text: 'dart.dev', link: Uri.parse('https://dart.dev/guides?a=b')),
+      (text: ' now', link: null),
+    ]);
+    for (final text in ['No links', 'http://', 'a:b', '']) {
+      expect(splitLinks(text).map((part) => part.link), everyElement(isNull));
+    }
   });
 }

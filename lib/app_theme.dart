@@ -123,6 +123,12 @@ abstract final class AppTheme {
   }
 }
 
+/// Keeps a hint in the center of a field that has no label.
+const InputBorder searchBorder = OutlineInputBorder(
+  borderRadius: BorderRadius.all(Radius.circular(16)),
+  borderSide: BorderSide.none,
+);
+
 /// Colors of priorities, which [ColorScheme] does not have.
 class PriorityColors extends ThemeExtension<PriorityColors> {
   final Color a;

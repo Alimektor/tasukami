@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tasukami/app_theme.dart';
 import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/save_filter_dialog.dart';
 import 'package:tasukami_core/tasukami_core.dart';
@@ -80,6 +81,7 @@ class _FilterBarState extends ConsumerState<FilterBar> {
           onChanged: ref.read(filterProvider.notifier).setQuery,
           decoration: InputDecoration(
             isDense: true,
+            border: searchBorder,
             prefixIcon: const Icon(Icons.search),
             hintText: Texts.of(context).filterHint,
             errorText: error,

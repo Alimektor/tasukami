@@ -1,12 +1,17 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/app_theme.dart';
+import 'package:tasukami/date_label.dart';
+import 'package:tasukami/duration_label.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/paw_checkbox.dart';
-import 'package:tasukami/date_label.dart';
-import 'package:tasukami/app_theme.dart';
+import 'package:tasukami/settings/app_settings.dart';
+import 'package:tasukami/settings_provider.dart';
+import 'package:tasukami/task_text.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 /// Shows one task of the list.
-class TaskTile extends StatelessWidget {
+class TaskTile extends ConsumerWidget {
   final TaskEntry entry;
   final VoidCallback onToggle;
   final VoidCallback onEdit;
@@ -19,34 +24,20 @@ class TaskTile extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final task = entry.task;
     final isCompleted = task.completion == Completion.completed;
-    final isOverdue = [entry].overdue().isNotEmpty;
     final hasPriority = task.priority != Priority.noPriority;
     final color = PriorityColors.of(context).colorOf(task.priority);
     // A task can consist only of tags.
     final title = task.content.value.isEmpty ? entry.line : task.content.value;
-    final due = task.due;
-    final time = task.time;
-
-    final details = [
-      if (due != null)
-        _Detail(
-          icon: Icons.event,
-          text: [dateLabel(context, due.date), ?time?.value].join(' '),
-          color: isOverdue ? scheme.error : null,
-        ),
-      if (task.rec case final rec?)
-        _Detail(icon: Icons.repeat, text: rec.value),
-      for (final project in task.projects) _Detail(text: '$project'),
-      for (final tag in task.contexts) _Detail(text: '$tag'),
-      for (final field in task.fields)
-        if (field != due && field != task.rec && (field != time || due == null))
-          _Detail(text: '$field'),
-    ];
+    final isDetailed =
+        ref.setting(AppSettings.taskLayout) == TaskLayout.detailed;
+    final details = isDetailed
+        ? _detailedRows(context, entry)
+        : _compactDetails(context, entry);
 
     return Card(
       child: InkWell(
@@ -54,6 +45,9 @@ class TaskTile extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
           child: Row(
+            crossAxisAlignment: isDetailed
+                ? CrossAxisAlignment.start
+                : CrossAxisAlignment.center,
             children: [
               PawCheckbox(
                 value: isCompleted,
@@ -67,8 +61,15 @@ class TaskTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 4,
                   children: [
-                    Text(
+                    // Next to the checkbox, which is higher.
+                    if (isDetailed) const SizedBox(height: 4),
+                    TaskText(
                       title,
+                      maxLines: switch (ref.setting(AppSettings.textLines)) {
+                        TextLines.three => 3,
+                        TextLines.one => 1,
+                        TextLines.all => null,
+                      },
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: isCompleted ? scheme.onSurfaceVariant : null,
                         decoration: isCompleted
@@ -76,17 +77,27 @@ class TaskTile extends StatelessWidget {
                             : null,
                       ),
                     ),
-                    if (details.isNotEmpty)
+                    if (isDetailed)
+                      ...details
+                    else if (details.isNotEmpty)
                       Wrap(spacing: 8, runSpacing: 4, children: details),
                   ],
                 ),
               ),
-              if (hasPriority && !isCompleted) ...[
-                const SizedBox(width: 8),
-                Icon(Icons.flag, size: 16, color: color),
-                const SizedBox(width: 4),
-                Text(task.priority.code, style: theme.textTheme.labelLarge),
-              ],
+              if (hasPriority && !isCompleted)
+                Padding(
+                  padding: EdgeInsets.only(left: 8, top: isDetailed ? 8 : 0),
+                  child: Row(
+                    spacing: 4,
+                    children: [
+                      Icon(Icons.flag, size: 16, color: color),
+                      Text(
+                        task.priority.code,
+                        style: theme.textTheme.labelLarge,
+                      ),
+                    ],
+                  ),
+                ),
             ],
           ),
         ),
@@ -95,12 +106,97 @@ class TaskTile extends StatelessWidget {
   }
 }
 
-class _Detail extends StatelessWidget {
+/// Fields that have their own places in layouts.
+Iterable<TaskField> _otherFields(TaskItem task) => task.fields.where(
+  (field) =>
+      field != task.due &&
+      field != task.start &&
+      field != task.rec &&
+      field != task.est &&
+      (field != task.time || task.due == null),
+);
+
+Color? _dueColor(BuildContext context, TaskEntry entry) =>
+    [entry].overdue().isEmpty ? null : Theme.of(context).colorScheme.error;
+
+/// Everything in one or two rows.
+List<Widget> _compactDetails(BuildContext context, TaskEntry entry) {
+  final task = entry.task;
+  return [
+    if (task.due case final due?)
+      TaskDetail(
+        icon: Icons.event,
+        text: [dateLabel(context, due.date), ?task.time?.value].join(' '),
+        color: _dueColor(context, entry),
+      ),
+    if (task.rec case final rec?)
+      TaskDetail(icon: Icons.repeat, text: rec.value),
+    if (task.est case final est?)
+      TaskDetail(
+        icon: Icons.timer_outlined,
+        text: durationLabel(Texts.of(context), est.duration),
+      ),
+    if (task.start case final start?)
+      TaskDetail(icon: Icons.start, text: dateLabel(context, start.date)),
+    for (final project in task.projects) TaskDetail(text: '$project'),
+    for (final tag in task.contexts) TaskDetail(text: '$tag'),
+    for (final field in _otherFields(task)) TaskDetail(text: '$field'),
+  ];
+}
+
+/// Every kind of details in its own row.
+List<Widget> _detailedRows(BuildContext context, TaskEntry entry) {
+  final task = entry.task;
+  final due = task.due;
+  final time = task.time;
+  return [
+    if (task.projects.isNotEmpty)
+      TaskDetail(
+        icon: Icons.folder_outlined,
+        text: task.projects.map((tag) => '$tag'.substring(1)).join(', '),
+      ),
+    if (task.contexts.isNotEmpty)
+      TaskDetail(
+        icon: Icons.alternate_email,
+        text: task.contexts.map((tag) => '$tag'.substring(1)).join(', '),
+      ),
+    if (task.start case final start?)
+      TaskDetail(icon: Icons.start, text: dateLabel(context, start.date)),
+    if (due != null)
+      Wrap(
+        spacing: 8,
+        children: [
+          TaskDetail(
+            icon: Icons.event,
+            text: dateLabel(context, due.date),
+            color: _dueColor(context, entry),
+          ),
+          if (time != null)
+            TaskDetail(
+              icon: Icons.schedule,
+              text: time.value,
+              color: _dueColor(context, entry),
+            ),
+        ],
+      ),
+    if (task.est case final est?)
+      TaskDetail(
+        icon: Icons.timer_outlined,
+        text: durationLabel(Texts.of(context), est.duration),
+      ),
+    if (task.rec case final rec?)
+      TaskDetail(icon: Icons.repeat, text: rec.value),
+    for (final field in _otherFields(task)) TaskDetail(text: '$field'),
+  ];
+}
+
+/// A small text with an icon.
+class TaskDetail extends StatelessWidget {
   final IconData? icon;
   final String text;
   final Color? color;
 
-  const _Detail({this.icon, required this.text, this.color});
+  const TaskDetail({super.key, this.icon, required this.text, this.color});
 
   @override
   Widget build(BuildContext context) {

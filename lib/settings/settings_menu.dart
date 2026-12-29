@@ -31,6 +31,12 @@ class SettingsMenu {
 
   static final List<SettingsMenu> all = [
     SettingsMenu(
+      icon: Icons.checklist,
+      title: (texts) => texts.tasks,
+      settings: [AppSettings.taskLayout],
+      advanced: [AppSettings.textLines],
+    ),
+    SettingsMenu(
       icon: Icons.palette_outlined,
       title: (texts) => texts.appearance,
       settings: [AppSettings.theme, AppSettings.textSize, AppSettings.showCat],

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/app_theme.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/page_body.dart';
 import 'package:tasukami/settings/settings_menu.dart';
@@ -39,6 +40,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 controller: _query,
                 decoration: InputDecoration(
                   isDense: true,
+                  border: searchBorder,
                   prefixIcon: const Icon(Icons.search),
                   hintText: texts.searchSettings,
                   suffixIcon: _query.text.isEmpty

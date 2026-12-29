@@ -390,4 +390,35 @@ class TextsEn extends Texts {
 
   @override
   String get licenses => 'Licenses of libraries';
+
+  @override
+  String hours(int count) {
+    return '$count h';
+  }
+
+  @override
+  String minutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get taskLayout => 'Task Layout';
+
+  @override
+  String get taskLayoutCompact => 'Compact';
+
+  @override
+  String get taskLayoutDetailed => 'Detailed';
+
+  @override
+  String get textLines => 'Text Lines';
+
+  @override
+  String get textLinesThree => 'Up to Three';
+
+  @override
+  String get textLinesOne => 'One';
+
+  @override
+  String get textLinesAll => 'All';
 }

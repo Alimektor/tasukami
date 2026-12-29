@@ -767,6 +767,60 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Licenses of libraries'**
   String get licenses;
+
+  /// No description provided for @hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h'**
+  String hours(int count);
+
+  /// No description provided for @minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String minutes(int count);
+
+  /// No description provided for @taskLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Task Layout'**
+  String get taskLayout;
+
+  /// No description provided for @taskLayoutCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get taskLayoutCompact;
+
+  /// No description provided for @taskLayoutDetailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed'**
+  String get taskLayoutDetailed;
+
+  /// No description provided for @textLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Text Lines'**
+  String get textLines;
+
+  /// No description provided for @textLinesThree.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to Three'**
+  String get textLinesThree;
+
+  /// No description provided for @textLinesOne.
+  ///
+  /// In en, this message translates to:
+  /// **'One'**
+  String get textLinesOne;
+
+  /// No description provided for @textLinesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get textLinesAll;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

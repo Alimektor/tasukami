@@ -232,5 +232,28 @@
   "about": "About",
   "version": "Version",
   "sourceCode": "Source code",
-  "licenses": "Licenses of libraries"
+  "licenses": "Licenses of libraries",
+  "hours": "{count} h",
+  "@hours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutes": "{count} min",
+  "@minutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "taskLayout": "Task Layout",
+  "taskLayoutCompact": "Compact",
+  "taskLayoutDetailed": "Detailed",
+  "textLines": "Text Lines",
+  "textLinesThree": "Up to Three",
+  "textLinesOne": "One",
+  "textLinesAll": "All"
 }
