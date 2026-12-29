@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
+import 'package:tasukami/disconnect_button.dart';
 import 'package:tasukami/git_access_fields.dart';
 import 'package:tasukami/sync_notifier.dart';
 import 'package:tasukami/sync_setup_page.dart';
@@ -69,6 +70,7 @@ class SyncSettings extends ConsumerWidget {
                 : () => SyncSetupPage.open(context),
             child: Text(Texts.of(context).setUp),
           ),
+        const DisconnectButton(),
       ],
     );
   }

@@ -696,5 +696,15 @@
   },
   "styleCopied": "Style copied",
   "copy": "Copy",
-  "privacyPolicy": "Privacy Policy"
+  "privacyPolicy": "Privacy Policy",
+  "disconnect": "Disconnect repository",
+  "disconnectQuestion": "Disconnect the repository?",
+  "disconnectHelp": "This device forgets the repository. Tasks on the server do not change. The SSH key and the token stay.",
+  "alsoDeleteTasks": "Also delete tasks from this device",
+  "alsoDeleteTasksHelp": "The list, the archive and their copies. This cannot be undone.",
+  "unsentTasks": "Some tasks may not have been sent. They will be lost.",
+  "deleteAllTasks": "Delete all tasks",
+  "deleteAllTasksQuestion": "Delete all tasks from this device?",
+  "disconnected": "Disconnected",
+  "allTasksDeleted": "Tasks are deleted from this device"
 }

@@ -104,4 +104,61 @@ void main() {
     expect(git(['show', 'main:TODO.txt']), 'Задача\nЕщё одна');
     expect(find.text('Ещё одна'), findsOneWidget);
   }, skip: Platform.isWindows);
+
+  testWidgets('disconnects a wrong repository', (tester) async {
+    final directory = p.join(home.path, 'todo');
+    void inTodo(List<String> arguments) {
+      final result = Process.runSync('git', ['-C', directory, ...arguments]);
+      if (result.exitCode != 0) fail('git $arguments: ${result.stderr}');
+    }
+
+    // The connection has not been finished, so there is no upstream.
+    inTodo(['init', '--quiet', '-b', 'main']);
+    inTodo(['remote', 'add', 'origin', p.join(home.path, 'wrong.git')]);
+    final repository = Directory(p.join(directory, '.git'));
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          environmentProvider.overrideWith((ref) => {'HOME': home.path}),
+          isPrivateDirectoryProvider.overrideWithValue(true),
+        ],
+        child: const TasukamiApp(),
+      ),
+    );
+    await openMenu(tester);
+    await tap(tester, find.widgetWithText(ListTile, 'Synchronize'));
+    final address = find.byKey(const ValueKey('address'));
+    await waitFor(tester, address);
+    expect(tester.widget<TextField>(address).readOnly, isTrue);
+
+    final button = find.widgetWithText(TextButton, 'Disconnect repository');
+    await tap(tester, button);
+    await tap(tester, find.text('Cancel'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(repository.existsSync(), isTrue);
+
+    // Tasks stay by default.
+    await tap(tester, button);
+    await waitFor(tester, find.byType(AlertDialog));
+    expect(find.textContaining('They will be lost'), findsNothing);
+    await tap(
+      tester,
+      find.descendant(of: find.byType(AlertDialog), matching: button),
+    );
+    await waitFor(tester, find.text('Disconnected'));
+    expect(repository.existsSync(), isFalse);
+    expect(file('todo/TODO.txt').readAsStringSync(), 'Задача\n');
+    // Another address can be entered now.
+    await waitFor(
+      tester,
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField &&
+            widget.key == const ValueKey('address') &&
+            !widget.readOnly,
+      ),
+    );
+    expect(tester.widget<TextField>(address).controller!.text, isEmpty);
+  }, skip: Platform.isWindows);
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
+import 'package:tasukami/disconnect_button.dart';
 import 'package:tasukami/git_access_fields.dart';
 import 'package:tasukami/sync_notifier.dart';
 import 'package:tasukami/task_list_provider.dart';
@@ -42,17 +43,19 @@ class _SyncSetupPageState extends ConsumerState<SyncSetupPage> {
   @override
   void initState() {
     super.initState();
-    _run(() async {
-      final setup = await ref.read(gitSetupProvider.future);
-      final isReady = await setup.isConfigured();
-      final address = await setup.address();
-      if (!mounted) return;
-      _isLoaded = true;
-      _isReady = isReady;
-      _hasAddress = address != null;
-      _address.text = address ?? '';
-    });
+    _load();
   }
+
+  Future<void> _load() => _run(() async {
+    final setup = await ref.read(gitSetupProvider.future);
+    final isReady = await setup.isConfigured();
+    final address = await setup.address();
+    if (!mounted) return;
+    _isLoaded = true;
+    _isReady = isReady;
+    _hasAddress = address != null;
+    _address.text = address ?? '';
+  });
 
   @override
   void dispose() {
@@ -156,6 +159,13 @@ class _SyncSetupPageState extends ConsumerState<SyncSetupPage> {
                       error,
                       style: TextStyle(color: theme.colorScheme.error),
                     ),
+                  ),
+                // The address of a repository cannot be changed, so without
+                // this another one could not be connected.
+                if (!_isBusy && (_hasAddress || !_isLoaded))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 16),
+                    child: DisconnectButton(onDone: _load),
                   ),
                 if (_isBusy)
                   const Padding(

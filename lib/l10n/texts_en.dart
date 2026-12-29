@@ -1345,4 +1345,37 @@ class TextsEn extends Texts {
 
   @override
   String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get disconnect => 'Disconnect repository';
+
+  @override
+  String get disconnectQuestion => 'Disconnect the repository?';
+
+  @override
+  String get disconnectHelp =>
+      'This device forgets the repository. Tasks on the server do not change. The SSH key and the token stay.';
+
+  @override
+  String get alsoDeleteTasks => 'Also delete tasks from this device';
+
+  @override
+  String get alsoDeleteTasksHelp =>
+      'The list, the archive and their copies. This cannot be undone.';
+
+  @override
+  String get unsentTasks =>
+      'Some tasks may not have been sent. They will be lost.';
+
+  @override
+  String get deleteAllTasks => 'Delete all tasks';
+
+  @override
+  String get deleteAllTasksQuestion => 'Delete all tasks from this device?';
+
+  @override
+  String get disconnected => 'Disconnected';
+
+  @override
+  String get allTasksDeleted => 'Tasks are deleted from this device';
 }

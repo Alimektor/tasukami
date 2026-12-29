@@ -50,6 +50,10 @@ final configStoreProvider = FutureProvider<TaskStore>((ref) async {
 final bool isDesktop =
     Platform.isMacOS || Platform.isLinux || Platform.isWindows;
 
+/// Whether only this application uses the directory with tasks. Then it can
+/// delete the repository there. On desktop, the repository belongs to the user.
+final isPrivateDirectoryProvider = Provider<bool>((ref) => !isDesktop);
+
 Never _failNoHome() =>
     throw const ConfigException('The home directory is not found');
 

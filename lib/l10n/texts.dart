@@ -2369,6 +2369,66 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Privacy Policy'**
   String get privacyPolicy;
+
+  /// No description provided for @disconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect repository'**
+  String get disconnect;
+
+  /// No description provided for @disconnectQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect the repository?'**
+  String get disconnectQuestion;
+
+  /// No description provided for @disconnectHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This device forgets the repository. Tasks on the server do not change. The SSH key and the token stay.'**
+  String get disconnectHelp;
+
+  /// No description provided for @alsoDeleteTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Also delete tasks from this device'**
+  String get alsoDeleteTasks;
+
+  /// No description provided for @alsoDeleteTasksHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The list, the archive and their copies. This cannot be undone.'**
+  String get alsoDeleteTasksHelp;
+
+  /// No description provided for @unsentTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Some tasks may not have been sent. They will be lost.'**
+  String get unsentTasks;
+
+  /// No description provided for @deleteAllTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all tasks'**
+  String get deleteAllTasks;
+
+  /// No description provided for @deleteAllTasksQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all tasks from this device?'**
+  String get deleteAllTasksQuestion;
+
+  /// No description provided for @disconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get disconnected;
+
+  /// No description provided for @allTasksDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks are deleted from this device'**
+  String get allTasksDeleted;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {
