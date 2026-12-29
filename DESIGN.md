@@ -25,6 +25,7 @@ Cozy, soft and calm. Cats are an accent, not a background.
 
 - Tabs are in the bottom menu. A tab without a visible label still has it for
   screen readers and in a tooltip.
+- From a width of 840, both menus are always open at the left side.
 - Saved filters, projects, contexts, the archive and the state of
   synchronization are in the side menu. Its button has a dot after an error.
 - There is one filter, and it is text. Checkboxes write this text, and are

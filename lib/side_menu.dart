@@ -98,76 +98,80 @@ class SideMenu extends ConsumerWidget {
       ];
     }
 
-    return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Row(
-              spacing: 16,
-              children: [
-                const Cat(mood: CatMood.awake, size: 40),
-                Text(
-                  texts.filters,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ],
+    // Tiles need a surface when this is not in a drawer.
+    return Material(
+      type: MaterialType.transparency,
+      child: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Row(
+                spacing: 16,
+                children: [
+                  const Cat(mood: CatMood.awake, size: 40),
+                  Text(
+                    texts.filters,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ],
+              ),
             ),
-          ),
-          _FilterTile(
-            icon: Icons.checklist,
-            name: texts.allTasks,
-            query: '',
-            onChosen: onChosen,
-          ),
-          if (filters.isNotEmpty) _Title(texts.savedFilters),
-          for (final filter in filters)
             _FilterTile(
-              icon: Icons.bookmark_outline,
-              name: filter.name,
-              query: filter.query,
+              icon: Icons.checklist,
+              name: texts.allTasks,
+              query: '',
               onChosen: onChosen,
-              actions: [
-                pinAction(Pin.filter(filter.name)),
-                (
-                  icon: Icons.edit_outlined,
-                  label: texts.rename,
-                  onTap: () => _renameFilter(context, ref, filter),
-                ),
-                (
-                  icon: Icons.delete_outline,
-                  label: texts.delete,
-                  onTap: () =>
-                      ref.read(taskActionsProvider).deleteFilter(filter),
-                ),
-              ],
             ),
-          ...tags(
-            texts.projects,
-            Icons.folder_outlined,
-            (task) => task.projects,
-          ),
-          ...tags(
-            texts.contexts,
-            Icons.alternate_email,
-            (task) => task.contexts,
-          ),
-          const Divider(),
-          const SyncRow(),
-          ListTile(
-            dense: true,
-            leading: const Icon(Icons.inventory_2_outlined),
-            title: Text(
-              texts.archive,
-              style: Theme.of(context).textTheme.bodyLarge,
+            if (filters.isNotEmpty) _Title(texts.savedFilters),
+            for (final filter in filters)
+              _FilterTile(
+                icon: Icons.bookmark_outline,
+                name: filter.name,
+                query: filter.query,
+                onChosen: onChosen,
+                actions: [
+                  pinAction(Pin.filter(filter.name)),
+                  (
+                    icon: Icons.edit_outlined,
+                    label: texts.rename,
+                    onTap: () => _renameFilter(context, ref, filter),
+                  ),
+                  (
+                    icon: Icons.delete_outline,
+                    label: texts.delete,
+                    onTap: () =>
+                        ref.read(taskActionsProvider).deleteFilter(filter),
+                  ),
+                ],
+              ),
+            ...tags(
+              texts.projects,
+              Icons.folder_outlined,
+              (task) => task.projects,
             ),
-            onTap: () {
-              onChosen();
-              ArchivePage.open(context);
-            },
-          ),
-        ],
+            ...tags(
+              texts.contexts,
+              Icons.alternate_email,
+              (task) => task.contexts,
+            ),
+            const Divider(),
+            const SyncRow(),
+            ListTile(
+              dense: true,
+              leading: const Icon(Icons.inventory_2_outlined),
+              title: Text(
+                texts.archive,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+              onTap: () {
+                onChosen();
+                ArchivePage.open(context);
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

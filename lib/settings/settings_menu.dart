@@ -64,6 +64,7 @@ class SettingsMenu {
         AppSettings.tagOrder,
         AppSettings.showTagCounts,
         AppSettings.completionEffect,
+        AppSettings.adaptToWidth,
       ],
     ),
     SettingsMenu(

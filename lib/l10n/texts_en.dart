@@ -974,4 +974,10 @@ class TextsEn extends Texts {
   String tooManyPins(int count) {
     return 'Only $count filters can be pinned';
   }
+
+  @override
+  String get adaptToWidth => 'Adapt to Width';
+
+  @override
+  String get adaptToWidthHelp => 'Menus are at the side in a wide window';
 }

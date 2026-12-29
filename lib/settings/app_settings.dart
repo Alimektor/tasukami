@@ -228,6 +228,13 @@ abstract final class AppSettings {
     },
   );
 
+  static final adaptToWidth = SwitchSetting(
+    'adapt_to_width',
+    true,
+    title: (texts) => texts.adaptToWidth,
+    help: (texts) => texts.adaptToWidthHelp,
+  );
+
   static final swipeRight = _gesture(
     'swipe_right',
     TaskGesture.complete,

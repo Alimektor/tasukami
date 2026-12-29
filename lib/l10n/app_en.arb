@@ -502,5 +502,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "adaptToWidth": "Adapt to Width",
+  "adaptToWidthHelp": "Menus are at the side in a wide window"
 }

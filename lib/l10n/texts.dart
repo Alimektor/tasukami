@@ -1757,6 +1757,18 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Only {count} filters can be pinned'**
   String tooManyPins(int count);
+
+  /// No description provided for @adaptToWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Adapt to Width'**
+  String get adaptToWidth;
+
+  /// No description provided for @adaptToWidthHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Menus are at the side in a wide window'**
+  String get adaptToWidthHelp;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

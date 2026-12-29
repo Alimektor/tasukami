@@ -24,6 +24,7 @@ import 'package:tasukami/task_gestures.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami/task_sections.dart';
 import 'package:tasukami/task_tile.dart';
+import 'package:tasukami/wide_window.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 /// Shows tasks and lets the user add, complete, edit and delete them.
@@ -84,39 +85,52 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
   @override
   Widget build(BuildContext context) {
     final tasks = ref.watch(taskListProvider);
+    if (isWideWindow(context, ref)) {
+      return Row(
+        children: [
+          SizedBox(width: 280, child: SideMenu(onChosen: () {})),
+          const VerticalDivider(width: 1),
+          Expanded(child: Scaffold(body: _buildBody(tasks))),
+        ],
+      );
+    }
     return Scaffold(
       drawer: Drawer(child: SideMenu(onChosen: () => Navigator.pop(context))),
-      body: EdgeGuard(
-        child: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
-              child: switch (tasks) {
-                AsyncValue(hasValue: true, :final value) => _buildTasks(value!),
-                AsyncValue(isLoading: true) => CatMessage(
-                  mood: CatMood.asleep,
-                  title: Texts.of(context).loadingTasks,
+      body: _buildBody(tasks),
+    );
+  }
+
+  Widget _buildBody(AsyncValue<List<TaskEntry>> tasks) {
+    return EdgeGuard(
+      child: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: switch (tasks) {
+              AsyncValue(hasValue: true, :final value) => _buildTasks(value!),
+              AsyncValue(isLoading: true) => CatMessage(
+                mood: CatMood.asleep,
+                title: Texts.of(context).loadingTasks,
+              ),
+              AsyncValue(:final error) => CatMessage(
+                mood: CatMood.worried,
+                title: Texts.of(context).loadingFailed,
+                text: messageOf(error!),
+                action: Wrap(
+                  spacing: 8,
+                  children: [
+                    TextButton(
+                      onPressed: _openSettings,
+                      child: Text(Texts.of(context).settings),
+                    ),
+                    FilledButton(
+                      onPressed: _refresh,
+                      child: Text(Texts.of(context).tryAgain),
+                    ),
+                  ],
                 ),
-                AsyncValue(:final error) => CatMessage(
-                  mood: CatMood.worried,
-                  title: Texts.of(context).loadingFailed,
-                  text: messageOf(error!),
-                  action: Wrap(
-                    spacing: 8,
-                    children: [
-                      TextButton(
-                        onPressed: _openSettings,
-                        child: Text(Texts.of(context).settings),
-                      ),
-                      FilledButton(
-                        onPressed: _refresh,
-                        child: Text(Texts.of(context).tryAgain),
-                      ),
-                    ],
-                  ),
-                ),
-              },
-            ),
+              ),
+            },
           ),
         ),
       ),
@@ -137,7 +151,7 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
               : Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const _MenuButton(),
+                    if (!isWideWindow(context, ref)) const _MenuButton(),
                     const Expanded(child: FilterBar()),
                     if (ref.setting(AppSettings.showFilterButton))
                       IconButton(
