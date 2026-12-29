@@ -336,13 +336,19 @@ class TextsEn extends Texts {
   String get themeDark => 'Dark';
 
   @override
-  String get textSize => 'Text Size';
+  String get textSize => 'Font Size';
 
   @override
-  String get textSizeNormal => 'Normal, as in the system';
+  String get textSizeSmall => 'Small';
+
+  @override
+  String get textSizeDefault => 'Default';
 
   @override
   String get textSizeLarge => 'Large';
+
+  @override
+  String get textSizeExtraLarge => 'Extra Large';
 
   @override
   String get showCat => 'Show Cat';

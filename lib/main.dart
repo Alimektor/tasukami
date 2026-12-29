@@ -78,13 +78,14 @@ class TasukamiApp extends ConsumerWidget {
 
   static Widget _withTextSize(BuildContext context, Widget? child) => Consumer(
     builder: (context, ref, _) {
-      if (ref.setting(AppSettings.textSize) == TextSize.normal) return child!;
+      final textSize = ref.setting(AppSettings.textSize);
+      if (textSize == TextSize.normal) return child!;
       // In addition to the size from the system.
       const size = 16.0;
       final scale = MediaQuery.textScalerOf(context).scale(size) / size;
       return MediaQuery(
         data: MediaQuery.of(context)
-            .copyWith(textScaler: TextScaler.linear(scale * 1.2)),
+            .copyWith(textScaler: TextScaler.linear(scale * textSize.scale)),
         child: child!,
       );
     },

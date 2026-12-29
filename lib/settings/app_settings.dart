@@ -97,7 +97,17 @@ enum DarkPalette {
   const DarkPalette(this.palette);
 }
 
-enum TextSize { normal, large }
+/// The size of all texts, compared with the one in the system.
+enum TextSize {
+  small(0.9),
+  normal(1),
+  large(1.2),
+  extraLarge(1.4);
+
+  final double scale;
+
+  const TextSize(this.scale);
+}
 
 enum TabLabels { open, all, none }
 
@@ -151,8 +161,10 @@ abstract final class AppSettings {
     TextSize.normal,
     title: (texts) => texts.textSize,
     labels: {
-      TextSize.normal: (texts) => texts.textSizeNormal,
+      TextSize.small: (texts) => texts.textSizeSmall,
+      TextSize.normal: (texts) => texts.textSizeDefault,
       TextSize.large: (texts) => texts.textSizeLarge,
+      TextSize.extraLarge: (texts) => texts.textSizeExtraLarge,
     },
   );
 

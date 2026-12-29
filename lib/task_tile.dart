@@ -130,7 +130,7 @@ class TaskTile extends ConsumerWidget {
                             TextLines.one => 1,
                             TextLines.all => null,
                           },
-                          style: theme.textTheme.bodyLarge?.copyWith(
+                          style: theme.textTheme.bodyMedium?.copyWith(
                             color: isCompleted ? scheme.onSurfaceVariant : null,
                             decoration: isCompleted
                                 ? TextDecoration.lineThrough

@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:tasukami/cat.dart';
+import 'package:tasukami/home_tab.dart';
 import 'package:tasukami/main.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings/settings_menu.dart';
@@ -100,6 +101,32 @@ void main() {
     await tap(tester, 'Tab Labels');
     await tap(tester, 'All Tabs');
     expect(find.text('Advanced · 1 changed'), findsOneWidget);
+  });
+
+  testWidgets('changes the font size on all pages', (tester) async {
+    await open(tester);
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(360, 700);
+    addTearDown(tester.view.reset);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TasukamiApp)),
+    );
+    var previous = 0.0;
+    for (final size in TextSize.values) {
+      await container
+          .read(settingsProvider.notifier)
+          .set(AppSettings.textSize, size);
+      await settle(tester);
+      final height = tester.getSize(find.text('First')).height;
+      expect(height, greaterThan(previous), reason: '$size');
+      previous = height;
+    }
+    // Everything must fit with the largest one, or there is an exception.
+    for (final tab in [HomeTab.calendar, HomeTab.stats, HomeTab.settings]) {
+      container.read(homeTabProvider.notifier).open(tab);
+      await settle(tester);
+    }
   });
 
   testWidgets('hides the cat and enlarges the text', (tester) async {

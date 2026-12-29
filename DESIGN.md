@@ -48,6 +48,8 @@ Cozy, soft and calm. Cats are an accent, not a background.
 - New tasks are added with the round button, in the quick panel or the form.
 - A task has two layouts: compact (one or two rows of details) and detailed
   (a row for each kind). A long text takes up to three lines.
+- A section has a line above and a bold title in the main color, Red for
+  overdue tasks. The title is larger than texts of tasks.
 - Sections depend on the order. Overdue tasks are in one section at the top,
   completed ones at the bottom.
 - What gestures do is chosen in the settings. Everything can also be done

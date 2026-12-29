@@ -26,7 +26,8 @@ String sectionLabel(BuildContext context, SectionTitle title) {
   };
 }
 
-/// The title of a section with its number of tasks and a button.
+/// The title of a section with its number of tasks and a button. A line above it
+/// separates the section from the previous one.
 class SectionHeader extends ConsumerWidget {
   final TaskSection section;
 
@@ -54,13 +55,22 @@ class SectionHeader extends ConsumerWidget {
           sectionLabel(context, section.title),
           entries.length,
         ),
-        style: theme.textTheme.titleSmall?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
+        style: theme.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w700,
+          color: section.title.kind == SectionKind.overdue
+              ? theme.colorScheme.error
+              : theme.colorScheme.primary,
         ),
       ),
     );
-    return ConstrainedBox(
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
       constraints: const BoxConstraints(minHeight: 48),
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(color: theme.colorScheme.outlineVariant),
+        ),
+      ),
       child: Row(
         children: [
           Expanded(
@@ -73,7 +83,7 @@ class SectionHeader extends ConsumerWidget {
                       constraints: const BoxConstraints(minHeight: 48),
                       child: Row(
                         children: [
-                          title,
+                          Flexible(child: title),
                           Icon(isOpen! ? Icons.expand_less : Icons.expand_more),
                         ],
                       ),

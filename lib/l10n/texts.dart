@@ -663,20 +663,32 @@ abstract class Texts {
   /// No description provided for @textSize.
   ///
   /// In en, this message translates to:
-  /// **'Text Size'**
+  /// **'Font Size'**
   String get textSize;
 
-  /// No description provided for @textSizeNormal.
+  /// No description provided for @textSizeSmall.
   ///
   /// In en, this message translates to:
-  /// **'Normal, as in the system'**
-  String get textSizeNormal;
+  /// **'Small'**
+  String get textSizeSmall;
+
+  /// No description provided for @textSizeDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get textSizeDefault;
 
   /// No description provided for @textSizeLarge.
   ///
   /// In en, this message translates to:
   /// **'Large'**
   String get textSizeLarge;
+
+  /// No description provided for @textSizeExtraLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra Large'**
+  String get textSizeExtraLarge;
 
   /// No description provided for @showCat.
   ///
