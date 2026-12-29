@@ -240,6 +240,18 @@ class TextsEn extends Texts {
   }
 
   @override
+  String tasksFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks found',
+      one: '1 task found',
+      zero: 'No tasks found',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String tasksDone(int done, int count) {
     return '$done of $count done';
   }

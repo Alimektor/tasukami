@@ -528,6 +528,12 @@ abstract class Texts {
   /// **'Git is used. Synchronized at {time}.'**
   String syncedAt(String time);
 
+  /// No description provided for @tasksFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No tasks found} =1{1 task found} other{{count} tasks found}}'**
+  String tasksFound(int count);
+
   /// No description provided for @tasksDone.
   ///
   /// In en, this message translates to:

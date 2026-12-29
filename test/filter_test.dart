@@ -36,6 +36,35 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('shows how many tasks are found', (tester) async {
+    await open(tester, saved: "[filters]\nerrands = '@shop'\n");
+    expect(find.text('1 of 3 done'), findsOneWidget);
+    for (final (query, text) in [
+      ('@shop', '1 task found'),
+      ('@shop & all', '2 tasks found'),
+      ('@nowhere', 'No tasks found'),
+      ('sort by priority', '1 of 3 done'),
+      ('', '1 of 3 done'),
+    ]) {
+      await type(tester, query);
+      expect(find.text(text), findsOneWidget, reason: query);
+    }
+
+    // The chosen filter and the typed text are counted together.
+    await tester.tap(find.byTooltip('Open filters'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SideMenu),
+        matching: find.text('errands'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('1 task found'), findsOneWidget);
+    await type(tester, 'read');
+    expect(find.text('No tasks found'), findsOneWidget);
+  });
+
   testWidgets('filters tasks while typing', (tester) async {
     await open(tester);
     expectTasks(['Buy milk', 'Read']);

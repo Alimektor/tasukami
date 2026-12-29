@@ -297,7 +297,7 @@ class _MenuButton extends ConsumerWidget {
   }
 }
 
-/// The number of tasks and buttons of the list in one low line, because the
+/// The number of done or found tasks and buttons of the list in one low line, because the
 /// space of a phone is for tasks.
 class _Header extends ConsumerWidget {
   final List<TaskEntry> entries;
@@ -312,7 +312,12 @@ class _Header extends ConsumerWidget {
     final left = entries.pending.length;
     final isTodayDone = left > 0 && entries.isTodayDone();
     final count = texts.tasksDone(entries.length - left, entries.length);
+    // With a filter, it is more important how many tasks it shows.
+    final found = ref.watch(conditionProvider) == null
+        ? null
+        : ref.watch(visibleTasksProvider).length;
     final (title, details) = switch (left) {
+      _ when found != null => (texts.tasksFound(found), null),
       _ when entries.isEmpty => ('Tasukami', null),
       0 => (texts.allDone, count),
       _ when isTodayDone => (texts.allDoneToday, count),
