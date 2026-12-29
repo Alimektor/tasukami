@@ -19,6 +19,7 @@ Tasks can be in your own Git repository, as in `tasu sync`, and both use the sam
 - On desktop, the key for an SSH address is chosen in the settings or found by `ssh -G`. `ProxyCommand` and `ProxyJump` are not supported.
 - On mobile, paste the text of a private key in the settings. It is kept in the secure storage of the system. The first time, compare the fingerprint of the server with the published one. iOS supports only the OpenSSH format of keys.
 - An HTTPS address works with a token, which is kept in the secure storage of the system.
+- Addresses that start with `http://` or `git://` are rejected, because they are not encrypted.
 
 ## Release for Android
 

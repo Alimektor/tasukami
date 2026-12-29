@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:tasukami/git_access.dart';
 import 'package:tasukami/ssh_key.dart';
+import 'package:tasukami_core/tasukami_core.dart';
 
 void main() {
   GitAccess access({String? sshKey, SshKey? savedKey, String? token}) => (
@@ -12,11 +13,10 @@ void main() {
     token: () async => token,
   );
 
-  test('sends a token only with encryption', () async {
+  test('sends a token only to HTTPS addresses', () async {
     for (final (address, user, token) in [
       ('https://example.com/a.git', 'git', 'secret'),
       ('https://me@example.com/a.git', 'me', 'secret'),
-      ('http://example.com/a.git', null, null),
       ('/home/me/a.git', null, null),
     ]) {
       final login = (await loginsOf(
@@ -32,6 +32,26 @@ void main() {
       const {},
     )).single;
     expect(login.user, isNull);
+  });
+
+  test('rejects addresses without encryption', () async {
+    for (final address in [
+      'http://example.com/a.git',
+      'HTTP://me:secret@example.com/a.git',
+      ' http://example.com/a.git',
+      'git://example.com/a.git',
+    ]) {
+      await expectLater(
+        loginsOf(address, access(token: 'secret'), const {}),
+        throwsA(
+          isA<SyncException>().having(
+            (error) => error.message,
+            'message',
+            allOf(contains('not encrypted'), isNot(contains('secret'))),
+          ),
+        ),
+      );
+    }
   });
 
   test('uses the chosen SSH key', () async {

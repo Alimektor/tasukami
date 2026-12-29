@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:tasukami/ssh_key.dart';
+import 'package:tasukami_core/tasukami_core.dart';
 
 /// How to sign in to a server with a repository.
 ///
@@ -20,9 +21,12 @@ typedef GitAccess = ({
 /// If there is a [user], but no [key] and no [token], the SSH agent is used.
 typedef GitLogin = ({String url, String? user, SshKey? key, String? token});
 
+final RegExp _notEncrypted = RegExp('^(http|git)://', caseSensitive: false);
 final RegExp _scpAddress = RegExp(r'^(?:([^@/:]+)@)?([^@/:]{2,}):(?!//)(.+)$');
 
 /// Returns attempts to make for [address], the best one first.
+///
+/// Throws a [SyncException] if the connection would not be encrypted.
 ///
 /// libgit2 does not read "~/.ssh/config", so `ssh -G` is asked about it.
 /// Commands for a proxy are not supported.
@@ -31,9 +35,14 @@ Future<List<GitLogin>> loginsOf(
   GitAccess access,
   Map<String, String> environment,
 ) async {
-  if (address.startsWith(RegExp('https?://'))) {
-    // A token must not be sent without encryption.
-    final token = address.startsWith('https://') ? await access.token() : null;
+  if (_notEncrypted.hasMatch(address.trimLeft())) {
+    throw const SyncException(
+      'This address is not encrypted. Use an address that starts with '
+      'https://, or an SSH address',
+    );
+  }
+  if (address.startsWith('https://')) {
+    final token = await access.token();
     if (token == null) {
       return [(url: address, user: null, key: null, token: null)];
     }
