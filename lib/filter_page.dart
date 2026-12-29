@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/chosen_filter.dart';
 import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/page_body.dart';
@@ -12,6 +13,8 @@ import 'package:tasukami_core/tasukami_core.dart';
 
 /// Filters and sorts tasks with checkboxes or as text. Nothing changes in the
 /// list until the user applies it.
+///
+/// It changes the text of the search field. The chosen filter stays.
 class FilterPage extends ConsumerStatefulWidget {
   const FilterPage({super.key});
 
@@ -32,7 +35,10 @@ class _FilterPageState extends ConsumerState<FilterPage> {
     text: ref.read(filterProvider).query,
   );
 
-  /// The order from the settings. The one in the query is more important.
+  /// The order of the chosen filter, if it has one.
+  late final _chosenSorting = ref.read(chosenFilterProvider)?.filter?.sorting;
+
+  /// The order from the settings. Those in filters are more important.
   late TaskSorting _sorting = ref
       .read(settingsProvider)
       .of(AppSettings.sorting);
@@ -81,7 +87,8 @@ class _FilterPageState extends ConsumerState<FilterPage> {
   }
 
   void _setSorting(TaskSorting sorting) {
-    if (_filter case final filter? when filter.sorting != null) {
+    final filter = _filter;
+    if (filter != null && (filter.sorting ?? _chosenSorting) != null) {
       _setQuery(filter.queryWith(sorting));
     } else {
       setState(() => _sorting = sorting);
@@ -240,7 +247,7 @@ class _FilterPageState extends ConsumerState<FilterPage> {
   Widget _buildSorting() {
     final texts = Texts.of(context);
     return RadioGroup<TaskSorting>(
-      groupValue: _filter?.sorting ?? _sorting,
+      groupValue: _filter?.sorting ?? _chosenSorting ?? _sorting,
       onChanged: (value) => _setSorting(value!),
       child: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),

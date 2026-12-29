@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/calendar_provider.dart';
 import 'package:tasukami/celebration.dart';
+import 'package:tasukami/chosen_filter.dart';
 import 'package:tasukami/filter_provider.dart';
+import 'package:tasukami/saved_filters_provider.dart';
 import 'package:tasukami/home_tab.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/messenger.dart';
@@ -263,6 +265,7 @@ class TaskActions {
     );
     if (error == null) {
       _ref.read(pinsProvider.notifier).rename(Pin(tag), Pin(name));
+      _ref.read(chosenPinProvider.notifier).rename(Pin(tag), Pin(name));
     }
     final filter = _ref.read(filterProvider);
     if (error == null && filter.query.trim() == conditionOf(tag)) {

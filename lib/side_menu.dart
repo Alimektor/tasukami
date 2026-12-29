@@ -2,14 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/archive_page.dart';
 import 'package:tasukami/cat.dart';
+import 'package:tasukami/chosen_filter.dart';
 import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/name_dialog.dart';
 import 'package:tasukami/pins_provider.dart';
+import 'package:tasukami/saved_filters_provider.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/sync_row.dart';
-import 'package:tasukami/tag_filter.dart';
 import 'package:tasukami/task_actions.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami_core/tasukami_core.dart';
@@ -83,7 +84,7 @@ class SideMenu extends ConsumerWidget {
           _FilterTile(
             icon: icon,
             name: tag.substring(1),
-            query: conditionOf(tag),
+            pin: Pin(tag),
             count: hasCounts ? count : null,
             onChosen: onChosen,
             actions: [
@@ -121,7 +122,7 @@ class SideMenu extends ConsumerWidget {
             _FilterTile(
               icon: Icons.checklist,
               name: texts.allTasks,
-              query: '',
+              pin: null,
               onChosen: onChosen,
             ),
             if (filters.isNotEmpty) _Title(texts.savedFilters),
@@ -129,10 +130,19 @@ class SideMenu extends ConsumerWidget {
               _FilterTile(
                 icon: Icons.bookmark_outline,
                 name: filter.name,
-                query: filter.query,
+                pin: Pin.filter(filter.name),
                 onChosen: onChosen,
                 actions: [
                   pinAction(Pin.filter(filter.name)),
+                  (
+                    icon: Icons.search,
+                    label: texts.editInSearch,
+                    onTap: () {
+                      ref.read(chosenPinProvider.notifier).choose(null);
+                      ref.read(filterProvider.notifier).setQuery(filter.query);
+                      onChosen();
+                    },
+                  ),
                   (
                     icon: Icons.edit_outlined,
                     label: texts.rename,
@@ -190,9 +200,9 @@ class SideMenu extends ConsumerWidget {
         onSave: (name) async {
           final error = await saved.rename(filter, name);
           if (error == null) {
-            ref
-                .read(pinsProvider.notifier)
-                .rename(Pin.filter(filter.name), Pin.filter(name));
+            final (pin, renamed) = (Pin.filter(filter.name), Pin.filter(name));
+            ref.read(pinsProvider.notifier).rename(pin, renamed);
+            ref.read(chosenPinProvider.notifier).rename(pin, renamed);
           }
           return error;
         },
@@ -239,11 +249,11 @@ class _Title extends StatelessWidget {
 
 typedef _TileAction = ({IconData icon, String label, VoidCallback onTap});
 
-/// Shows only tasks that match [query].
+/// Shows only tasks of [pin], or all tasks without it.
 class _FilterTile extends ConsumerWidget {
   final IconData icon;
   final String name;
-  final String query;
+  final Pin? pin;
   final int? count;
   final VoidCallback onChosen;
 
@@ -253,7 +263,7 @@ class _FilterTile extends ConsumerWidget {
   const _FilterTile({
     required this.icon,
     required this.name,
-    required this.query,
+    required this.pin,
     this.count,
     required this.onChosen,
     this.actions = const [],
@@ -283,14 +293,17 @@ class _FilterTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
-    final current = ref.watch(filterProvider).query.trim();
+    // "All tasks" also clears the search field.
+    final isSelected =
+        ref.watch(chosenFilterProvider)?.pin == pin &&
+        (pin != null || ref.watch(filterProvider).query.trim().isEmpty);
     final openMenu = actions.isEmpty ? null : () => _openMenu(context);
     return GestureDetector(
       onSecondaryTap: openMenu,
       child: ListTile(
         dense: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        selected: current == query,
+        selected: isSelected,
         selectedColor: scheme.onSecondaryContainer,
         selectedTileColor: scheme.secondaryContainer,
         leading: Icon(icon),
@@ -299,7 +312,8 @@ class _FilterTile extends ConsumerWidget {
             ? null
             : Text('$count', style: Theme.of(context).textTheme.labelLarge),
         onTap: () {
-          ref.read(filterProvider.notifier).setQuery(query);
+          ref.read(chosenPinProvider.notifier).choose(pin);
+          if (pin == null) ref.read(filterProvider.notifier).setQuery('');
           onChosen();
         },
         onLongPress: openMenu,

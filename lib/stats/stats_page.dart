@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/cat.dart';
 import 'package:tasukami/date_label.dart';
 import 'package:tasukami/duration_label.dart';
+import 'package:tasukami/chosen_filter.dart';
 import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/home_tab.dart';
 import 'package:tasukami/l10n/texts.dart';
@@ -25,6 +26,8 @@ class StatsPage extends ConsumerWidget {
   static const _maxDays = 5;
 
   void _openTasks(WidgetRef ref, String query) {
+    // Numbers here are for all tasks.
+    ref.read(chosenPinProvider.notifier).choose(null);
     ref.read(filterProvider.notifier).setQuery(query);
     ref.read(homeTabProvider.notifier).open(HomeTab.tasks);
   }

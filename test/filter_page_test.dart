@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/chosen_filter.dart';
 import 'package:tasukami/filter_page.dart';
 import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/settings/app_settings.dart';
@@ -107,6 +108,25 @@ void main() {
     await tap(tester, box('work'));
     await tap(tester, find.text('Apply'));
     expect(query(tester), 'sort by priority');
+  });
+
+  testWidgets('is added to the chosen filter', (tester) async {
+    final config = MemoryTaskStore("[filters]\nWork = '+work sort by file'\n");
+    await openApp(tester, tasks: lines, config: config);
+    final container = containerOf(tester);
+    container.read(chosenPinProvider.notifier).choose(Pin.filter('Work'));
+    await tester.pumpAndSettle();
+    await tap(tester, find.byTooltip('Filter'));
+    await tap(tester, box('phone'));
+    await tab(tester, 'Sort');
+    await tap(tester, find.text('by Priority'));
+    await tap(tester, find.text('Apply'));
+    expect(query(tester), '@phone sort by priority');
+    expect(
+      container.read(currentFilterProvider)!.query,
+      '+work & @phone sort by priority',
+    );
+    expect(config.text, "[filters]\nWork = '+work sort by file'\n");
   });
 
   testWidgets('can hide the button', (tester) async {

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/chosen_filter.dart';
 import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/home_tab.dart';
 import 'package:tasukami/settings/app_settings.dart';
@@ -50,8 +51,13 @@ void main() {
 
   testWidgets('opens tasks of a bar', (tester) async {
     await open(tester, 'A due:$today\nOld due:2020-01-01\nC\n');
+    containerOf(tester)
+        .read(chosenPinProvider.notifier)
+        .choose(const Pin('+a'));
+    await tester.pumpAndSettle();
     await tap(tester, find.bySemanticsLabel(RegExp(r': 2 h of 16 h$')).first);
     expect(query(tester), '(overdue | due:$today)');
+    expect(containerOf(tester).read(chosenPinProvider), isNull);
     expect(find.text('Old').hitTestable(), findsOneWidget);
     expect(find.text('A').hitTestable(), findsOneWidget);
   });

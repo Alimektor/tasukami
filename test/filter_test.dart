@@ -157,6 +157,78 @@ void main() {
     expect(config.text, "[filters]\nMarket = '@shop'\n");
   });
 
+  testWidgets('searches in the chosen filter', (tester) async {
+    config = MemoryTaskStore(
+      "[filters]\nLate = 'overdue | (A) sort by alphabetical'\nBad = 'a &'\n",
+    );
+    await openApp(
+      tester,
+      tasks: 'B @x due:2020-01-01\n(A) C @x\n(A) A\nD @x\n',
+      config: config,
+    );
+    List<String> shown() => [
+      for (final section in containerOf(tester).read(sectionsProvider))
+        for (final entry in section.entries) entry.task.content.value,
+    ];
+    final chip = find.widgetWithText(FilterChip, 'Late');
+
+    await openMenu(tester);
+    await tester.tap(row('Late'));
+    await tester.pumpAndSettle();
+    expect(typed(tester), isEmpty);
+    expect(chip, findsOneWidget);
+    expect(shown(), ['A', 'B', 'C']);
+    await type(tester, '@x');
+    expect(shown(), ['B', 'C']);
+    await type(tester, '@x | A');
+    expect(shown(), ['A', 'B', 'C'], reason: 'both have "|"');
+
+    // The order of the saved filter is replaced in the search field.
+    await type(tester, '@x');
+    await tester.tap(find.byTooltip('Sort'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('by Priority'));
+    await tester.pumpAndSettle();
+    expect(typed(tester), '@x sort by priority');
+    expect(shown(), ['C', 'B']);
+
+    await tester.tap(find.byTooltip('Save filter'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'Both');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(
+      config.text,
+      contains("Both = '(overdue | (A)) & @x sort by priority'"),
+    );
+    expect(typed(tester), isEmpty);
+    expect(find.widgetWithText(FilterChip, 'Both'), findsOneWidget);
+    expect(shown(), ['C', 'B']);
+
+    // A chosen filter is replaced, but the search stays.
+    await type(tester, '@x');
+    await openMenu(tester);
+    await tester.tap(row('Late'));
+    await tester.pumpAndSettle();
+    expect(typed(tester), '@x');
+    expect(shown(), ['B', 'C']);
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    expect(chip, findsNothing);
+    expect(shown(), ['B', 'C', 'D']);
+
+    await openMenu(tester);
+    await choose(tester, row('Late'), 'Edit in the search field');
+    expect(typed(tester), 'overdue | (A) sort by alphabetical');
+    expect(chip, findsNothing);
+
+    await type(tester, '');
+    await openMenu(tester);
+    await tester.tap(row('Bad'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bad: Expected a condition'), findsOneWidget);
+  });
+
   testWidgets('shows projects and contexts with numbers', (tester) async {
     final store = await openApp(
       tester,
@@ -191,7 +263,8 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Rename'));
     await tester.pumpAndSettle();
     expect(store.text, 'A +a @x\nB +a\nC +c +c\nx D +done\n');
-    expect(tester.widget<TextField>(filterField).controller!.text, '+a');
+    expect(find.widgetWithText(FilterChip, 'a'), findsOneWidget);
+    expect(find.text('C'), findsNothing);
   });
 
   testWidgets('reads filters again', (tester) async {

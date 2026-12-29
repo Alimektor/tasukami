@@ -2,11 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/app_theme.dart';
+import 'package:tasukami/chosen_filter.dart';
 import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/name_dialog.dart';
+import 'package:tasukami/saved_filters_provider.dart';
 import 'package:tasukami/shortcuts.dart';
 
-/// Searches and filters tasks, and saves filters.
+/// Searches in the chosen filter, and saves both as a new one.
 class FilterBar extends ConsumerStatefulWidget {
   const FilterBar({super.key});
 
@@ -15,7 +17,10 @@ class FilterBar extends ConsumerStatefulWidget {
 }
 
 class _FilterBarState extends ConsumerState<FilterBar> {
-  final _query = TextEditingController();
+  // The field is created again after a selection and when the window becomes wide.
+  late final _query = TextEditingController(
+    text: ref.read(filterProvider).query,
+  );
 
   SavedFiltersNotifier get _saved => ref.read(savedFiltersProvider.notifier);
 
@@ -37,7 +42,7 @@ class _FilterBarState extends ConsumerState<FilterBar> {
   void _use(String query) => ref.read(filterProvider.notifier).setQuery(query);
 
   void _save(String? name) {
-    final query = _query.text;
+    final query = ref.read(currentFilterProvider)?.query ?? _query.text;
     final texts = Texts.of(context);
     showDialog<void>(
       context: context,
@@ -47,7 +52,15 @@ class _FilterBarState extends ConsumerState<FilterBar> {
         action: texts.save,
         help: query,
         warning: (name) => _saved.has(name) ? texts.filterExists : null,
-        onSave: (name) => _saved.save(name, query),
+        onSave: (name) async {
+          final error = await _saved.save(name, query);
+          if (error == null) {
+            // The field is free for a search in the new filter.
+            ref.read(chosenPinProvider.notifier).choose(Pin.filter(name));
+            _use('');
+          }
+          return error;
+        },
       ),
     );
   }
@@ -55,11 +68,13 @@ class _FilterBarState extends ConsumerState<FilterBar> {
   @override
   Widget build(BuildContext context) {
     final (:query, filter: _, :error) = ref.watch(filterProvider);
+    final chosen = ref.watch(chosenFilterProvider);
     final filters = ref.watch(savedFiltersProvider).value ?? const [];
     final isEmpty = query.trim().isEmpty;
-    final current = filters
-        .where((filter) => filter.query == query.trim())
-        .firstOrNull;
+    final current = chosen != null
+        ? null
+        : filters.where((filter) => filter.query == query.trim()).firstOrNull;
+    final chosenError = chosen?.error;
 
     return TextField(
       key: const ValueKey('filter'),
@@ -79,7 +94,9 @@ class _FilterBarState extends ConsumerState<FilterBar> {
           child: const Icon(Icons.search),
         ),
         hintText: Texts.of(context).filterHint,
-        errorText: error,
+        errorText:
+            error ??
+            (chosenError == null ? null : '${chosen!.pin.name}: $chosenError'),
         suffixIcon: isEmpty
             ? null
             : Row(

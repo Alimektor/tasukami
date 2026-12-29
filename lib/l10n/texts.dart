@@ -1356,6 +1356,12 @@ abstract class Texts {
   /// **'Saved filters'**
   String get savedFilters;
 
+  /// No description provided for @editInSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit in the search field'**
+  String get editInSearch;
+
   /// No description provided for @openFilters.
   ///
   /// In en, this message translates to:

@@ -8,7 +8,9 @@ import 'package:tasukami/cat.dart';
 import 'package:tasukami/examples.dart';
 import 'package:tasukami/filter_bar.dart';
 import 'package:tasukami/filter_page.dart';
+import 'package:tasukami/chosen_filter.dart';
 import 'package:tasukami/filter_provider.dart';
+import 'package:tasukami/saved_filters_provider.dart';
 import 'package:tasukami/held_tasks.dart';
 import 'package:tasukami/home_tab.dart';
 import 'package:tasukami/leaving.dart';
@@ -226,7 +228,10 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
               mood: CatMood.awake,
               title: Texts.of(context).noMatchingTasks,
               action: FilledButton(
-                onPressed: () => ref.read(filterProvider.notifier).setQuery(''),
+                onPressed: () {
+                  ref.read(chosenPinProvider.notifier).choose(null);
+                  ref.read(filterProvider.notifier).setQuery('');
+                },
                 child: Text(Texts.of(context).clearFilter),
               ),
             )

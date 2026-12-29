@@ -702,6 +702,9 @@ class TextsEn extends Texts {
   String get savedFilters => 'Saved filters';
 
   @override
+  String get editInSearch => 'Edit in the search field';
+
+  @override
   String get openFilters => 'Open filters';
 
   @override

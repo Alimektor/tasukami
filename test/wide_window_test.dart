@@ -18,12 +18,19 @@ void main() {
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byTooltip('Open filters'), findsNothing);
     expect(find.text('Read'), findsNothing, reason: 'the filter is kept');
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      '@shop',
+    );
     await tester.tap(
       find.descendant(
         of: find.byType(SideMenu),
         matching: find.widgetWithText(ListTile, 'home'),
       ),
     );
+    await tester.pumpAndSettle();
+    expect(find.text('No matching tasks'), findsOneWidget, reason: 'both work');
+    await tester.enterText(find.byType(TextField), '');
     await tester.pumpAndSettle();
     expect(find.text('Read'), findsOneWidget);
     expect(find.text('Buy'), findsNothing);

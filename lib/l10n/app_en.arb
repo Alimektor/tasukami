@@ -352,6 +352,7 @@
   "filters": "Filters",
   "allTasks": "All tasks",
   "savedFilters": "Saved filters",
+  "editInSearch": "Edit in the search field",
   "openFilters": "Open filters",
   "rename": "Rename",
   "renameTagHelp": "It is changed in all tasks, except for archived ones.",

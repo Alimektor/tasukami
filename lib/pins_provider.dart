@@ -1,17 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tasukami/filter_provider.dart';
+import 'package:tasukami/chosen_filter.dart';
+import 'package:tasukami/saved_filters_provider.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/tag_filter.dart';
-
-/// A saved filter, project or context above the list. It is stored as [id]:
-/// a tag with its sign, or the name of a saved filter after ":".
-extension type const Pin(String id) {
-  factory Pin.filter(String name) => Pin(':$name');
-
-  bool get isFilter => id.startsWith(':');
-
-  String get name => id.substring(1);
-}
 
 /// A [pin] with the text of its filter.
 typedef PinnedFilter = ({Pin pin, String query});

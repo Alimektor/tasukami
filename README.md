@@ -8,6 +8,8 @@ The field above the list searches tasks and filters them, similar to Todoist: `(
 
 The order can be at the end of a filter: `@work sort by priority`. Then it is used instead of the one from **Sort**, and **Sort** changes the text of the filter.
 
+A saved filter, project or context from the side menu stays chosen above the list, and the field searches only there: `overdue` and `@work` together are `overdue & @work`. The save button in the field saves both as one filter.
+
 Saved filters are shared with `tasu` on desktop: they are in the `[filters]` table of `config.toml`.
 
 ## Settings

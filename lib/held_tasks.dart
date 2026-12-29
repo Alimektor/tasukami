@@ -30,7 +30,7 @@ class HeldTasksNotifier extends Notifier<HeldTasks?> {
   HeldTasks? build() {
     ref.onDispose(() => _timer?.cancel());
     ref.listen(settingsProvider, (_, _) => release());
-    ref.listen(filterProvider, (_, _) => release());
+    ref.listen(currentFilterProvider, (_, _) => release());
     return null;
   }
 
