@@ -1,0 +1,341 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'texts.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class TextsEn extends Texts {
+  TextsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get tomorrow => 'Tomorrow';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get filterHint => 'Search or filter: (today | overdue) & @work';
+
+  @override
+  String get saveFilter => 'Save filter';
+
+  @override
+  String get clearFilter => 'Clear filter';
+
+  @override
+  String get deleteFilter => 'Delete filter';
+
+  @override
+  String get loadingTasks => 'Loading tasks';
+
+  @override
+  String get loadingFailed => 'Could not load tasks';
+
+  @override
+  String get synchronizing => 'Synchronizing';
+
+  @override
+  String get synchronize => 'Synchronize';
+
+  @override
+  String get synchronized => 'Synchronized';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get taskDeleted => 'Task deleted';
+
+  @override
+  String get newTaskHint => 'New task: (A) Buy cat food +home due:2026-12-31';
+
+  @override
+  String get noMatchingTasks => 'No matching tasks';
+
+  @override
+  String get noTasks => 'No tasks';
+
+  @override
+  String get noTasksHint => 'Add the first one below. The cat can wait.';
+
+  @override
+  String get allDone => 'All done';
+
+  @override
+  String get editTask => 'Edit task';
+
+  @override
+  String get tagsHint => 'Add +project or @context anywhere';
+
+  @override
+  String get dueDate => 'Due date';
+
+  @override
+  String get noDate => 'No date';
+
+  @override
+  String get pickDate => 'Pick a date';
+
+  @override
+  String get priority => 'Priority';
+
+  @override
+  String get none => 'None';
+
+  @override
+  String get emptyTask => 'Write what to do';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get files => 'Files';
+
+  @override
+  String get synchronization => 'Synchronization';
+
+  @override
+  String get tasksFile => 'Tasks';
+
+  @override
+  String get doneFile => 'Completed tasks';
+
+  @override
+  String get filesHelp =>
+      'The same files are used by tasu. Tasks are not moved to new files.';
+
+  @override
+  String get useFiles => 'Use these files';
+
+  @override
+  String get filesChanged => 'Files are changed';
+
+  @override
+  String get syncOff =>
+      'Keep tasks in your own Git repository and use them on several devices.';
+
+  @override
+  String get syncNotYet => 'Git is used. Not synchronized since the start.';
+
+  @override
+  String get turnOff => 'Turn off';
+
+  @override
+  String get setUp => 'Set up';
+
+  @override
+  String get sshKey => 'SSH private key';
+
+  @override
+  String get sshKeyFileHelp =>
+      'Leave it empty to use keys from ~/.ssh/config and the SSH agent. A key with a passphrase works only with the agent.';
+
+  @override
+  String get token => 'Token for HTTPS';
+
+  @override
+  String get tokenHelp =>
+      'It is kept in the secure storage of the system and is not shown again. Save an empty one to remove it.';
+
+  @override
+  String get saveToken => 'Save token';
+
+  @override
+  String get tokenSaved => 'The token is saved';
+
+  @override
+  String get tokenRemoved => 'The token is removed';
+
+  @override
+  String get sshKeySaved => 'The SSH key is saved';
+
+  @override
+  String get sshKeyHelp =>
+      'Paste the text of the key. It is better to create a separate one, which has access only to the repository with tasks.';
+
+  @override
+  String get passphrase => 'Passphrase';
+
+  @override
+  String get passphraseHelp => 'Leave it empty if the key does not have one';
+
+  @override
+  String get saveKey => 'Save key';
+
+  @override
+  String get syncOn => 'Synchronization is on';
+
+  @override
+  String get turnOn => 'Turn on';
+
+  @override
+  String get syncIntro =>
+      'Create an empty private repository on a server, or use the one that already has your tasks.';
+
+  @override
+  String get address => 'Address';
+
+  @override
+  String get checkAccess => 'Check access';
+
+  @override
+  String get repositoryEmpty =>
+      'The repository is empty. Your tasks will be sent there.';
+
+  @override
+  String get repositoryHasFiles => 'The repository already has files.';
+
+  @override
+  String get chooseTasks => 'Tasks are different. Which ones to use?';
+
+  @override
+  String get tasksFromRepository => 'From the repository';
+
+  @override
+  String get tasksFromRepositoryHelp => 'Copies of local files are kept';
+
+  @override
+  String get tasksMerged => 'All from both';
+
+  @override
+  String get tasksMergedHelp =>
+      'Tasks removed from one of the lists will return';
+
+  @override
+  String get author => 'Author of changes';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get authorHelp => 'They are saved only in this repository';
+
+  @override
+  String get connect => 'Connect';
+
+  @override
+  String get connected => 'Connected';
+
+  @override
+  String get newServer => 'New server';
+
+  @override
+  String get serverChanged => 'The server key has changed';
+
+  @override
+  String get trust => 'Trust';
+
+  @override
+  String filterDeleted(String name) {
+    return 'Filter \"$name\" is deleted';
+  }
+
+  @override
+  String filterHelp(String query) {
+    return '$query\nA filter with the same name is replaced.';
+  }
+
+  @override
+  String syncedAt(String time) {
+    return 'Git is used. Synchronized at $time.';
+  }
+
+  @override
+  String tasksLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks left',
+      one: '1 task left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tasksDone(int done, int count) {
+    return '$done of $count done';
+  }
+
+  @override
+  String sectionCount(String title, int count) {
+    return '$title · $count';
+  }
+
+  @override
+  String doneLabel(String task) {
+    return 'Done: $task';
+  }
+
+  @override
+  String connectedWithCopies(String names) {
+    return 'Connected. Copies of old files: $names';
+  }
+
+  @override
+  String alreadyConnected(String address) {
+    return 'Tasks are already in a repository connected to $address.';
+  }
+
+  @override
+  String addressAndBranch(String address, String branch) {
+    return '$address, branch $branch';
+  }
+
+  @override
+  String tasksInFile(String file, int local, int remote) {
+    return '$file: $local here, $remote in the repository';
+  }
+
+  @override
+  String repositoryWillBeCreated(String directory) {
+    return 'A Git repository will be created in $directory';
+  }
+
+  @override
+  String compareFingerprint(String host) {
+    return 'Compare this fingerprint with the one published by $host.';
+  }
+
+  @override
+  String serverChangedHelp(String host) {
+    return 'Another computer can pretend to be $host. Continue only if you know why the key is different.';
+  }
+}

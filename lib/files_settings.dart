@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami/task_store_provider.dart';
 import 'package:tasukami_core/tasukami_core_io.dart';
@@ -43,6 +44,7 @@ class _FilesSettingsState extends ConsumerState<FilesSettings> {
     if (_isBusy) return;
     setState(() => _isBusy = true);
     final messenger = ScaffoldMessenger.of(context);
+    final texts = Texts.of(context);
     String? error;
     try {
       await TasukamiConfig.saveFiles(
@@ -62,7 +64,7 @@ class _FilesSettingsState extends ConsumerState<FilesSettings> {
     if (error == null) {
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('Files are changed')));
+        ..showSnackBar(SnackBar(content: Text(texts.filesChanged)));
     }
   }
 
@@ -75,17 +77,15 @@ class _FilesSettingsState extends ConsumerState<FilesSettings> {
         TextField(
           key: const ValueKey('todo file'),
           controller: _todo,
-          decoration: const InputDecoration(labelText: 'Tasks'),
+          decoration: InputDecoration(labelText: Texts.of(context).tasksFile),
         ),
         TextField(
           key: const ValueKey('done file'),
           controller: _done,
           onSubmitted: (_) => _save(),
           decoration: InputDecoration(
-            labelText: 'Completed tasks',
-            helperText:
-                'The same files are used by tasu. Tasks are not moved to '
-                'new files.',
+            labelText: Texts.of(context).doneFile,
+            helperText: Texts.of(context).filesHelp,
             helperMaxLines: 3,
             errorText: _error,
             errorMaxLines: 5,
@@ -93,7 +93,7 @@ class _FilesSettingsState extends ConsumerState<FilesSettings> {
         ),
         FilledButton(
           onPressed: _isBusy ? null : _save,
-          child: const Text('Use these files'),
+          child: Text(Texts.of(context).useFiles),
         ),
       ],
     );

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/l10n/texts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/save_filter_dialog.dart';
@@ -42,18 +43,19 @@ class _FilterBarState extends ConsumerState<FilterBar> {
 
   Future<void> _delete(SavedFilter filter) async {
     final messenger = ScaffoldMessenger.of(context);
+    final texts = Texts.of(context);
     final saved = _saved;
     final error = await saved.remove(filter.name);
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(error ?? 'Filter "${filter.name}" is deleted'),
+          content: Text(error ?? texts.filterDeleted(filter.name)),
           persist: false,
           action: error != null
               ? null
               : SnackBarAction(
-                  label: 'Undo',
+                  label: texts.undo,
                   onPressed: () => saved.save(filter.name, filter.query),
                 ),
         ),
@@ -79,7 +81,7 @@ class _FilterBarState extends ConsumerState<FilterBar> {
           decoration: InputDecoration(
             isDense: true,
             prefixIcon: const Icon(Icons.search),
-            hintText: 'Search or filter: (today | overdue) & @work',
+            hintText: Texts.of(context).filterHint,
             errorText: error,
             suffixIcon: isEmpty
                 ? null
@@ -87,14 +89,14 @@ class _FilterBarState extends ConsumerState<FilterBar> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
-                        tooltip: 'Save filter',
+                        tooltip: Texts.of(context).saveFilter,
                         onPressed: error == null
                             ? () => _save(current?.name)
                             : null,
                         icon: const Icon(Icons.bookmark_add_outlined),
                       ),
                       IconButton(
-                        tooltip: 'Clear filter',
+                        tooltip: Texts.of(context).clearFilter,
                         onPressed: () => _use(''),
                         icon: const Icon(Icons.clear),
                       ),
@@ -116,7 +118,7 @@ class _FilterBarState extends ConsumerState<FilterBar> {
                     selected: filter == current,
                     onSelected: (isSelected) =>
                         _use(isSelected ? filter.query : ''),
-                    deleteButtonTooltipMessage: 'Delete filter',
+                    deleteButtonTooltipMessage: Texts.of(context).deleteFilter,
                     onDeleted: () => _delete(filter),
                   ),
               ],

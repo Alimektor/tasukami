@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/git_access_fields.dart';
 import 'package:tasukami/sync_notifier.dart';
 import 'package:tasukami/sync_setup_page.dart';
@@ -33,14 +34,13 @@ class SyncSettings extends ConsumerWidget {
       children: [
         Text(
           !isEnabled
-              ? 'Keep tasks in your own Git repository and use them on several '
-                    'devices.'
+              ? Texts.of(context).syncOff
               : info.isRunning
-              ? 'Synchronizing'
+              ? Texts.of(context).synchronizing
               : syncedAt == null
-              ? 'Git is used. Not synchronized since the start.'
-              : 'Git is used. Synchronized at '
-                    '${TimeOfDay.fromDateTime(syncedAt).format(context)}.',
+              ? Texts.of(context).syncNotYet
+              : Texts.of(context)
+                    .syncedAt(TimeOfDay.fromDateTime(syncedAt).format(context)),
         ),
         if (error != null)
           Text(error, style: TextStyle(color: theme.colorScheme.error)),
@@ -53,11 +53,11 @@ class SyncSettings extends ConsumerWidget {
                 onPressed: info.isRunning
                     ? null
                     : ref.read(syncProvider.notifier).sync,
-                child: const Text('Synchronize'),
+                child: Text(Texts.of(context).synchronize),
               ),
               TextButton(
                 onPressed: info.isRunning ? null : turnOff,
-                child: const Text('Turn off'),
+                child: Text(Texts.of(context).turnOff),
               ),
             ],
           ),
@@ -67,7 +67,7 @@ class SyncSettings extends ConsumerWidget {
             onPressed: providers.isLoading
                 ? null
                 : () => SyncSetupPage.open(context),
-            child: const Text('Set up'),
+            child: Text(Texts.of(context).setUp),
           ),
       ],
     );

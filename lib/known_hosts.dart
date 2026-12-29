@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/l10n/texts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tasukami/git_connection.dart';
 import 'package:tasukami/settings_provider.dart';
@@ -65,16 +66,19 @@ class _HostDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return AlertDialog(
       scrollable: true,
-      title: Text(isChanged ? 'The server key has changed' : 'New server'),
+      title: Text(
+        isChanged
+            ? Texts.of(context).serverChanged
+            : Texts.of(context).newServer,
+      ),
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 16,
         children: [
           Text(
             isChanged
-                ? 'Another computer can pretend to be $host. Continue only if '
-                      'you know why the key is different.'
-                : 'Compare this fingerprint with the one published by $host.',
+                ? Texts.of(context).serverChangedHelp(host)
+                : Texts.of(context).compareFingerprint(host),
           ),
           SelectableText(fingerprint),
         ],
@@ -82,11 +86,11 @@ class _HostDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
+          child: Text(Texts.of(context).cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, true),
-          child: const Text('Trust'),
+          child: Text(Texts.of(context).trust),
         ),
       ],
     );

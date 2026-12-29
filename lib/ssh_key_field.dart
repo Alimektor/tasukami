@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/secret_store.dart';
 import 'package:tasukami/ssh_key.dart';
 import 'package:tasukami/task_list_provider.dart';
@@ -77,8 +78,11 @@ class _SshKeyFieldState extends ConsumerState<SshKeyField> {
         children: [
           Row(
             children: [
-              const Expanded(child: Text('The SSH key is saved')),
-              TextButton(onPressed: _remove, child: const Text('Remove')),
+              Expanded(child: Text(Texts.of(context).sshKeySaved)),
+              TextButton(
+                onPressed: _remove,
+                child: Text(Texts.of(context).remove),
+              ),
             ],
           ),
           if (_error case final error?)
@@ -101,11 +105,9 @@ class _SshKeyFieldState extends ConsumerState<SshKeyField> {
           autocorrect: false,
           enableSuggestions: false,
           decoration: InputDecoration(
-            labelText: 'SSH private key',
+            labelText: Texts.of(context).sshKey,
             hintText: '-----BEGIN OPENSSH PRIVATE KEY-----',
-            helperText:
-                'Paste the text of the key. It is better to create a separate '
-                'one, which has access only to the repository with tasks.',
+            helperText: Texts.of(context).sshKeyHelp,
             helperMaxLines: 3,
             errorText: _error,
             errorMaxLines: 3,
@@ -116,12 +118,12 @@ class _SshKeyFieldState extends ConsumerState<SshKeyField> {
           controller: _passphrase,
           obscureText: true,
           onSubmitted: (_) => _save(),
-          decoration: const InputDecoration(
-            labelText: 'Passphrase',
-            helperText: 'Leave it empty if the key does not have one',
+          decoration: InputDecoration(
+            labelText: Texts.of(context).passphrase,
+            helperText: Texts.of(context).passphraseHelp,
           ),
         ),
-        FilledButton(onPressed: _save, child: const Text('Save key')),
+        FilledButton(onPressed: _save, child: Text(Texts.of(context).saveKey)),
       ],
     );
   }

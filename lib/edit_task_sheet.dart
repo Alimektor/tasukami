@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/date_label.dart';
 import 'package:tasukami/task_draft.dart';
 import 'package:tasukami/app_theme.dart';
@@ -58,7 +59,7 @@ class _EditTaskSheetState extends State<EditTaskSheet> {
   void _save() {
     final text = _text.text.trim();
     if (text.isEmpty) {
-      setState(() => _error = 'Write what to do');
+      setState(() => _error = Texts.of(context).emptyTask);
       return;
     }
     final draft = (text: text, priority: _priority, due: _due);
@@ -104,13 +105,13 @@ class _EditTaskSheetState extends State<EditTaskSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Edit task', style: theme.textTheme.titleLarge),
+            Text(Texts.of(context).editTask, style: theme.textTheme.titleLarge),
             const SizedBox(height: 16),
             TextField(
               key: const ValueKey('edit text'),
               controller: _text,
               decoration: InputDecoration(
-                helperText: 'Add +project or @context anywhere',
+                helperText: Texts.of(context).tagsHint,
                 errorText: _error,
                 errorMaxLines: 5,
               ),
@@ -118,14 +119,14 @@ class _EditTaskSheetState extends State<EditTaskSheet> {
               onEditingComplete: _save,
             ),
             const SizedBox(height: 16),
-            Text('Due date', style: theme.textTheme.labelLarge),
+            Text(Texts.of(context).dueDate, style: theme.textTheme.labelLarge),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
                 ChoiceChip(
-                  label: const Text('No date'),
+                  label: Text(Texts.of(context).noDate),
                   selected: due == null,
                   onSelected: (_) => setState(() => _due = null),
                 ),
@@ -137,7 +138,9 @@ class _EditTaskSheetState extends State<EditTaskSheet> {
                   ),
                 ChoiceChip(
                   label: Text(
-                    isOtherDate ? dateLabel(context, due) : 'Pick a date',
+                    isOtherDate
+                        ? dateLabel(context, due)
+                        : Texts.of(context).pickDate,
                   ),
                   selected: isOtherDate,
                   onSelected: (_) => _pickDate(),
@@ -145,7 +148,7 @@ class _EditTaskSheetState extends State<EditTaskSheet> {
               ],
             ),
             const SizedBox(height: 16),
-            Text('Priority', style: theme.textTheme.labelLarge),
+            Text(Texts.of(context).priority, style: theme.textTheme.labelLarge),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -165,7 +168,9 @@ class _EditTaskSheetState extends State<EditTaskSheet> {
                         ? null
                         : Icon(Icons.flag, color: colors.colorOf(priority)),
                     label: Text(
-                      priority == Priority.noPriority ? 'None' : priority.code,
+                      priority == Priority.noPriority
+                          ? Texts.of(context).none
+                          : priority.code,
                     ),
                     selected: _priority == priority,
                     onSelected: (_) => setState(() => _priority = priority),
@@ -180,17 +185,17 @@ class _EditTaskSheetState extends State<EditTaskSheet> {
                   style: TextButton.styleFrom(
                     foregroundColor: theme.colorScheme.error,
                   ),
-                  child: const Text('Delete'),
+                  child: Text(Texts.of(context).delete),
                 ),
                 const Spacer(),
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel'),
+                  child: Text(Texts.of(context).cancel),
                 ),
                 const SizedBox(width: 8),
                 FilledButton(
                   onPressed: _isBusy ? null : _save,
-                  child: const Text('Save'),
+                  child: Text(Texts.of(context).save),
                 ),
               ],
             ),

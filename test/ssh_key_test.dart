@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/known_hosts.dart';
 import 'package:tasukami/secret_store.dart';
 import 'package:tasukami/settings_provider.dart';
@@ -144,7 +145,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [secretStoreProvider.overrideWithValue(secrets)],
-        child: const MaterialApp(home: Scaffold(body: SshKeyField())),
+        child: const MaterialApp(
+          localizationsDelegates: Texts.localizationsDelegates,
+          home: Scaffold(body: SshKeyField()),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -189,6 +193,7 @@ void main() {
     final hosts = container.read(knownHostsProvider);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: Texts.localizationsDelegates,
         navigatorKey: container.read(navigatorKeyProvider),
         home: const SizedBox(),
       ),

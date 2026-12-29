@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/l10n/texts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/cat.dart';
 import 'package:tasukami/edit_task_sheet.dart';
@@ -87,7 +88,7 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
       return _showError(messageOf(error));
     }
     final error = await ref.read(syncProvider.notifier).sync();
-    _showError(error ?? 'Synchronized');
+    if (mounted) _showError(error ?? Texts.of(context).synchronized);
   }
 
   void _openSettings() {
@@ -98,14 +99,15 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
   }
 
   Future<String?> _delete(TaskEntry entry) async {
+    final texts = Texts.of(context);
     final error = await _tasks.remove(entry);
     if (error == null) {
       _show(
         SnackBar(
-          content: const Text('Task deleted'),
+          content: Text(texts.taskDeleted),
           persist: false,
           action: SnackBarAction(
-            label: 'Undo',
+            label: texts.undo,
             onPressed: () async => _showError(await _tasks.add(entry.line)),
           ),
         ),
@@ -135,24 +137,24 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
             constraints: const BoxConstraints(maxWidth: 640),
             child: switch (tasks) {
               AsyncValue(hasValue: true, :final value) => _buildTasks(value!),
-              AsyncValue(isLoading: true) => const CatMessage(
+              AsyncValue(isLoading: true) => CatMessage(
                 mood: CatMood.asleep,
-                title: 'Loading tasks',
+                title: Texts.of(context).loadingTasks,
               ),
               AsyncValue(:final error) => CatMessage(
                 mood: CatMood.worried,
-                title: 'Could not load tasks',
+                title: Texts.of(context).loadingFailed,
                 text: messageOf(error!),
                 action: Wrap(
                   spacing: 8,
                   children: [
                     TextButton(
                       onPressed: _openSettings,
-                      child: const Text('Settings'),
+                      child: Text(Texts.of(context).settings),
                     ),
                     FilledButton(
                       onPressed: _refresh,
-                      child: const Text('Try again'),
+                      child: Text(Texts.of(context).tryAgain),
                     ),
                   ],
                 ),
@@ -171,29 +173,29 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
           entries: entries,
           actions: [
             if (ref.watch(syncProvider).isRunning)
-              const SizedBox.square(
+              SizedBox.square(
                 dimension: 48,
                 child: Padding(
-                  padding: EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(12),
                   child: CircularProgressIndicator(
                     strokeWidth: 3,
-                    semanticsLabel: 'Synchronizing',
+                    semanticsLabel: Texts.of(context).synchronizing,
                   ),
                 ),
               )
             else
               IconButton(
-                tooltip: 'Synchronize',
+                tooltip: Texts.of(context).synchronize,
                 onPressed: _sync,
                 icon: const Icon(Icons.sync),
               ),
             IconButton(
-              tooltip: 'Refresh',
+              tooltip: Texts.of(context).refresh,
               onPressed: _refresh,
               icon: const Icon(Icons.refresh),
             ),
             IconButton(
-              tooltip: 'Settings',
+              tooltip: Texts.of(context).settings,
               onPressed: _openSettings,
               icon: const Icon(Icons.settings_outlined),
             ),
@@ -217,9 +219,9 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
       // Unlike onSubmitted, keeps the keyboard open for the next task.
       onEditingComplete: _add,
       decoration: InputDecoration(
-        hintText: 'New task: (A) Buy cat food +home due:2026-12-31',
+        hintText: Texts.of(context).newTaskHint,
         suffixIcon: IconButton(
-          tooltip: 'Add',
+          tooltip: Texts.of(context).add,
           onPressed: _add,
           icon: const Icon(Icons.add),
         ),
@@ -230,11 +232,14 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
   Widget _buildList(List<TaskSection> sections) {
     if (sections.isEmpty) {
       return ref.watch(filterProvider).filter != null
-          ? const CatMessage(mood: CatMood.awake, title: 'No matching tasks')
-          : const CatMessage(
+          ? CatMessage(
+              mood: CatMood.awake,
+              title: Texts.of(context).noMatchingTasks,
+            )
+          : CatMessage(
               mood: CatMood.asleep,
-              title: 'No tasks',
-              text: 'Add the first one below. The cat can wait.',
+              title: Texts.of(context).noTasks,
+              text: Texts.of(context).noTasksHint,
             );
     }
     final titleStyle = Theme.of(context).textTheme.titleSmall
@@ -247,7 +252,10 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
             sliver: SliverToBoxAdapter(
               child: Semantics(
                 header: true,
-                child: Text('$title · ${entries.length}', style: titleStyle),
+                child: Text(
+                  Texts.of(context).sectionCount(title, entries.length),
+                  style: titleStyle,
+                ),
               ),
             ),
           ),
@@ -301,13 +309,13 @@ class _Header extends StatelessWidget {
               children: [
                 Text(switch (left) {
                   _ when entries.isEmpty => 'Tasukami',
-                  0 => 'All done',
-                  1 => '1 task left',
-                  _ => '$left tasks left',
+                  0 => Texts.of(context).allDone,
+                  _ => Texts.of(context).tasksLeft(left),
                 }, style: theme.textTheme.headlineSmall),
                 if (entries.isNotEmpty)
                   Text(
-                    '${entries.length - left} of ${entries.length} done',
+                    Texts.of(context)
+                        .tasksDone(entries.length - left, entries.length),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),

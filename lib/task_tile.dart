@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/paw_checkbox.dart';
 import 'package:tasukami/date_label.dart';
 import 'package:tasukami/app_theme.dart';
@@ -58,7 +59,7 @@ class TaskTile extends StatelessWidget {
                 value: isCompleted,
                 onChanged: onToggle,
                 color: hasPriority ? color : scheme.outline,
-                label: 'Done: $title',
+                label: Texts.of(context).doneLabel(title),
               ),
               const SizedBox(width: 8),
               Expanded(

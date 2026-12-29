@@ -1,0 +1,699 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'texts_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of Texts
+/// returned by `Texts.of(context)`.
+///
+/// Applications need to include `Texts.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/texts.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: Texts.localizationsDelegates,
+///   supportedLocales: Texts.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the Texts.supportedLocales
+/// property.
+abstract class Texts {
+  Texts(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static Texts of(BuildContext context) {
+    return Localizations.of<Texts>(context, Texts)!;
+  }
+
+  static const LocalizationsDelegate<Texts> delegate = _TextsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get name;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @tomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get tomorrow;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterday;
+
+  /// No description provided for @filterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search or filter: (today | overdue) & @work'**
+  String get filterHint;
+
+  /// No description provided for @saveFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Save filter'**
+  String get saveFilter;
+
+  /// No description provided for @clearFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filter'**
+  String get clearFilter;
+
+  /// No description provided for @deleteFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete filter'**
+  String get deleteFilter;
+
+  /// No description provided for @loadingTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading tasks'**
+  String get loadingTasks;
+
+  /// No description provided for @loadingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load tasks'**
+  String get loadingFailed;
+
+  /// No description provided for @synchronizing.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronizing'**
+  String get synchronizing;
+
+  /// No description provided for @synchronize.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronize'**
+  String get synchronize;
+
+  /// No description provided for @synchronized.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronized'**
+  String get synchronized;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @taskDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Task deleted'**
+  String get taskDeleted;
+
+  /// No description provided for @newTaskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New task: (A) Buy cat food +home due:2026-12-31'**
+  String get newTaskHint;
+
+  /// No description provided for @noMatchingTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching tasks'**
+  String get noMatchingTasks;
+
+  /// No description provided for @noTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks'**
+  String get noTasks;
+
+  /// No description provided for @noTasksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the first one below. The cat can wait.'**
+  String get noTasksHint;
+
+  /// No description provided for @allDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All done'**
+  String get allDone;
+
+  /// No description provided for @editTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit task'**
+  String get editTask;
+
+  /// No description provided for @tagsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add +project or @context anywhere'**
+  String get tagsHint;
+
+  /// No description provided for @dueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get dueDate;
+
+  /// No description provided for @noDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get noDate;
+
+  /// No description provided for @pickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get pickDate;
+
+  /// No description provided for @priority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get priority;
+
+  /// No description provided for @none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get none;
+
+  /// No description provided for @emptyTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Write what to do'**
+  String get emptyTask;
+
+  /// No description provided for @theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @files.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get files;
+
+  /// No description provided for @synchronization.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronization'**
+  String get synchronization;
+
+  /// No description provided for @tasksFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get tasksFile;
+
+  /// No description provided for @doneFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed tasks'**
+  String get doneFile;
+
+  /// No description provided for @filesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The same files are used by tasu. Tasks are not moved to new files.'**
+  String get filesHelp;
+
+  /// No description provided for @useFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Use these files'**
+  String get useFiles;
+
+  /// No description provided for @filesChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Files are changed'**
+  String get filesChanged;
+
+  /// No description provided for @syncOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep tasks in your own Git repository and use them on several devices.'**
+  String get syncOff;
+
+  /// No description provided for @syncNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Git is used. Not synchronized since the start.'**
+  String get syncNotYet;
+
+  /// No description provided for @turnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get turnOff;
+
+  /// No description provided for @setUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up'**
+  String get setUp;
+
+  /// No description provided for @sshKey.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH private key'**
+  String get sshKey;
+
+  /// No description provided for @sshKeyFileHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it empty to use keys from ~/.ssh/config and the SSH agent. A key with a passphrase works only with the agent.'**
+  String get sshKeyFileHelp;
+
+  /// No description provided for @token.
+  ///
+  /// In en, this message translates to:
+  /// **'Token for HTTPS'**
+  String get token;
+
+  /// No description provided for @tokenHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'It is kept in the secure storage of the system and is not shown again. Save an empty one to remove it.'**
+  String get tokenHelp;
+
+  /// No description provided for @saveToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Save token'**
+  String get saveToken;
+
+  /// No description provided for @tokenSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The token is saved'**
+  String get tokenSaved;
+
+  /// No description provided for @tokenRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'The token is removed'**
+  String get tokenRemoved;
+
+  /// No description provided for @sshKeySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The SSH key is saved'**
+  String get sshKeySaved;
+
+  /// No description provided for @sshKeyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the text of the key. It is better to create a separate one, which has access only to the repository with tasks.'**
+  String get sshKeyHelp;
+
+  /// No description provided for @passphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Passphrase'**
+  String get passphrase;
+
+  /// No description provided for @passphraseHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it empty if the key does not have one'**
+  String get passphraseHelp;
+
+  /// No description provided for @saveKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Save key'**
+  String get saveKey;
+
+  /// No description provided for @syncOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronization is on'**
+  String get syncOn;
+
+  /// No description provided for @turnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get turnOn;
+
+  /// No description provided for @syncIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an empty private repository on a server, or use the one that already has your tasks.'**
+  String get syncIntro;
+
+  /// No description provided for @address.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get address;
+
+  /// No description provided for @checkAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Check access'**
+  String get checkAccess;
+
+  /// No description provided for @repositoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The repository is empty. Your tasks will be sent there.'**
+  String get repositoryEmpty;
+
+  /// No description provided for @repositoryHasFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'The repository already has files.'**
+  String get repositoryHasFiles;
+
+  /// No description provided for @chooseTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks are different. Which ones to use?'**
+  String get chooseTasks;
+
+  /// No description provided for @tasksFromRepository.
+  ///
+  /// In en, this message translates to:
+  /// **'From the repository'**
+  String get tasksFromRepository;
+
+  /// No description provided for @tasksFromRepositoryHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies of local files are kept'**
+  String get tasksFromRepositoryHelp;
+
+  /// No description provided for @tasksMerged.
+  ///
+  /// In en, this message translates to:
+  /// **'All from both'**
+  String get tasksMerged;
+
+  /// No description provided for @tasksMergedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks removed from one of the lists will return'**
+  String get tasksMergedHelp;
+
+  /// No description provided for @author.
+  ///
+  /// In en, this message translates to:
+  /// **'Author of changes'**
+  String get author;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @authorHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'They are saved only in this repository'**
+  String get authorHelp;
+
+  /// No description provided for @connect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get connect;
+
+  /// No description provided for @connected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get connected;
+
+  /// No description provided for @newServer.
+  ///
+  /// In en, this message translates to:
+  /// **'New server'**
+  String get newServer;
+
+  /// No description provided for @serverChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The server key has changed'**
+  String get serverChanged;
+
+  /// No description provided for @trust.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust'**
+  String get trust;
+
+  /// No description provided for @filterDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter \"{name}\" is deleted'**
+  String filterDeleted(String name);
+
+  /// No description provided for @filterHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'{query}\nA filter with the same name is replaced.'**
+  String filterHelp(String query);
+
+  /// No description provided for @syncedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Git is used. Synchronized at {time}.'**
+  String syncedAt(String time);
+
+  /// No description provided for @tasksLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task left} other{{count} tasks left}}'**
+  String tasksLeft(int count);
+
+  /// No description provided for @tasksDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {count} done'**
+  String tasksDone(int done, int count);
+
+  /// No description provided for @sectionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} · {count}'**
+  String sectionCount(String title, int count);
+
+  /// No description provided for @doneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Done: {task}'**
+  String doneLabel(String task);
+
+  /// No description provided for @connectedWithCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected. Copies of old files: {names}'**
+  String connectedWithCopies(String names);
+
+  /// No description provided for @alreadyConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks are already in a repository connected to {address}.'**
+  String alreadyConnected(String address);
+
+  /// No description provided for @addressAndBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'{address}, branch {branch}'**
+  String addressAndBranch(String address, String branch);
+
+  /// No description provided for @tasksInFile.
+  ///
+  /// In en, this message translates to:
+  /// **'{file}: {local} here, {remote} in the repository'**
+  String tasksInFile(String file, int local, int remote);
+
+  /// No description provided for @repositoryWillBeCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'A Git repository will be created in {directory}'**
+  String repositoryWillBeCreated(String directory);
+
+  /// No description provided for @compareFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare this fingerprint with the one published by {host}.'**
+  String compareFingerprint(String host);
+
+  /// No description provided for @serverChangedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Another computer can pretend to be {host}. Continue only if you know why the key is different.'**
+  String serverChangedHelp(String host);
+}
+
+class _TextsDelegate extends LocalizationsDelegate<Texts> {
+  const _TextsDelegate();
+
+  @override
+  Future<Texts> load(Locale locale) {
+    return SynchronousFuture<Texts>(lookupTexts(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_TextsDelegate old) => false;
+}
+
+Texts lookupTexts(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return TextsEn();
+  }
+
+  throw FlutterError(
+    'Texts.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

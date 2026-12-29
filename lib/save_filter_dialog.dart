@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/l10n/texts.dart';
 
 /// Asks for a name of a filter and saves it.
 ///
@@ -39,14 +40,13 @@ class _SaveFilterDialogState extends State<SaveFilterDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Save filter'),
+      title: Text(Texts.of(context).saveFilter),
       content: TextFormField(
         initialValue: _name,
         autofocus: true,
         decoration: InputDecoration(
-          labelText: 'Name',
-          helperText:
-              '${widget.query}\nA filter with the same name is replaced.',
+          labelText: Texts.of(context).name,
+          helperText: Texts.of(context).filterHelp(widget.query),
           helperMaxLines: 5,
           errorText: _error,
           errorMaxLines: 5,
@@ -57,9 +57,9 @@ class _SaveFilterDialogState extends State<SaveFilterDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(Texts.of(context).cancel),
         ),
-        FilledButton(onPressed: _save, child: const Text('Save')),
+        FilledButton(onPressed: _save, child: Text(Texts.of(context).save)),
       ],
     );
   }

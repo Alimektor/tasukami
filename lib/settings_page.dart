@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/files_settings.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/sync_settings.dart';
@@ -11,7 +12,7 @@ class SettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(Texts.of(context).settings)),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -20,12 +21,12 @@ class SettingsPage extends ConsumerWidget {
               padding: const EdgeInsets.all(16),
               children: [
                 SettingsSection(
-                  title: 'Theme',
+                  title: Texts.of(context).theme,
                   child: SegmentedButton<ThemeMode>(
-                    segments: const [
+                    segments: [
                       ButtonSegment(
                         value: ThemeMode.system,
-                        label: Text('System'),
+                        label: Text(Texts.of(context).themeSystem),
                       ),
                       ButtonSegment(
                         value: ThemeMode.light,
@@ -44,10 +45,13 @@ class SettingsPage extends ConsumerWidget {
                 ),
                 // On a phone, files are in the private directory.
                 if (isDesktop)
-                  const SettingsSection(title: 'Files', child: FilesSettings()),
-                const SettingsSection(
-                  title: 'Synchronization',
-                  child: SyncSettings(),
+                  SettingsSection(
+                    title: Texts.of(context).files,
+                    child: const FilesSettings(),
+                  ),
+                SettingsSection(
+                  title: Texts.of(context).synchronization,
+                  child: const SyncSettings(),
                 ),
               ],
             ),

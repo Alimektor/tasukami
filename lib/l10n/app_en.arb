@@ -1,0 +1,212 @@
+{
+  "@@locale": "en",
+  "cancel": "Cancel",
+  "save": "Save",
+  "delete": "Delete",
+  "undo": "Undo",
+  "settings": "Settings",
+  "tryAgain": "Try again",
+  "add": "Add",
+  "remove": "Remove",
+  "back": "Back",
+  "name": "Name",
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "yesterday": "Yesterday",
+  "filterHint": "Search or filter: (today | overdue) & @work",
+  "saveFilter": "Save filter",
+  "clearFilter": "Clear filter",
+  "deleteFilter": "Delete filter",
+  "loadingTasks": "Loading tasks",
+  "loadingFailed": "Could not load tasks",
+  "synchronizing": "Synchronizing",
+  "synchronize": "Synchronize",
+  "synchronized": "Synchronized",
+  "refresh": "Refresh",
+  "taskDeleted": "Task deleted",
+  "newTaskHint": "New task: (A) Buy cat food +home due:2026-12-31",
+  "noMatchingTasks": "No matching tasks",
+  "noTasks": "No tasks",
+  "noTasksHint": "Add the first one below. The cat can wait.",
+  "allDone": "All done",
+  "editTask": "Edit task",
+  "tagsHint": "Add +project or @context anywhere",
+  "dueDate": "Due date",
+  "noDate": "No date",
+  "pickDate": "Pick a date",
+  "priority": "Priority",
+  "none": "None",
+  "emptyTask": "Write what to do",
+  "theme": "Theme",
+  "themeSystem": "System",
+  "files": "Files",
+  "synchronization": "Synchronization",
+  "tasksFile": "Tasks",
+  "doneFile": "Completed tasks",
+  "filesHelp": "The same files are used by tasu. Tasks are not moved to new files.",
+  "useFiles": "Use these files",
+  "filesChanged": "Files are changed",
+  "syncOff": "Keep tasks in your own Git repository and use them on several devices.",
+  "syncNotYet": "Git is used. Not synchronized since the start.",
+  "turnOff": "Turn off",
+  "setUp": "Set up",
+  "sshKey": "SSH private key",
+  "sshKeyFileHelp": "Leave it empty to use keys from ~/.ssh/config and the SSH agent. A key with a passphrase works only with the agent.",
+  "token": "Token for HTTPS",
+  "tokenHelp": "It is kept in the secure storage of the system and is not shown again. Save an empty one to remove it.",
+  "saveToken": "Save token",
+  "tokenSaved": "The token is saved",
+  "tokenRemoved": "The token is removed",
+  "sshKeySaved": "The SSH key is saved",
+  "sshKeyHelp": "Paste the text of the key. It is better to create a separate one, which has access only to the repository with tasks.",
+  "passphrase": "Passphrase",
+  "passphraseHelp": "Leave it empty if the key does not have one",
+  "saveKey": "Save key",
+  "syncOn": "Synchronization is on",
+  "turnOn": "Turn on",
+  "syncIntro": "Create an empty private repository on a server, or use the one that already has your tasks.",
+  "address": "Address",
+  "checkAccess": "Check access",
+  "repositoryEmpty": "The repository is empty. Your tasks will be sent there.",
+  "repositoryHasFiles": "The repository already has files.",
+  "chooseTasks": "Tasks are different. Which ones to use?",
+  "tasksFromRepository": "From the repository",
+  "tasksFromRepositoryHelp": "Copies of local files are kept",
+  "tasksMerged": "All from both",
+  "tasksMergedHelp": "Tasks removed from one of the lists will return",
+  "author": "Author of changes",
+  "email": "Email",
+  "authorHelp": "They are saved only in this repository",
+  "connect": "Connect",
+  "connected": "Connected",
+  "newServer": "New server",
+  "serverChanged": "The server key has changed",
+  "trust": "Trust",
+  "filterDeleted": "Filter \"{name}\" is deleted",
+  "@filterDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filterHelp": "{query}\nA filter with the same name is replaced.",
+  "@filterHelp": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "syncedAt": "Git is used. Synchronized at {time}.",
+  "@syncedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksLeft": "{count, plural, =1{1 task left} other{{count} tasks left}}",
+  "@tasksLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tasksDone": "{done} of {count} done",
+  "@tasksDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sectionCount": "{title} · {count}",
+  "@sectionCount": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "doneLabel": "Done: {task}",
+  "@doneLabel": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      }
+    }
+  },
+  "connectedWithCopies": "Connected. Copies of old files: {names}",
+  "@connectedWithCopies": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyConnected": "Tasks are already in a repository connected to {address}.",
+  "@alreadyConnected": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "addressAndBranch": "{address}, branch {branch}",
+  "@addressAndBranch": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      },
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksInFile": "{file}: {local} here, {remote} in the repository",
+  "@tasksInFile": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "local": {
+        "type": "int"
+      },
+      "remote": {
+        "type": "int"
+      }
+    }
+  },
+  "repositoryWillBeCreated": "A Git repository will be created in {directory}",
+  "@repositoryWillBeCreated": {
+    "placeholders": {
+      "directory": {
+        "type": "String"
+      }
+    }
+  },
+  "compareFingerprint": "Compare this fingerprint with the one published by {host}.",
+  "@compareFingerprint": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "serverChangedHelp": "Another computer can pretend to be {host}. Continue only if you know why the key is different.",
+  "@serverChangedHelp": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  }
+}

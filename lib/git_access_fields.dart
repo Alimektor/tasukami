@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/secret_store.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/ssh_key_field.dart';
@@ -29,11 +30,12 @@ class _GitAccessFieldsState extends ConsumerState<GitAccessFields> {
 
   Future<void> _saveToken() async {
     final messenger = ScaffoldMessenger.of(context);
+    final texts = Texts.of(context);
     final token = _token.text.trim();
     String message;
     try {
       await ref.read(secretStoreProvider).write(Secret.token, token);
-      message = token.isEmpty ? 'The token is removed' : 'The token is saved';
+      message = token.isEmpty ? texts.tokenRemoved : texts.tokenSaved;
       _token.clear();
     } catch (error) {
       message = messageOf(error);
@@ -53,13 +55,10 @@ class _GitAccessFieldsState extends ConsumerState<GitAccessFields> {
             key: const ValueKey('ssh key'),
             controller: _key,
             onChanged: ref.read(settingsProvider.notifier).setSshKey,
-            decoration: const InputDecoration(
-              labelText: 'SSH private key',
+            decoration: InputDecoration(
+              labelText: Texts.of(context).sshKey,
               hintText: '~/.ssh/id_ed25519',
-              helperText:
-                  'Leave it empty to use keys from ~/.ssh/config and the '
-                  'SSH agent. A key with a passphrase works only with the '
-                  'agent.',
+              helperText: Texts.of(context).sshKeyFileHelp,
               helperMaxLines: 3,
             ),
           )
@@ -71,13 +70,11 @@ class _GitAccessFieldsState extends ConsumerState<GitAccessFields> {
           obscureText: true,
           onSubmitted: (_) => _saveToken(),
           decoration: InputDecoration(
-            labelText: 'Token for HTTPS',
-            helperText:
-                'It is kept in the secure storage of the system and is not '
-                'shown again. Save an empty one to remove it.',
+            labelText: Texts.of(context).token,
+            helperText: Texts.of(context).tokenHelp,
             helperMaxLines: 3,
             suffixIcon: IconButton(
-              tooltip: 'Save token',
+              tooltip: Texts.of(context).saveToken,
               onPressed: _saveToken,
               icon: const Icon(Icons.check),
             ),

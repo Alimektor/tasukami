@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/git_access_fields.dart';
 import 'package:tasukami/sync_notifier.dart';
 import 'package:tasukami/task_list_provider.dart';
@@ -89,6 +90,7 @@ class _SyncSetupPageState extends ConsumerState<SyncSetupPage> {
   });
 
   Future<void> _connect(GitSetupState state) => _run(() async {
+    final texts = Texts.of(context);
     final setup = await ref.read(gitSetupProvider.future);
     final backups = await setup.connect(
       state,
@@ -99,8 +101,8 @@ class _SyncSetupPageState extends ConsumerState<SyncSetupPage> {
     );
     await _finish(
       backups.isEmpty
-          ? 'Connected'
-          : 'Connected. Copies of old files: ${backups.join(', ')}',
+          ? texts.connected
+          : texts.connectedWithCopies(backups.join(', ')),
     );
   });
 
@@ -125,7 +127,7 @@ class _SyncSetupPageState extends ConsumerState<SyncSetupPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Synchronization')),
+      appBar: AppBar(title: Text(Texts.of(context).synchronization)),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -161,24 +163,21 @@ class _SyncSetupPageState extends ConsumerState<SyncSetupPage> {
   }
 
   List<Widget> _buildReady() => [
-    Text('Tasks are already in a repository connected to ${_address.text}.'),
+    Text(Texts.of(context).alreadyConnected(_address.text)),
     const SizedBox(height: 16),
     Align(
       alignment: Alignment.centerLeft,
       child: FilledButton(
         onPressed: _isBusy
             ? null
-            : () => _run(() => _finish('Synchronization is on')),
-        child: const Text('Turn on'),
+            : () => _run(() => _finish(Texts.of(context).syncOn)),
+        child: Text(Texts.of(context).turnOn),
       ),
     ),
   ];
 
   List<Widget> _buildAddress() => [
-    const Text(
-      'Create an empty private repository on a server, or use the one that '
-      'already has your tasks.',
-    ),
+    Text(Texts.of(context).syncIntro),
     const SizedBox(height: 16),
     TextField(
       key: const ValueKey('address'),
@@ -186,8 +185,8 @@ class _SyncSetupPageState extends ConsumerState<SyncSetupPage> {
       readOnly: _hasAddress,
       autocorrect: false,
       onSubmitted: (_) => _check(),
-      decoration: const InputDecoration(
-        labelText: 'Address',
+      decoration: InputDecoration(
+        labelText: Texts.of(context).address,
         hintText: 'git@github.com:user/todo.git',
       ),
     ),
@@ -198,7 +197,7 @@ class _SyncSetupPageState extends ConsumerState<SyncSetupPage> {
       alignment: Alignment.centerLeft,
       child: FilledButton(
         onPressed: _isBusy ? null : _check,
-        child: const Text('Check access'),
+        child: Text(Texts.of(context).checkAccess),
       ),
     ),
   ];
@@ -208,41 +207,36 @@ class _SyncSetupPageState extends ConsumerState<SyncSetupPage> {
     return [
       Text(
         state.isRemoteEmpty
-            ? 'The repository is empty. Your tasks will be sent there.'
-            : 'The repository already has files.',
+            ? Texts.of(context).repositoryEmpty
+            : Texts.of(context).repositoryHasFiles,
         style: theme.textTheme.titleMedium,
       ),
       const SizedBox(height: 8),
-      Text('${state.address}, branch ${state.branch}'),
+      Text(Texts.of(context).addressAndBranch(state.address, state.branch)),
       for (final file in state.files)
         Text(
-          '${file.name}: ${file.localTasks} here, '
-          '${file.remoteTasks} in the repository',
+          Texts.of(context)
+              .tasksInFile(file.name, file.localTasks, file.remoteTasks),
         ),
       if (!state.hasRepository)
-        Text('A Git repository will be created in ${state.directory}'),
+        Text(Texts.of(context).repositoryWillBeCreated(state.directory)),
       if (state.needsChoice) ...[
         const SizedBox(height: 16),
-        Text(
-          'Tasks are different. Which ones to use?',
-          style: theme.textTheme.titleMedium,
-        ),
+        Text(Texts.of(context).chooseTasks, style: theme.textTheme.titleMedium),
         RadioGroup<TaskSource>(
           groupValue: _source,
           onChanged: (source) => setState(() => _source = source),
-          child: const Column(
+          child: Column(
             children: [
               RadioListTile(
                 value: TaskSource.remote,
-                title: Text('From the repository'),
-                subtitle: Text('Copies of local files are kept'),
+                title: Text(Texts.of(context).tasksFromRepository),
+                subtitle: Text(Texts.of(context).tasksFromRepositoryHelp),
               ),
               RadioListTile(
                 value: TaskSource.merged,
-                title: Text('All from both'),
-                subtitle: Text(
-                  'Tasks removed from one of the lists will return',
-                ),
+                title: Text(Texts.of(context).tasksMerged),
+                subtitle: Text(Texts.of(context).tasksMergedHelp),
               ),
             ],
           ),
@@ -250,22 +244,22 @@ class _SyncSetupPageState extends ConsumerState<SyncSetupPage> {
       ],
       if (state.needsAuthor) ...[
         const SizedBox(height: 16),
-        Text('Author of changes', style: theme.textTheme.titleMedium),
+        Text(Texts.of(context).author, style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
         TextField(
           key: const ValueKey('author name'),
           controller: _name,
           onChanged: (_) => setState(() {}),
-          decoration: const InputDecoration(labelText: 'Name'),
+          decoration: InputDecoration(labelText: Texts.of(context).name),
         ),
         const SizedBox(height: 8),
         TextField(
           key: const ValueKey('author email'),
           controller: _email,
           onChanged: (_) => setState(() {}),
-          decoration: const InputDecoration(
-            labelText: 'Email',
-            helperText: 'They are saved only in this repository',
+          decoration: InputDecoration(
+            labelText: Texts.of(context).email,
+            helperText: Texts.of(context).authorHelp,
           ),
         ),
       ],
@@ -274,12 +268,12 @@ class _SyncSetupPageState extends ConsumerState<SyncSetupPage> {
         children: [
           TextButton(
             onPressed: _isBusy ? null : () => setState(() => _state = null),
-            child: const Text('Back'),
+            child: Text(Texts.of(context).back),
           ),
           const Spacer(),
           FilledButton(
             onPressed: _canConnect(state) ? () => _connect(state) : null,
-            child: const Text('Connect'),
+            child: Text(Texts.of(context).connect),
           ),
         ],
       ),
