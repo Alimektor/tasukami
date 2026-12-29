@@ -320,6 +320,20 @@ void main() {
     expect(store.text, 'Old +home\nBuy food +home @pet-shop est:1:00\n');
   });
 
+  testWidgets('the header is one low line with any font', (tester) async {
+    await open(tester, 'Buy milk\nRead\n');
+    final header = find.textContaining('2 tasks left');
+    expect(find.textContaining('0 of 2 done'), findsOneWidget);
+    expect(tester.getSize(header).height, lessThanOrEqualTo(32));
+    final before = tester.getTopLeft(find.byTooltip('Filter')).dy;
+    expect(before, lessThan(60));
+
+    await changeSetting(tester, AppSettings.textSize, TextSize.large);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(header).height, lessThanOrEqualTo(32));
+    expect(tester.getTopLeft(find.byTooltip('Filter')).dy, before);
+  });
+
   testWidgets('a completed task moves after a moment', (tester) async {
     final store = await open(tester, 'Buy milk\nRead\n');
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
@@ -519,7 +533,7 @@ void main() {
     await open(tester, 'x Read\n');
     await changeSetting(tester, AppSettings.doneTasks, DoneTasks.archiveView);
     expect(find.textContaining('Done · '), findsNothing);
-    expect(find.text('All done'), findsNWidgets(2));
+    expect(find.textContaining('All done'), findsNWidgets(2));
     await tester.tap(find.byTooltip('Open filters'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ListTile, 'Archive'));

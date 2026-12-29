@@ -106,7 +106,7 @@ void main() {
     await open(tester);
     double height() => tester.getSize(find.text('First')).height;
     final before = height();
-    expect(tester.getSize(find.byType(Cat)).height, 72);
+    expect(tester.getSize(find.byType(Cat)).height, 32);
 
     final container = ProviderScope.containerOf(
       tester.element(find.byType(TasukamiApp)),

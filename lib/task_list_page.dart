@@ -314,6 +314,7 @@ class _MenuButton extends ConsumerWidget {
   }
 }
 
+/// One low line, because the space of a phone is for tasks.
 class _Header extends StatelessWidget {
   final List<TaskEntry> entries;
 
@@ -331,35 +332,42 @@ class _Header extends StatelessWidget {
       _ => texts.tasksDone(entries.length - left, entries.length),
     };
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 24, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
       child: Row(
         children: [
           Cat(
+            size: 32,
             mood: switch (left) {
               _ when entries.isEmpty => CatMood.asleep,
               _ when left == 0 || isTodayDone => CatMood.happy,
               _ => CatMood.awake,
             },
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(switch (left) {
+            // It never takes a second line, or the list would jump when a
+            // task is completed.
+            child: Text.rich(
+              TextSpan(
+                text: switch (left) {
                   _ when entries.isEmpty => 'Tasukami',
                   0 => texts.allDone,
                   _ when isTodayDone => texts.allDoneToday,
                   _ => texts.tasksLeft(left),
-                }, style: theme.textTheme.headlineSmall),
-                if (details != null)
-                  Text(
-                    details,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                },
+                children: [
+                  if (details != null)
+                    TextSpan(
+                      text: '  $details',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
+              style: theme.textTheme.titleMedium,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],

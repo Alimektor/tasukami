@@ -69,6 +69,8 @@ Cozy, soft and calm. Cats are an accent, not a background.
 ## Cats
 
 - Where: header, empty list, loading, errors, application icon.
+- In the header the cat is small, in one low line with the number of tasks:
+  the space of a phone is for tasks.
 - The checkbox is a paw print. This is the signature of the application.
 - The user can hide cats. The paw checkbox stays.
 - Where not: edit form, dialogs, confirmations.
