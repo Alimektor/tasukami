@@ -8,7 +8,6 @@ import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/tag_filter.dart';
 import 'package:tasukami/task_list_provider.dart';
-import 'package:tasukami/task_sections.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 /// Filters and sorts tasks with checkboxes or as text. Nothing changes in the
@@ -32,13 +31,24 @@ class _FilterPageState extends ConsumerState<FilterPage> {
   late final _query = TextEditingController(
     text: ref.read(filterProvider).query,
   );
+
+  /// The order from the settings. The one in the query is more important.
   late TaskSorting _sorting = ref
       .read(settingsProvider)
       .of(AppSettings.sorting);
 
-  /// Is `null` if checkboxes can not show the query.
-  late TagFilter? _tags = TagFilter.tryParse(_query.text);
-  late String? _error = _errorOf(_query.text);
+  /// Is `null` if the query has an [_error].
+  TaskFilter? _filter;
+
+  /// Is `null` if checkboxes can not show conditions of the query.
+  TagFilter? _tags;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _parse();
+  }
 
   @override
   void dispose() {
@@ -46,26 +56,37 @@ class _FilterPageState extends ConsumerState<FilterPage> {
     super.dispose();
   }
 
-  static String? _errorOf(String query) {
+  void _parse() {
     try {
-      TaskFilter.parse(query);
-      return null;
+      final filter = TaskFilter.parse(_query.text);
+      _filter = filter;
+      _tags = TagFilter.tryParse(filter.condition);
+      _error = null;
     } on FormatException catch (error) {
-      return error.message;
+      _filter = null;
+      _tags = null;
+      _error = error.message;
     }
   }
 
-  void _onTyped(String query) => setState(() {
-    _tags = TagFilter.tryParse(query);
-    _error = _errorOf(query);
+  void _setQuery(String query) => setState(() {
+    _query.text = query;
+    _parse();
   });
 
-  void _change(FilterKind kind, FilterGroup group) => setState(() {
+  void _change(FilterKind kind, FilterGroup group) {
     final tags = _tags!.withGroup(kind, group);
-    _tags = tags;
-    _query.text = tags.query;
-    _error = null;
-  });
+    // Checkboxes change only conditions, so the order is kept.
+    _setQuery(TaskFilter.parse(tags.query).queryWith(_filter?.sorting));
+  }
+
+  void _setSorting(TaskSorting sorting) {
+    if (_filter case final filter? when filter.sorting != null) {
+      _setQuery(filter.queryWith(sorting));
+    } else {
+      setState(() => _sorting = sorting);
+    }
+  }
 
   void _apply() {
     ref.read(filterProvider.notifier).setQuery(_query.text.trim());
@@ -219,8 +240,8 @@ class _FilterPageState extends ConsumerState<FilterPage> {
   Widget _buildSorting() {
     final texts = Texts.of(context);
     return RadioGroup<TaskSorting>(
-      groupValue: _sorting,
-      onChanged: (value) => setState(() => _sorting = value!),
+      groupValue: _filter?.sorting ?? _sorting,
+      onChanged: (value) => _setSorting(value!),
       child: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
@@ -251,7 +272,7 @@ class _FilterPageState extends ConsumerState<FilterPage> {
             errorText: _error,
             errorMaxLines: 3,
           ),
-          onChanged: _onTyped,
+          onChanged: (_) => setState(_parse),
         ),
         const SizedBox(height: 16),
         for (final (example, meaning) in [
@@ -265,6 +286,7 @@ class _FilterPageState extends ConsumerState<FilterPage> {
           ('+home*', texts.queryWildcard),
           ('milk  "today"', texts.queryText),
           ('done  all', texts.queryDone),
+          ('today sort by priority', texts.querySort),
         ])
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/settings/app_settings.dart';
+import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/side_menu.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
@@ -54,6 +56,41 @@ void main() {
     await tester.tap(find.byTooltip('Clear filter'));
     await tester.pumpAndSettle();
     expectTasks(['Buy milk', 'Read']);
+  });
+
+  String typed(WidgetTester tester) =>
+      tester.widget<TextField>(filterField).controller!.text;
+
+  testWidgets('uses the order of the filter', (tester) async {
+    await openApp(tester, tasks: 'B @x\n(A) C @x\nA\nLater t:9999-01-01\n');
+    List<String> shown() => [
+      for (final section in containerOf(tester).read(sectionsProvider))
+        for (final entry in section.entries) entry.task.content.value,
+    ];
+    TaskSorting setting() =>
+        containerOf(tester).read(settingsProvider).of(AppSettings.sorting);
+    Future<void> choose(String name) async {
+      await tester.tap(find.byTooltip('Sort'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(name));
+      await tester.pumpAndSettle();
+    }
+
+    expect(shown(), ['C', 'B', 'A']);
+    await type(tester, '@x sort by file');
+    expect(shown(), ['B', 'C']);
+
+    await choose('by Priority');
+    expect(shown(), ['C', 'B']);
+    expect(typed(tester), '@x sort by priority');
+    expect(setting(), TaskSorting.due);
+
+    await type(tester, 'sort by alphabetical');
+    expect(shown(), ['A', 'B', 'C'], reason: 'future tasks are still hidden');
+    await type(tester, '@x');
+    await choose('by File Order');
+    expect(typed(tester), '@x', reason: 'the text has no order');
+    expect(setting(), TaskSorting.file);
   });
 
   testWidgets('saves a filter', (tester) async {

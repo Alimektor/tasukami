@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/filter_page.dart';
+import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings/setting.dart';
@@ -13,7 +14,7 @@ class SortButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
-    final sorting = ref.setting(AppSettings.sorting);
+    final sorting = ref.watch(sortingProvider);
     final settings = ref.read(settingsProvider.notifier);
 
     MenuItemButton item(String text, bool isChecked, VoidCallback onPressed) =>
@@ -34,7 +35,7 @@ class SortButton extends ConsumerWidget {
           item(
             label(texts),
             value == sorting,
-            () => settings.set(AppSettings.sorting, value),
+            () => ref.read(filterProvider.notifier).setSorting(value),
           ),
         const Divider(),
         toggle(

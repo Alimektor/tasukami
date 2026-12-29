@@ -1,17 +1,5 @@
 import 'package:tasukami_core/tasukami_core.dart';
 
-/// Orders of tasks in the list.
-enum TaskSorting {
-  due,
-  priority,
-  project,
-  context,
-  alphabetical,
-  created,
-  start,
-  file,
-}
-
 enum SectionKind {
   overdue,
   date,
@@ -125,19 +113,12 @@ List<TaskSection> sectionsOf(
 int _compareNames(String a, String b) =>
     a.toLowerCase().compareTo(b.toLowerCase());
 
-// Inside of a section, the most urgent tasks are first.
-List<TaskEntry> _sort(Iterable<TaskEntry> entries, TaskSorting sorting) {
-  if (sorting == TaskSorting.file) return entries.toList();
-  final urgent = entries.sortedByPriority().sortedByDue();
-  return switch (sorting) {
-    TaskSorting.due || TaskSorting.project || TaskSorting.context => urgent,
-    TaskSorting.priority => urgent.sortedByPriority(),
-    TaskSorting.alphabetical => urgent.sortedByContent(),
-    TaskSorting.created => urgent.sortedByCreationDate(ascending: false),
-    TaskSorting.start => urgent.sortedByStart(),
-    TaskSorting.file => urgent,
-  };
-}
+// Tags are only titles: inside of a section, the most urgent tasks are first.
+List<TaskEntry> _sort(Iterable<TaskEntry> entries, TaskSorting sorting) =>
+    entries.sortedAs(switch (sorting) {
+      TaskSorting.project || TaskSorting.context => TaskSorting.due,
+      _ => sorting,
+    });
 
 extension TodayTasks on Iterable<TaskEntry> {
   /// Whether the user has completed something planned today, and there is

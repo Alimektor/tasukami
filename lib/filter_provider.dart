@@ -33,14 +33,37 @@ class FilterNotifier extends Notifier<FilterState> {
       state = (query: query, filter: state.filter, error: error.message);
     }
   }
+
+  /// Changes the order that is used now: in the filter if it has one, or in
+  /// the settings otherwise.
+  void setSorting(TaskSorting sorting) {
+    if (state.filter case final filter? when filter.sorting != null) {
+      setQuery(filter.queryWith(sorting));
+    } else {
+      ref.read(settingsProvider.notifier).set(AppSettings.sorting, sorting);
+    }
+  }
 }
+
+/// The order of tasks. The one in the filter is more important than settings.
+final sortingProvider = Provider<TaskSorting>(
+  (ref) =>
+      ref.watch(filterProvider.select((state) => state.filter?.sorting)) ??
+      ref.watchSetting(AppSettings.sorting),
+);
+
+/// The current filter if it has conditions, and not only an order.
+final conditionProvider = Provider<TaskFilter?>((ref) {
+  final filter = ref.watch(filterProvider.select((state) => state.filter));
+  return filter == null || filter.condition.isEmpty ? null : filter;
+});
 
 /// Tasks that match the current filter, in the order of the file.
 ///
 /// Without a filter, tasks that start later can be hidden.
 final visibleTasksProvider = Provider<List<TaskEntry>>((ref) {
   final entries = ref.watch(taskListProvider).value ?? const <TaskEntry>[];
-  final filter = ref.watch(filterProvider.select((state) => state.filter));
+  final filter = ref.watch(conditionProvider);
   if (filter != null) return filter.select(entries);
   final future = ref.watchSetting(AppSettings.futureTasks);
   if (future != FutureTasks.hidden) return entries;
@@ -59,7 +82,7 @@ final visibleTasksProvider = Provider<List<TaskEntry>>((ref) {
 final sectionsProvider = Provider<List<TaskSection>>((ref) {
   final sections = sectionsOf(
     ref.watch(visibleTasksProvider),
-    sorting: ref.watchSetting(AppSettings.sorting),
+    sorting: ref.watch(sortingProvider),
     hasOverdue:
         ref.watchSetting(AppSettings.overdueTasks) != OverdueTasks.byDate,
     hasFutureLast:

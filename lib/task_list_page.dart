@@ -221,7 +221,7 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
       final entries = ref.watch(taskListProvider).value ?? const [];
       final hasTasks = entries.pending.isNotEmpty;
       final hasDone = entries.isNotEmpty;
-      final message = ref.watch(filterProvider).filter != null
+      final message = ref.watch(conditionProvider) != null
           ? CatMessage(
               mood: CatMood.awake,
               title: Texts.of(context).noMatchingTasks,

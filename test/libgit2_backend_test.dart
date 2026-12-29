@@ -111,7 +111,7 @@ void main() {
       expect(git('phone', ['rev-list', '--merges', 'HEAD']), isEmpty);
       expect(
         git('phone', ['log', '-1', '--format=%an: %s']),
-        'phone: chore: Update tasks',
+        'phone: ${provider('phone').message}',
       );
       expect(
         git('phone', ['for-each-ref', 'refs/tasukami']),

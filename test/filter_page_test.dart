@@ -4,7 +4,7 @@ import 'package:tasukami/filter_page.dart';
 import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
-import 'package:tasukami/task_sections.dart';
+import 'package:tasukami_core/tasukami_core.dart';
 
 import 'support.dart';
 
@@ -79,6 +79,34 @@ void main() {
     expect(tester.widget<FilledButton>(apply).onPressed, isNull);
     await tap(tester, find.byType(CloseButton));
     expect(query(tester), '+HOME | +old');
+  });
+
+  testWidgets('keeps the order of the filter', (tester) async {
+    await openApp(tester, tasks: lines);
+    final container = containerOf(tester);
+    container.read(filterProvider.notifier).setQuery('+home sort by file');
+    await tester.pumpAndSettle();
+    await tap(tester, find.byTooltip('Filter'));
+    await tab(tester, 'Projects');
+    expect(isChecked(tester, 'home'), isTrue);
+    await tap(tester, box('work'));
+    await tab(tester, 'Sort');
+    await tap(tester, find.text('by Priority'));
+    await tap(tester, find.text('Apply'));
+    expect(query(tester), '(+home | +work) sort by priority');
+    expect(
+      container.read(settingsProvider).of(AppSettings.sorting),
+      TaskSorting.due,
+      reason: 'only the filter has changed',
+    );
+
+    // Without conditions, the order stays.
+    await tap(tester, find.byTooltip('Filter'));
+    await tab(tester, 'Projects');
+    await tap(tester, box('home'));
+    await tap(tester, box('work'));
+    await tap(tester, find.text('Apply'));
+    expect(query(tester), 'sort by priority');
   });
 
   testWidgets('can hide the button', (tester) async {

@@ -1752,6 +1752,12 @@ abstract class Texts {
   /// **'Completed tasks, or all of them'**
   String get queryDone;
 
+  /// No description provided for @querySort.
+  ///
+  /// In en, this message translates to:
+  /// **'The order, always at the end: due, priority, project, context, alphabetical, created, start, file'**
+  String get querySort;
+
   /// No description provided for @pin.
   ///
   /// In en, this message translates to:

@@ -970,6 +970,10 @@ class TextsEn extends Texts {
   String get queryDone => 'Completed tasks, or all of them';
 
   @override
+  String get querySort =>
+      'The order, always at the end: due, priority, project, context, alphabetical, created, start, file';
+
+  @override
   String get pin => 'Pin above the list';
 
   @override

@@ -6,6 +6,8 @@
 
 The field above the list searches tasks and filters them, similar to Todoist: `(today | overdue) & @work & !+home`. All conditions are described in [tasukami_core](https://pub.dev/packages/tasukami_core). Completed tasks are shown only if the filter contains `done` or `all`.
 
+The order can be at the end of a filter: `@work sort by priority`. Then it is used instead of the one from **Sort**, and **Sort** changes the text of the filter.
+
 Saved filters are shared with `tasu` on desktop: they are in the `[filters]` table of `config.toml`.
 
 ## Settings

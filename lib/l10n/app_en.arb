@@ -488,6 +488,7 @@
   "queryWildcard": "Names that start in this way",
   "queryText": "Words in the text. Quotes are for words with a meaning.",
   "queryDone": "Completed tasks, or all of them",
+  "querySort": "The order, always at the end: due, priority, project, context, alphabetical, created, start, file",
   "pin": "Pin above the list",
   "unpin": "Unpin",
   "unpinned": "\"{name}\" is unpinned",

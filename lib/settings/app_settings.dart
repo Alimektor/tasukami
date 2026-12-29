@@ -6,7 +6,7 @@ import 'package:tasukami/repetitions.dart';
 import 'package:tasukami/settings/setting.dart';
 import 'package:tasukami/stats/stats.dart';
 import 'package:tasukami/style/custom_style.dart';
-import 'package:tasukami/task_sections.dart';
+import 'package:tasukami_core/tasukami_core.dart' show TaskSorting;
 
 enum TaskLayout { compact, detailed }
 

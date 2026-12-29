@@ -5,7 +5,6 @@ import 'package:tasukami/cat.dart';
 import 'package:tasukami/paw_checkbox.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
-import 'package:tasukami/task_sections.dart';
 import 'package:tasukami/task_text.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
