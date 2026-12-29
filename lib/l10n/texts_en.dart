@@ -1373,6 +1373,9 @@ class TextsEn extends Texts {
   String get privacyPolicy => 'Privacy Policy';
 
   @override
+  String get lastCommits => 'Last commits';
+
+  @override
   String get disconnect => 'Disconnect repository';
 
   @override

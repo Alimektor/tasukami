@@ -4,7 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
+import 'package:tasukami/home_tab.dart';
+import 'package:tasukami/last_commits.dart';
 import 'package:tasukami/main.dart';
+import 'package:tasukami/settings_page.dart';
 import 'package:tasukami/task_store_provider.dart';
 
 void main() {
@@ -103,6 +106,21 @@ void main() {
     await waitFor(tester, find.text('Synchronized'));
     expect(git(['show', 'main:TODO.txt']), 'Задача\nЕщё одна');
     expect(find.text('Ещё одна'), findsOneWidget);
+
+    // The page is under the side menu.
+    ProviderScope.containerOf(tester.element(find.byType(TasukamiApp)))
+        .read(homeTabProvider.notifier)
+        .open(HomeTab.settings);
+    await tester.pump(const Duration(seconds: 1));
+    Navigator.of(tester.element(find.byType(SettingsPage))).push(
+      MaterialPageRoute<void>(
+        builder: (context) =>
+            const Scaffold(body: SingleChildScrollView(child: LastCommits())),
+      ),
+    );
+    await waitFor(tester, find.text('Last commits'));
+    expect(find.text('chore(tasukami): Sync update'), findsOneWidget);
+    expect(find.textContaining('Today, '), findsNWidgets(2));
   }, skip: Platform.isWindows);
 
   testWidgets('disconnects a wrong repository', (tester) async {

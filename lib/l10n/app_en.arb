@@ -705,6 +705,7 @@
   "styleCopied": "Style copied",
   "copy": "Copy",
   "privacyPolicy": "Privacy Policy",
+  "lastCommits": "Last commits",
   "disconnect": "Disconnect repository",
   "disconnectQuestion": "Disconnect the repository?",
   "disconnectHelp": "This device forgets the repository. Tasks on the server do not change. The SSH key and the token stay.",

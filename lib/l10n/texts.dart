@@ -2418,6 +2418,12 @@ abstract class Texts {
   /// **'Privacy Policy'**
   String get privacyPolicy;
 
+  /// No description provided for @lastCommits.
+  ///
+  /// In en, this message translates to:
+  /// **'Last commits'**
+  String get lastCommits;
+
   /// No description provided for @disconnect.
   ///
   /// In en, this message translates to:

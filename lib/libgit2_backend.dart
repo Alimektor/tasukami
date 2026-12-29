@@ -8,6 +8,9 @@ import 'package:tasukami/git_connection.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 import 'package:tasukami_git/tasukami_git.dart';
 
+/// A commit for the user: the first line of its message, who made it and when.
+typedef GitCommit = ({String id, String title, String author, DateTime time});
+
 /// Uses libgit2, so the `git` program is not necessary.
 ///
 /// Functions of libgit2 block the thread. Those that use the network run in
@@ -37,6 +40,26 @@ class Libgit2Backend implements GitBackend {
   Future<String?> headOf(String root) => _use(root, _headOf);
 
   static String? _headOf(Repository repo) => _find(() => repo.head.target.sha);
+
+  /// Returns the last [count] commits of the current branch, the newest first.
+  /// It is only for the user, so it is not a part of [GitBackend].
+  static Future<List<GitCommit>> lastCommits(String root, int count) =>
+      _use(root, (repo) {
+        final head = _headOf(repo);
+        if (head == null) return const [];
+        final walker = RevWalk(repo)
+          ..sorting(const {GitSort.topological, GitSort.time})
+          ..push(repo[head]);
+        return [
+          for (final commit in walker.walk(limit: count))
+            (
+              id: commit.oid.sha,
+              title: commit.summary,
+              author: commit.author.name,
+              time: DateTime.fromMillisecondsSinceEpoch(commit.time * 1000),
+            ),
+        ];
+      });
 
   @override
   Future<String?> branchOf(String root) => _use(root, _branchOf);

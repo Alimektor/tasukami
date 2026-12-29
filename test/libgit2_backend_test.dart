@@ -125,6 +125,27 @@ void main() {
       expect(git('phone', ['rev-parse', 'HEAD']), head);
     });
 
+    test('shows the last commits', () async {
+      final root = p.join(dir.path, 'laptop');
+      expect(await Libgit2Backend.lastCommits(root, 5), hasLength(1));
+      for (var i = 0; i < 6; i++) {
+        file('laptop').writeAsStringSync('Задача $i\n');
+        await sync('laptop');
+      }
+      final commits = await Libgit2Backend.lastCommits(root, 5);
+      expect([
+        for (final commit in commits) commit.id,
+      ], git('laptop', ['log', '-5', '--format=%H']).split('\n'));
+      expect(commits.first.title, provider('laptop').message);
+      expect(commits.first.author, 'laptop');
+      final age = DateTime.now().difference(commits.first.time);
+      expect(age.inMinutes, 0);
+
+      git('', ['init', '--quiet', 'empty']);
+      final empty = p.join(dir.path, 'empty');
+      expect(await Libgit2Backend.lastCommits(empty, 5), isEmpty);
+    });
+
     test('does not touch other files', () async {
       file('laptop', 'staged').writeAsStringSync('1');
       git('laptop', ['add', 'staged']);

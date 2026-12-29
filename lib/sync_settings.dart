@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/disconnect_button.dart';
 import 'package:tasukami/git_access_fields.dart';
+import 'package:tasukami/last_commits.dart';
 import 'package:tasukami/sync_notifier.dart';
 import 'package:tasukami/sync_setup_page.dart';
 import 'package:tasukami/task_list_provider.dart';
@@ -62,6 +63,7 @@ class SyncSettings extends ConsumerWidget {
               ),
             ],
           ),
+          const LastCommits(),
           const GitAccessFields(),
         ] else
           FilledButton(

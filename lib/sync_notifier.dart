@@ -58,6 +58,21 @@ final hasRepositoryProvider = FutureProvider.autoDispose<bool>((ref) async {
   return _repositoryOf(files).exists();
 }, retry: neverRetry);
 
+/// The last commits of the repository with tasks, the newest first. They are
+/// read again after synchronization.
+final lastCommitsProvider = FutureProvider.autoDispose<List<GitCommit>>((
+  ref,
+) async {
+  ref.watch(syncProvider.select((info) => info.syncedAt));
+  final files = await ref.watch(filesProvider.future);
+  // On desktop, the file can be a link to a repository.
+  final file = File(files.todo);
+  if (!await file.exists()) return const [];
+  final todo = await file.resolveSymbolicLinks();
+  final root = await ref.watch(gitBackendProvider).rootOf(p.dirname(todo));
+  return root == null ? const [] : Libgit2Backend.lastCommits(root, 5);
+}, retry: neverRetry);
+
 Directory _repositoryOf(TaskFiles files) =>
     Directory(p.join(p.dirname(files.todo), '.git'));
 
