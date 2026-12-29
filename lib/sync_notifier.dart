@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tasukami/git_connection.dart';
 import 'package:tasukami/known_hosts.dart';
 import 'package:tasukami/libgit2_backend.dart';
 import 'package:tasukami/secret_store.dart';
@@ -12,13 +13,15 @@ import 'package:tasukami_git/tasukami_git.dart';
 /// Works with Git. Tests can override it.
 final gitBackendProvider = Provider<GitBackend>(
   (ref) => Libgit2Backend(
-    access: () async => (
-      sshKey: ref.read(settingsProvider).sshKey,
-      savedKey: () async => isDesktop ? null : await _savedKey(ref),
-      token: () => ref.read(secretStoreProvider).read(Secret.token),
+    GitConnection(
+      access: () async => (
+        sshKey: ref.read(settingsProvider).sshKey,
+        savedKey: () async => isDesktop ? null : await _savedKey(ref),
+        token: () => ref.read(secretStoreProvider).read(Secret.token),
+      ),
+      // On desktop, "~/.ssh/known_hosts" is used, as in `git`.
+      hostKeys: isDesktop ? null : ref.watch(knownHostsProvider),
     ),
-    // On desktop, "~/.ssh/known_hosts" is used, as in `git`.
-    hostKeys: isDesktop ? null : ref.watch(knownHostsProvider),
   ),
 );
 

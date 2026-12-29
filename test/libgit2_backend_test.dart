@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:tasukami/git_connection.dart';
 import 'package:tasukami/libgit2_backend.dart';
 import 'package:tasukami_core/tasukami_core_io.dart';
 import 'package:tasukami_git/tasukami_git.dart';
@@ -11,8 +12,10 @@ import 'package:tasukami_git/tasukami_git.dart';
 void main() {
   late Directory dir;
   final backend = Libgit2Backend(
-    access: () async =>
-        (sshKey: null, savedKey: () async => null, token: () async => null),
+    GitConnection(
+      access: () async =>
+          (sshKey: null, savedKey: () async => null, token: () async => null),
+    ),
   );
 
   String git(String directory, List<String> arguments) {
