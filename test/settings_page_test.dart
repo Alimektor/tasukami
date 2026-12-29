@@ -147,4 +147,18 @@ void main() {
       contains(startsWith('version: $version+')),
     );
   });
+
+  testWidgets('shows the privacy policy', (tester) async {
+    await open(tester);
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+    for (final name in ['About', 'Privacy Policy']) {
+      await tester.ensureVisible(find.text(name));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(name));
+      await settle(tester);
+    }
+    expect(find.text('What is sent'), findsOneWidget);
+    expect(find.textContaining('##'), findsNothing);
+  });
 }

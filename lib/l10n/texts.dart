@@ -2375,6 +2375,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Copy'**
   String get copy;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicy;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

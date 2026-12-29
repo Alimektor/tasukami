@@ -1348,4 +1348,7 @@ class TextsEn extends Texts {
 
   @override
   String get copy => 'Copy';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
 }
