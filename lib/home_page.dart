@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/calendar_page.dart';
+import 'package:tasukami/home_tab.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/selection.dart';
 import 'package:tasukami/settings/app_settings.dart';
@@ -10,33 +12,6 @@ import 'package:tasukami/task_actions.dart';
 import 'package:tasukami/task_list_page.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami/wide_window.dart';
-
-/// Tabs of the application, in their order.
-enum HomeTab {
-  tasks(Icons.check_circle_outline, Icons.check_circle),
-  settings(Icons.settings_outlined, Icons.settings);
-
-  final IconData icon;
-  final IconData openIcon;
-
-  const HomeTab(this.icon, this.openIcon);
-
-  String label(Texts texts) => switch (this) {
-    tasks => texts.tasks,
-    settings => texts.settings,
-  };
-}
-
-final homeTabProvider = NotifierProvider<HomeTabNotifier, HomeTab>(
-  HomeTabNotifier.new,
-);
-
-class HomeTabNotifier extends Notifier<HomeTab> {
-  @override
-  HomeTab build() => HomeTab.tasks;
-
-  void open(HomeTab tab) => state = tab;
-}
 
 /// Shows the open tab and the bottom menu.
 class HomePage extends ConsumerWidget {
@@ -60,6 +35,7 @@ class HomePage extends ConsumerWidget {
         for (final tab in HomeTab.values)
           switch (tab) {
             HomeTab.tasks => const TaskListPage(),
+            HomeTab.calendar => const CalendarPage(),
             HomeTab.settings => const SettingsPage(),
           },
       ],
@@ -69,8 +45,11 @@ class HomePage extends ConsumerWidget {
       canPop: tab == HomeTab.tasks && !isSelecting,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
-        if (tab == HomeTab.tasks) ref.read(selectionProvider.notifier).close();
-        tabs.open(HomeTab.tasks);
+        if (isSelecting) {
+          ref.read(selectionProvider.notifier).close();
+        } else {
+          tabs.open(HomeTab.tasks);
+        }
       },
       child: ShortcutsHandler(
         child: Scaffold(
@@ -85,7 +64,7 @@ class HomePage extends ConsumerWidget {
               : pages,
           // Here and not in the page, so that messages are above it.
           floatingActionButton:
-              tab == HomeTab.tasks &&
+              tab.hasTasks &&
                   !isSelecting &&
                   ref.watch(taskListProvider).hasValue
               ? FloatingActionButton(

@@ -983,4 +983,85 @@ class TextsEn extends Texts {
 
   @override
   String get search => 'Search';
+
+  @override
+  String get calendar => 'Calendar';
+
+  @override
+  String get nothingPlanned => 'Nothing is planned';
+
+  @override
+  String get starts => 'Starts';
+
+  @override
+  String get futureRepetition => 'Future repetition';
+
+  @override
+  String get day => 'Day';
+
+  @override
+  String get week => 'Week';
+
+  @override
+  String get month => 'Month';
+
+  @override
+  String get year => 'Year';
+
+  @override
+  String get period => 'Period';
+
+  @override
+  String get previous => 'Previous';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String tasksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks',
+      one: '1 task',
+      zero: 'no tasks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showStarts => 'Show Starting Tasks';
+
+  @override
+  String get showStartsHelp => 'On the day of their start date';
+
+  @override
+  String get showRepetitions => 'Show Future Repetitions';
+
+  @override
+  String get showRepetitionsHelp => 'Only strict ones: rec:+1w';
+
+  @override
+  String get untimedTasks => 'Tasks Without Time';
+
+  @override
+  String get untimedTasksLast => 'At the Bottom';
+
+  @override
+  String get untimedTasksFirst => 'At the Top';
+
+  @override
+  String get periodSwitch => 'Period Switch';
+
+  @override
+  String get periodSwitchButtons => 'Buttons';
+
+  @override
+  String get periodSwitchMenu => 'Menu';
+
+  @override
+  String get pullPeriod => 'Pull to Change Period';
+
+  @override
+  String get pullPeriodHelp => 'Down for a month, up for a week';
 }

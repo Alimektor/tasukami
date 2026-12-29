@@ -18,14 +18,23 @@ class TaskForm extends ConsumerStatefulWidget {
   /// Deletes the task. Returns an error message, or `null`.
   final Future<String?> Function()? onDelete;
 
-  const TaskForm({super.key, this.task, required this.onSave, this.onDelete});
+  /// What a new task has from the beginning.
+  final TaskItem? template;
+
+  const TaskForm({
+    super.key,
+    this.task,
+    this.template,
+    required this.onSave,
+    this.onDelete,
+  });
 
   @override
   ConsumerState<TaskForm> createState() => _TaskFormState();
 }
 
 class _TaskFormState extends ConsumerState<TaskForm> {
-  late TaskItem _task = widget.task ?? TaskItem.parse('');
+  late TaskItem _task = widget.task ?? widget.template ?? TaskItem.parse('');
   late final _text = TextEditingController(text: _task.content.value);
   String? _error;
   bool _isBusy = false;

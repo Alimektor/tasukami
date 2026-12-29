@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/chosen_task.dart';
 import 'package:tasukami/filter_page.dart';
-import 'package:tasukami/home_page.dart';
+import 'package:tasukami/home_tab.dart';
 import 'package:tasukami/selection.dart';
 import 'package:tasukami/task_actions.dart';
 import 'package:tasukami/task_list_provider.dart';
@@ -137,7 +137,7 @@ class _ShortcutsHandlerState extends ConsumerState<ShortcutsHandler> {
       }
     }
     if (_is(event, LogicalKeyboardKey.escape)) return _escapeAction(isTyping);
-    if (isTyping || ref.read(homeTabProvider) != HomeTab.tasks) return null;
+    if (isTyping || !ref.read(homeTabProvider).hasTasks) return null;
     return _taskAction(event);
   }
 
@@ -217,7 +217,7 @@ class _ShortcutsHandlerState extends ConsumerState<ShortcutsHandler> {
       case AppShortcut.settings:
         _tabs.open(HomeTab.settings);
       case AppShortcut.selectAll:
-        if (ref.read(homeTabProvider) == HomeTab.tasks) _selection.toggleAll();
+        if (ref.read(homeTabProvider).hasTasks) _selection.toggleAll();
       case AppShortcut.undo:
         _actions.undoLast();
     }

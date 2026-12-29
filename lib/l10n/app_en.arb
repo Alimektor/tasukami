@@ -505,5 +505,36 @@
   "adaptToWidth": "Adapt to Width",
   "adaptToWidthHelp": "Menus are at the side in a wide window",
   "exampleAdd": "Press N to add your own task",
-  "search": "Search"
+  "search": "Search",
+  "calendar": "Calendar",
+  "nothingPlanned": "Nothing is planned",
+  "starts": "Starts",
+  "futureRepetition": "Future repetition",
+  "day": "Day",
+  "week": "Week",
+  "month": "Month",
+  "year": "Year",
+  "period": "Period",
+  "previous": "Previous",
+  "next": "Next",
+  "tasksCount": "{count, plural, =0{no tasks} =1{1 task} other{{count} tasks}}",
+  "@tasksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showStarts": "Show Starting Tasks",
+  "showStartsHelp": "On the day of their start date",
+  "showRepetitions": "Show Future Repetitions",
+  "showRepetitionsHelp": "Only strict ones: rec:+1w",
+  "untimedTasks": "Tasks Without Time",
+  "untimedTasksLast": "At the Bottom",
+  "untimedTasksFirst": "At the Top",
+  "periodSwitch": "Period Switch",
+  "periodSwitchButtons": "Buttons",
+  "periodSwitchMenu": "Menu",
+  "pullPeriod": "Pull to Change Period",
+  "pullPeriodHelp": "Down for a month, up for a week"
 }

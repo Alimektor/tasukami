@@ -17,18 +17,33 @@ class QuickPanel extends ConsumerStatefulWidget {
   /// Saves the line. Returns an error message, or `null`.
   final Future<String?> Function(String line) onSave;
 
-  const QuickPanel({super.key, this.line, required this.onSave});
+  /// What a new task has from the beginning.
+  final TaskItem? template;
+
+  const QuickPanel({super.key, this.line, this.template, required this.onSave});
 
   @override
   ConsumerState<QuickPanel> createState() => _QuickPanelState();
 }
 
 class _QuickPanelState extends ConsumerState<QuickPanel> {
-  late final _line = TextEditingController(text: widget.line);
+  late final _line = TextEditingController.fromValue(switch (widget.line) {
+    final line? => TextEditingValue(text: line),
+    null => _newLine,
+  });
   final _focus = FocusNode();
   _Part? _part;
   String? _error;
   bool _isBusy = false;
+
+  /// The text is typed before the fields.
+  TextEditingValue get _newLine {
+    final fields = '${widget.template ?? ''}';
+    return TextEditingValue(
+      text: fields.isEmpty ? '' : ' $fields',
+      selection: const TextSelection.collapsed(offset: 0),
+    );
+  }
 
   @override
   void dispose() {
@@ -57,7 +72,7 @@ class _QuickPanelState extends ConsumerState<QuickPanel> {
       _error = error;
       if (error != null) return;
       _part = null;
-      _line.clear();
+      _line.value = _newLine;
     });
     _focus.requestFocus();
   }

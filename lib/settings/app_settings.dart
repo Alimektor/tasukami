@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
+import 'package:tasukami/period.dart';
 import 'package:tasukami/settings/setting.dart';
 import 'package:tasukami/task_sections.dart';
 
@@ -21,6 +22,11 @@ enum SyncMode { automatically, whenOpened, manually }
 enum FutureTasks { hidden, pale, normal }
 
 enum OverdueTasks { sectionWithButton, section, byDate }
+
+/// Where tasks without time are in the schedule of a day.
+enum UntimedTasks { last, first }
+
+enum PeriodSwitch { buttons, menu }
 
 /// An action of a gesture on a task.
 enum TaskGesture {
@@ -233,6 +239,59 @@ abstract final class AppSettings {
     true,
     title: (texts) => texts.adaptToWidth,
     help: (texts) => texts.adaptToWidthHelp,
+  );
+
+  /// Is changed only in the calendar itself.
+  static final calendarPeriod = ChoiceSetting(
+    'calendar_period',
+    PeriodKind.month,
+    title: (texts) => texts.period,
+    labels: {
+      PeriodKind.month: (texts) => texts.month,
+      PeriodKind.week: (texts) => texts.week,
+      PeriodKind.day: (texts) => texts.day,
+    },
+  );
+
+  static final showStarts = SwitchSetting(
+    'show_starts',
+    false,
+    title: (texts) => texts.showStarts,
+    help: (texts) => texts.showStartsHelp,
+  );
+
+  static final showRepetitions = SwitchSetting(
+    'show_repetitions',
+    true,
+    title: (texts) => texts.showRepetitions,
+    help: (texts) => texts.showRepetitionsHelp,
+  );
+
+  static final untimedTasks = ChoiceSetting(
+    'untimed_tasks',
+    UntimedTasks.last,
+    title: (texts) => texts.untimedTasks,
+    labels: {
+      UntimedTasks.last: (texts) => texts.untimedTasksLast,
+      UntimedTasks.first: (texts) => texts.untimedTasksFirst,
+    },
+  );
+
+  static final periodSwitch = ChoiceSetting(
+    'period_switch',
+    PeriodSwitch.buttons,
+    title: (texts) => texts.periodSwitch,
+    labels: {
+      PeriodSwitch.buttons: (texts) => texts.periodSwitchButtons,
+      PeriodSwitch.menu: (texts) => texts.periodSwitchMenu,
+    },
+  );
+
+  static final pullPeriod = SwitchSetting(
+    'pull_period',
+    false,
+    title: (texts) => texts.pullPeriod,
+    help: (texts) => texts.pullPeriodHelp,
   );
 
   static final swipeRight = _gesture(

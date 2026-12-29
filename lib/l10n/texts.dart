@@ -1775,6 +1775,150 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Search'**
   String get search;
+
+  /// No description provided for @calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendar;
+
+  /// No description provided for @nothingPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is planned'**
+  String get nothingPlanned;
+
+  /// No description provided for @starts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get starts;
+
+  /// No description provided for @futureRepetition.
+  ///
+  /// In en, this message translates to:
+  /// **'Future repetition'**
+  String get futureRepetition;
+
+  /// No description provided for @day.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get day;
+
+  /// No description provided for @week.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get week;
+
+  /// No description provided for @month.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get month;
+
+  /// No description provided for @year.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get year;
+
+  /// No description provided for @period.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get period;
+
+  /// No description provided for @previous.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get previous;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @tasksCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no tasks} =1{1 task} other{{count} tasks}}'**
+  String tasksCount(int count);
+
+  /// No description provided for @showStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Starting Tasks'**
+  String get showStarts;
+
+  /// No description provided for @showStartsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'On the day of their start date'**
+  String get showStartsHelp;
+
+  /// No description provided for @showRepetitions.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Future Repetitions'**
+  String get showRepetitions;
+
+  /// No description provided for @showRepetitionsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only strict ones: rec:+1w'**
+  String get showRepetitionsHelp;
+
+  /// No description provided for @untimedTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks Without Time'**
+  String get untimedTasks;
+
+  /// No description provided for @untimedTasksLast.
+  ///
+  /// In en, this message translates to:
+  /// **'At the Bottom'**
+  String get untimedTasksLast;
+
+  /// No description provided for @untimedTasksFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'At the Top'**
+  String get untimedTasksFirst;
+
+  /// No description provided for @periodSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Period Switch'**
+  String get periodSwitch;
+
+  /// No description provided for @periodSwitchButtons.
+  ///
+  /// In en, this message translates to:
+  /// **'Buttons'**
+  String get periodSwitchButtons;
+
+  /// No description provided for @periodSwitchMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get periodSwitchMenu;
+
+  /// No description provided for @pullPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull to Change Period'**
+  String get pullPeriod;
+
+  /// No description provided for @pullPeriodHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Down for a month, up for a week'**
+  String get pullPeriodHelp;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

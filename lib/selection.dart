@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tasukami/calendar_provider.dart';
 import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/held_tasks.dart';
+import 'package:tasukami/home_tab.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami/task_sections.dart';
 import 'package:tasukami_core/tasukami_core.dart';
@@ -16,6 +18,10 @@ final selectionProvider = NotifierProvider<SelectionNotifier, Selection?>(
 /// Tasks that the user can see now, in their order. A task with several
 /// projects is here once.
 final shownTasksProvider = Provider<List<TaskEntry>>((ref) {
+  if (ref.watch(homeTabProvider) == HomeTab.calendar) {
+    final (:due, repetitions: _, :starts) = ref.watch(dayScheduleProvider);
+    return [...due, ...starts];
+  }
   final isDoneOpen = ref.watch(isDoneOpenProvider);
   return {
     for (final (:title, :entries) in ref.watch(shownSectionsProvider))
@@ -29,6 +35,7 @@ class SelectionNotifier extends Notifier<Selection?> {
 
   @override
   Selection? build() {
+    ref.listen(homeTabProvider, (_, _) => close());
     ref.listen(taskListProvider, (_, tasks) {
       final known = tasks.value?.toSet();
       if (state case final selection? when known != null) {

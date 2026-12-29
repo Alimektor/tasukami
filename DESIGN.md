@@ -30,6 +30,8 @@ Cozy, soft and calm. Cats are an accent, not a background.
   synchronization are in the side menu. Its button has a dot after an error.
 - There is one filter, and it is text. Checkboxes write this text, and are
   disabled if they can not show it.
+- The calendar shows a day below the grid. Dots are tasks, empty dots are
+  future repetitions. A new task is for the chosen day.
 - While tasks are being selected, actions replace the search field.
 - Settings are described in `lib/settings/app_settings.dart`, and menus in
   `lib/settings/settings_menu.dart`. Rare ones go to `advanced`.

@@ -7,7 +7,7 @@ import 'package:tasukami/filter_bar.dart';
 import 'package:tasukami/filter_page.dart';
 import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/held_tasks.dart';
-import 'package:tasukami/home_page.dart';
+import 'package:tasukami/home_tab.dart';
 import 'package:tasukami/leaving.dart';
 import 'package:tasukami/pins_row.dart';
 import 'package:tasukami/section_header.dart';

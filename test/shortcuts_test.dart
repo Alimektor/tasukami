@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/chosen_task.dart';
 import 'package:tasukami/filter_page.dart';
-import 'package:tasukami/home_page.dart';
+import 'package:tasukami/home_tab.dart';
 import 'package:tasukami/selection.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 

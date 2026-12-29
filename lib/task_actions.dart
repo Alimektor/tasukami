@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/calendar_provider.dart';
 import 'package:tasukami/celebration.dart';
 import 'package:tasukami/filter_provider.dart';
+import 'package:tasukami/home_tab.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/messenger.dart';
 import 'package:tasukami/quick_panel.dart';
@@ -290,13 +292,19 @@ class TaskActions {
       showError(await _change(_tasks.removeExamples, _texts.examplesRemoved));
 
   /// Opens the way to add tasks that is chosen in the settings.
+  /// In the calendar, a new task is for the chosen day.
   void addTask() {
+    final due = _ref.read(homeTabProvider) == HomeTab.calendar
+        ? _ref.read(calendarDayProvider)
+        : null;
+    final template = TaskItem.parse(due == null ? '' : 'due:$due');
     switch (_ref.read(settingsProvider).of(AppSettings.addTasksWith)) {
       case AddTasksWith.quickPanel:
-        _showSheet((context) => QuickPanel(onSave: _add));
+        _showSheet((context) => QuickPanel(template: template, onSave: _add));
       case AddTasksWith.taskForm:
         _showSheet(
-          (context) => TaskForm(onSave: (task) => _add('$task')),
+          (context) =>
+              TaskForm(template: template, onSave: (task) => _add('$task')),
           hasHandle: true,
         );
     }

@@ -56,6 +56,16 @@ class SettingsMenu {
       ],
     ),
     SettingsMenu(
+      icon: Icons.calendar_month_outlined,
+      title: (texts) => texts.calendar,
+      settings: [AppSettings.showStarts, AppSettings.showRepetitions],
+      advanced: [
+        AppSettings.untimedTasks,
+        AppSettings.periodSwitch,
+        AppSettings.pullPeriod,
+      ],
+    ),
+    SettingsMenu(
       icon: Icons.palette_outlined,
       title: (texts) => texts.appearance,
       settings: [AppSettings.theme, AppSettings.textSize, AppSettings.showCat],
@@ -89,6 +99,7 @@ class SettingsMenu {
   /// Everything that is stored, also what is changed outside of menus.
   static Iterable<Setting<Object?>> get allSettings => [
     AppSettings.sorting,
+    AppSettings.calendarPeriod,
     for (final menu in all) ...[...menu.settings, ...menu.advanced],
   ];
 }
