@@ -1625,6 +1625,114 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Delete 1 task?} other{Delete {count} tasks?}}'**
   String deleteTasks(int count);
+
+  /// No description provided for @filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get filter;
+
+  /// No description provided for @apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
+  /// No description provided for @query.
+  ///
+  /// In en, this message translates to:
+  /// **'Query'**
+  String get query;
+
+  /// No description provided for @editInQuery.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit it in Query'**
+  String get editInQuery;
+
+  /// No description provided for @invertFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Invert'**
+  String get invertFilter;
+
+  /// No description provided for @invertFilterHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Show tasks without the selected ones'**
+  String get invertFilterHelp;
+
+  /// No description provided for @showFilterButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Filter Button'**
+  String get showFilterButton;
+
+  /// No description provided for @showFilterButtonHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A long tap on the sort button also opens the filter'**
+  String get showFilterButtonHelp;
+
+  /// No description provided for @queryDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today or overdue. Also: tomorrow, yesterday.'**
+  String get queryDates;
+
+  /// No description provided for @queryAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Both conditions'**
+  String get queryAnd;
+
+  /// No description provided for @queryNot.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything except this'**
+  String get queryNot;
+
+  /// No description provided for @queryPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'One priority, or a range'**
+  String get queryPriority;
+
+  /// No description provided for @queryDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Also \"due after:\" and \"due:\", with a date like 2026-12-31'**
+  String get queryDue;
+
+  /// No description provided for @queryDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Due in the next 7 days'**
+  String get queryDays;
+
+  /// No description provided for @queryNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a date or a project. Also: no context, no priority.'**
+  String get queryNone;
+
+  /// No description provided for @queryWildcard.
+  ///
+  /// In en, this message translates to:
+  /// **'Names that start in this way'**
+  String get queryWildcard;
+
+  /// No description provided for @queryText.
+  ///
+  /// In en, this message translates to:
+  /// **'Words in the text. Quotes are for words with a meaning.'**
+  String get queryText;
+
+  /// No description provided for @queryDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed tasks, or all of them'**
+  String get queryDone;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/filter_page.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings/setting.dart';
@@ -55,10 +56,15 @@ class SortButton extends ConsumerWidget {
           FutureTasks.hidden,
         ),
       ],
-      builder: (context, menu, _) => IconButton(
-        tooltip: texts.sort,
-        onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-        icon: const Icon(Icons.sort),
+      // The tooltip is not opened by a long tap, because it opens the filter.
+      builder: (context, menu, _) => TooltipTheme(
+        data: const TooltipThemeData(triggerMode: TooltipTriggerMode.manual),
+        child: IconButton(
+          tooltip: texts.sort,
+          onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+          onLongPress: () => FilterPage.open(context),
+          icon: const Icon(Icons.sort),
+        ),
       ),
     );
   }

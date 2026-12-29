@@ -41,6 +41,7 @@ class SettingsMenu {
       ],
       advanced: [
         AppSettings.textLines,
+        AppSettings.showFilterButton,
         AppSettings.overdueTasks,
         AppSettings.undoMessages,
       ],

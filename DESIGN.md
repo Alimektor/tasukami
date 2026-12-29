@@ -27,6 +27,8 @@ Cozy, soft and calm. Cats are an accent, not a background.
   screen readers and in a tooltip.
 - Saved filters, projects, contexts, the archive and the state of
   synchronization are in the side menu. Its button has a dot after an error.
+- There is one filter, and it is text. Checkboxes write this text, and are
+  disabled if they can not show it.
 - While tasks are being selected, actions replace the search field.
 - Settings are described in `lib/settings/app_settings.dart`, and menus in
   `lib/settings/settings_menu.dart`. Rare ones go to `advanced`.

@@ -203,6 +203,13 @@ abstract final class AppSettings {
     },
   );
 
+  static final showFilterButton = SwitchSetting(
+    'show_filter_button',
+    true,
+    title: (texts) => texts.showFilterButton,
+    help: (texts) => texts.showFilterButtonHelp,
+  );
+
   static final undoMessages = SwitchSetting(
     'undo_messages',
     true,

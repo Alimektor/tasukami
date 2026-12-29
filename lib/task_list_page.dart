@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/cat.dart';
 import 'package:tasukami/examples.dart';
 import 'package:tasukami/filter_bar.dart';
+import 'package:tasukami/filter_page.dart';
 import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/held_tasks.dart';
 import 'package:tasukami/home_page.dart';
@@ -11,6 +12,8 @@ import 'package:tasukami/leaving.dart';
 import 'package:tasukami/section_header.dart';
 import 'package:tasukami/selection.dart';
 import 'package:tasukami/selection_bar.dart';
+import 'package:tasukami/settings/app_settings.dart';
+import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/side_menu.dart';
 import 'package:tasukami/sort_button.dart';
 import 'package:tasukami/sync_notifier.dart';
@@ -130,12 +133,18 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
           padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
           child: isSelecting
               ? const SelectionBar()
-              : const Row(
+              : Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _MenuButton(),
-                    Expanded(child: FilterBar()),
-                    SortButton(),
+                    const _MenuButton(),
+                    const Expanded(child: FilterBar()),
+                    if (ref.setting(AppSettings.showFilterButton))
+                      IconButton(
+                        tooltip: Texts.of(context).filter,
+                        onPressed: () => FilterPage.open(context),
+                        icon: const Icon(Icons.filter_alt_outlined),
+                      ),
+                    const SortButton(),
                   ],
                 ),
         ),

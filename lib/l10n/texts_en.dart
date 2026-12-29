@@ -900,4 +900,62 @@ class TextsEn extends Texts {
     );
     return '$_temp0';
   }
+
+  @override
+  String get filter => 'Filter';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String get query => 'Query';
+
+  @override
+  String get editInQuery => 'Edit it in Query';
+
+  @override
+  String get invertFilter => 'Invert';
+
+  @override
+  String get invertFilterHelp => 'Show tasks without the selected ones';
+
+  @override
+  String get showFilterButton => 'Show Filter Button';
+
+  @override
+  String get showFilterButtonHelp =>
+      'A long tap on the sort button also opens the filter';
+
+  @override
+  String get queryDates => 'Due today or overdue. Also: tomorrow, yesterday.';
+
+  @override
+  String get queryAnd => 'Both conditions';
+
+  @override
+  String get queryNot => 'Everything except this';
+
+  @override
+  String get queryPriority => 'One priority, or a range';
+
+  @override
+  String get queryDue =>
+      'Also \"due after:\" and \"due:\", with a date like 2026-12-31';
+
+  @override
+  String get queryDays => 'Due in the next 7 days';
+
+  @override
+  String get queryNone =>
+      'Without a date or a project. Also: no context, no priority.';
+
+  @override
+  String get queryWildcard => 'Names that start in this way';
+
+  @override
+  String get queryText =>
+      'Words in the text. Quotes are for words with a meaning.';
+
+  @override
+  String get queryDone => 'Completed tasks, or all of them';
 }
