@@ -1258,4 +1258,13 @@ class TextsEn extends Texts {
 
   @override
   String get workloadTasksEverything => 'Everything Left';
+
+  @override
+  String get customStyle => 'Custom Style';
+
+  @override
+  String get darkPalette => 'Palette of the Dark Theme';
+
+  @override
+  String get accent => 'Accent Color';
 }

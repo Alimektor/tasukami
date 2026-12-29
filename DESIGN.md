@@ -7,7 +7,10 @@ Cozy, soft and calm. Cats are an accent, not a background.
 ## Colors: Catppuccin
 
 - Dark theme: Mocha. Light theme: Latte. Follows the system.
-- Primary: Mauve, secondary: Pink, tertiary: Teal, error: Red.
+- Primary: Mauve, secondary: Pink, tertiary: Teal, error: Red. The user can
+  choose another dark palette and another primary color.
+- If a primary color is hard to read on the background, the theme makes it
+  closer to the color of the text. The contrast is at least 4.5:1.
 - Priorities: A is Red, B is Peach, C is Blue, others are Overlay.
 - `lib/catppuccin.dart` is the only file with hex values, and only
   `lib/app_theme.dart` and the icon script use it. Widgets take colors from

@@ -2,7 +2,6 @@ import 'package:git2dart/git2dart.dart' show PlatformSpecific;
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tasukami/app_theme.dart';
 import 'package:tasukami/celebration.dart';
 import 'package:tasukami/home_page.dart';
 import 'package:tasukami/messenger.dart';
@@ -11,6 +10,7 @@ import 'package:tasukami/reminders/notifications.dart';
 import 'package:tasukami/reminders/reminder_actions.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
+import 'package:tasukami/style/style_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -60,13 +60,14 @@ class TasukamiApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final themes = ref.watch(themesProvider);
     return MaterialApp(
       title: 'Tasukami',
       navigatorKey: ref.watch(navigatorKeyProvider),
       scaffoldMessengerKey: ref.watch(messengerProvider).key,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
+      theme: themes.light,
+      darkTheme: themes.dark,
       themeMode: ref.setting(AppSettings.theme),
       localizationsDelegates: Texts.localizationsDelegates,
       supportedLocales: Texts.supportedLocales,

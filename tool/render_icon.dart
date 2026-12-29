@@ -26,15 +26,15 @@ Future<void> _render(
   final background = const Rect.fromLTWH(0, 0, size, size).deflate(inset);
   canvas.drawRRect(
     RRect.fromRectAndRadius(background, Radius.circular(radius)),
-    Paint()..color = Mocha.base,
+    Paint()..color = Palette.mocha.base,
   );
   final cat = background.width * 0.7;
   canvas.translate((size - cat) / 2, (size - cat) / 2);
-  const CatPainter(
+  CatPainter(
     mood: CatMood.happy,
-    fur: Mocha.mauve,
-    lines: Mocha.crust,
-    accent: Mocha.pink,
+    fur: Palette.mocha.mauve,
+    lines: Palette.mocha.crust,
+    accent: Palette.mocha.pink,
   ).paint(canvas, Size.square(cat));
   final image = await recorder.endRecording().toImage(1024, 1024);
   final data = await image.toByteData(format: ImageByteFormat.png);

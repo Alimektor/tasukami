@@ -4,79 +4,77 @@ import 'package:tasukami_core/tasukami_core.dart';
 
 /// Themes of the application. The rules are in DESIGN.md.
 abstract final class AppTheme {
-  static final ThemeData dark = _build(
-    const ColorScheme.dark(
-      primary: Mocha.mauve,
-      onPrimary: Mocha.crust,
-      primaryContainer: Mocha.surface1,
-      onPrimaryContainer: Mocha.text,
-      secondary: Mocha.pink,
-      onSecondary: Mocha.crust,
-      secondaryContainer: Mocha.surface1,
-      onSecondaryContainer: Mocha.text,
-      tertiary: Mocha.teal,
-      onTertiary: Mocha.crust,
-      error: Mocha.red,
-      onError: Mocha.crust,
-      surface: Mocha.base,
-      onSurface: Mocha.text,
-      onSurfaceVariant: Mocha.subtext1,
-      surfaceContainerLowest: Mocha.crust,
-      surfaceContainerLow: Mocha.mantle,
-      surfaceContainer: Mocha.surface0,
-      surfaceContainerHigh: Mocha.surface0,
-      surfaceContainerHighest: Mocha.surface1,
-      outline: Mocha.overlay0,
-      outlineVariant: Mocha.surface2,
-      inverseSurface: Mocha.text,
-      onInverseSurface: Mocha.base,
-      inversePrimary: Latte.mauve,
-      surfaceTint: Colors.transparent,
-    ),
-    const PriorityColors(
-      a: Mocha.red,
-      b: Mocha.peach,
-      c: Mocha.blue,
-      other: Mocha.overlay0,
-    ),
-  );
+  /// Text must have at least this contrast with its background.
+  static const minContrast = 4.5;
 
-  static final ThemeData light = _build(
-    const ColorScheme.light(
-      primary: Latte.mauve,
-      onPrimary: Colors.white,
-      primaryContainer: Latte.surface0,
-      onPrimaryContainer: Latte.text,
-      secondary: Latte.pink,
-      onSecondary: Mocha.crust,
-      secondaryContainer: Latte.surface0,
-      onSecondaryContainer: Latte.text,
-      tertiary: Latte.teal,
-      onTertiary: Mocha.crust,
-      error: Latte.red,
-      onError: Colors.white,
-      surface: Latte.base,
-      onSurface: Latte.text,
-      onSurfaceVariant: Latte.subtext1,
-      surfaceContainerLowest: Colors.white,
-      surfaceContainerLow: Latte.base,
-      surfaceContainer: Latte.mantle,
-      surfaceContainerHigh: Latte.mantle,
-      surfaceContainerHighest: Latte.crust,
-      outline: Latte.overlay0,
-      outlineVariant: Latte.surface1,
-      inverseSurface: Latte.text,
-      onInverseSurface: Latte.base,
-      inversePrimary: Mocha.mauve,
-      surfaceTint: Colors.transparent,
-    ),
-    const PriorityColors(
-      a: Latte.red,
-      b: Latte.peach,
-      c: Latte.blue,
-      other: Latte.overlay0,
-    ),
-  );
+  static ThemeData of(Palette palette, {Color? accent}) {
+    final Palette(:brightness, :text, :base, :crust) = palette;
+    final isDark = brightness == Brightness.dark;
+    final surface = isDark ? palette.surface0 : palette.mantle;
+    // Names of buttons have this color too, and some accents are too light.
+    final primary = readable(accent ?? palette.mauve, text, [base, surface]);
+    final container = isDark ? palette.surface1 : palette.surface0;
+    return _build(
+      ColorScheme(
+        brightness: brightness,
+        primary: primary,
+        onPrimary: _on(primary),
+        primaryContainer: container,
+        onPrimaryContainer: text,
+        secondary: palette.pink,
+        onSecondary: _on(palette.pink),
+        secondaryContainer: container,
+        onSecondaryContainer: text,
+        tertiary: palette.teal,
+        onTertiary: _on(palette.teal),
+        error: palette.red,
+        onError: _on(palette.red),
+        surface: base,
+        onSurface: text,
+        onSurfaceVariant: palette.subtext1,
+        surfaceContainerLowest: isDark ? crust : Colors.white,
+        surfaceContainerLow: isDark ? palette.mantle : base,
+        surfaceContainer: surface,
+        surfaceContainerHigh: surface,
+        surfaceContainerHighest: isDark ? palette.surface1 : crust,
+        outline: palette.overlay0,
+        outlineVariant: isDark ? palette.surface2 : palette.surface1,
+        inverseSurface: text,
+        onInverseSurface: base,
+        // For buttons of messages, which are on the color of the text.
+        inversePrimary: readable(primary, base, [text]),
+        surfaceTint: Colors.transparent,
+      ),
+      PriorityColors(
+        a: palette.red,
+        b: palette.peach,
+        c: palette.blue,
+        other: palette.overlay0,
+      ),
+    );
+  }
+
+  static Color _on(Color color) => contrast(color, Colors.white) >= minContrast
+      ? Colors.white
+      : Palette.mocha.crust;
+
+  /// The contrast of two colors, from 1 to 21, as in WCAG.
+  static double contrast(Color a, Color b) {
+    final (first, second) = (a.computeLuminance(), b.computeLuminance());
+    final (light, dark) = first > second ? (first, second) : (second, first);
+    return (light + 0.05) / (dark + 0.05);
+  }
+
+  /// Moves [color] to [text] until it can be read on all [backgrounds].
+  static Color readable(Color color, Color text, List<Color> backgrounds) {
+    for (var part = 0.0; part < 1; part += 0.05) {
+      final mixed = Color.lerp(color, text, part)!;
+      if (backgrounds.every((e) => contrast(mixed, e) >= minContrast)) {
+        return mixed;
+      }
+    }
+    return text;
+  }
 
   static ThemeData _build(ColorScheme scheme, PriorityColors priorities) {
     final rounded = RoundedRectangleBorder(

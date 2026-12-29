@@ -2213,6 +2213,24 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Everything Left'**
   String get workloadTasksEverything;
+
+  /// No description provided for @customStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Style'**
+  String get customStyle;
+
+  /// No description provided for @darkPalette.
+  ///
+  /// In en, this message translates to:
+  /// **'Palette of the Dark Theme'**
+  String get darkPalette;
+
+  /// No description provided for @accent.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent Color'**
+  String get accent;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

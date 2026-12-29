@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/catppuccin.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/period.dart';
 import 'package:tasukami/repetitions.dart';
@@ -56,6 +57,16 @@ enum TaskGesture {
 }
 
 enum CompletionEffectKind { calm, celebration, none }
+
+enum DarkPalette {
+  mocha(Palette.mocha),
+  macchiato(Palette.macchiato),
+  frappe(Palette.frappe);
+
+  final Palette palette;
+
+  const DarkPalette(this.palette);
+}
 
 enum TextSize { normal, large }
 
@@ -352,6 +363,28 @@ abstract final class AppSettings {
       WorkloadTasks.due: (texts) => texts.workloadTasksDue,
       WorkloadTasks.completed: (texts) => texts.workloadTasksCompleted,
       WorkloadTasks.everything: (texts) => texts.workloadTasksEverything,
+    },
+  );
+
+  static final darkPalette = ChoiceSetting(
+    'dark_palette',
+    DarkPalette.mocha,
+    title: (texts) => texts.darkPalette,
+    labels: {
+      // Names of palettes are not translated.
+      DarkPalette.mocha: (_) => 'Mocha',
+      DarkPalette.macchiato: (_) => 'Macchiato',
+      DarkPalette.frappe: (_) => 'Frappé',
+    },
+  );
+
+  static final accent = ChoiceSetting(
+    'accent',
+    Accent.mauve,
+    title: (texts) => texts.accent,
+    labels: {
+      for (final accent in Accent.values)
+        accent: (_) => accent.name[0].toUpperCase() + accent.name.substring(1),
     },
   );
 

@@ -636,5 +636,8 @@
   "workloadTasks": "Workload Includes",
   "workloadTasksDue": "Due and Overdue",
   "workloadTasksCompleted": "Also Completed",
-  "workloadTasksEverything": "Everything Left"
+  "workloadTasksEverything": "Everything Left",
+  "customStyle": "Custom Style",
+  "darkPalette": "Palette of the Dark Theme",
+  "accent": "Accent Color"
 }

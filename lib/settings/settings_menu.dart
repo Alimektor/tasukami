@@ -4,6 +4,7 @@ import 'package:tasukami/reminders/reminder_settings.dart';
 import 'package:tasukami/settings/about_section.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings/setting.dart';
+import 'package:tasukami/style/style_tile.dart';
 import 'package:tasukami/sync_settings.dart';
 
 /// A group of settings.
@@ -90,6 +91,12 @@ class SettingsMenu {
       icon: Icons.palette_outlined,
       title: (texts) => texts.appearance,
       settings: [AppSettings.theme, AppSettings.textSize, AppSettings.showCat],
+      content: const StyleTile(),
+      keywords: [
+        (texts) => texts.customStyle,
+        (texts) => texts.darkPalette,
+        (texts) => texts.accent,
+      ],
       advanced: [
         AppSettings.tabLabels,
         AppSettings.tagOrder,
@@ -122,6 +129,8 @@ class SettingsMenu {
     AppSettings.sorting,
     AppSettings.calendarPeriod,
     AppSettings.statsPeriod,
+    AppSettings.darkPalette,
+    AppSettings.accent,
     for (final menu in all) ...[...menu.settings, ...menu.advanced],
   ];
 }
