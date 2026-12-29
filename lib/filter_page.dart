@@ -287,6 +287,7 @@ class _FilterPageState extends ConsumerState<FilterPage> {
           ('(A)  pri:A-C', texts.queryPriority),
           ('due before: +7d', texts.queryDue),
           ('7 days', texts.queryDays),
+          ('this week  this month', texts.queryPeriods),
           ('no date  no project', texts.queryNone),
           ('+home*', texts.queryWildcard),
           ('milk  "today"', texts.queryText),

@@ -1794,6 +1794,12 @@ abstract class Texts {
   /// **'Due in the next 7 days'**
   String get queryDays;
 
+  /// No description provided for @queryPeriods.
+  ///
+  /// In en, this message translates to:
+  /// **'Due on any day of it, from Monday for a week. Also: this year.'**
+  String get queryPeriods;
+
   /// No description provided for @queryNone.
   ///
   /// In en, this message translates to:

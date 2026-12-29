@@ -992,6 +992,10 @@ class TextsEn extends Texts {
   String get queryDays => 'Due in the next 7 days';
 
   @override
+  String get queryPeriods =>
+      'Due on any day of it, from Monday for a week. Also: this year.';
+
+  @override
   String get queryNone =>
       'Without a date or a project. Also: no context, no priority.';
 
