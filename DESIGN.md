@@ -47,6 +47,8 @@ Cozy, soft and calm. Cats are an accent, not a background.
   have one.
 - A completed task stays in its place for a second. The paw is filled, the
   phone vibrates. Paws over the screen are only for those who turn them on.
+- Everything on the main page can be done with the keyboard. The chosen task
+  has a border. Tooltips show keys on a computer.
 - Without animations in the system there are none here.
 
 ## Cats

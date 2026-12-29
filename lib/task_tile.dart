@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/app_theme.dart';
+import 'package:tasukami/chosen_task.dart';
 import 'package:tasukami/date_label.dart';
 import 'package:tasukami/duration_label.dart';
 import 'package:tasukami/l10n/texts.dart';
@@ -19,6 +20,17 @@ class TaskTile extends ConsumerWidget {
   final TaskEntry entry;
 
   const TaskTile(this.entry, {super.key});
+
+  /// Scrolls to the task if it was chosen with the keyboard.
+  static void _show(BuildContext context) {
+    if (!context.mounted) return;
+    for (final policy in [
+      ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+    ]) {
+      Scrollable.ensureVisible(context, alignmentPolicy: policy);
+    }
+  }
 
   void _onTap(WidgetRef ref) {
     final selection = ref.read(selectionProvider.notifier);
@@ -43,6 +55,11 @@ class TaskTile extends ConsumerWidget {
     final isSelected = ref.watch(
       selectionProvider.select((state) => state?.entries.contains(entry)),
     );
+    bool isThis(TaskEntry? chosen) => chosen == entry;
+    final isChosen = ref.watch(chosenTaskProvider.select(isThis));
+    ref.listen(chosenTaskProvider.select(isThis), (_, isChosen) {
+      if (isChosen) _show(context);
+    });
     final task = entry.task;
     final isCompleted = task.completion == Completion.completed;
     final hasPriority = task.priority != Priority.noPriority;
@@ -67,6 +84,12 @@ class TaskTile extends ConsumerWidget {
         opacity: isPale ? 0.6 : 1,
         child: Card(
           color: isSelected ?? false ? scheme.secondaryContainer : null,
+          shape: isChosen
+              ? RoundedRectangleBorder(
+                  borderRadius: cardRadius,
+                  side: BorderSide(color: scheme.primary, width: 2),
+                )
+              : null,
           child: InkWell(
             onTap: () => _onTap(ref),
             child: Padding(

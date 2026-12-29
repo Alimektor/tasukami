@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/filter_provider.dart';
@@ -81,36 +82,45 @@ class _FilterPageState extends ConsumerState<FilterPage> {
         child: Icon(icon, semanticLabel: name),
       ),
     );
-    return DefaultTabController(
-      length: 5,
-      child: Scaffold(
-        appBar: AppBar(
-          leading: const CloseButton(),
-          title: Text(texts.filter),
-          actions: [
-            FilledButton(
-              onPressed: _error == null ? _apply : null,
-              child: Text(texts.apply),
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): () =>
+            Navigator.pop(context),
+      },
+      child: Focus(
+        autofocus: true,
+        child: DefaultTabController(
+          length: 5,
+          child: Scaffold(
+            appBar: AppBar(
+              leading: const CloseButton(),
+              title: Text(texts.filter),
+              actions: [
+                FilledButton(
+                  onPressed: _error == null ? _apply : null,
+                  child: Text(texts.apply),
+                ),
+                const SizedBox(width: 16),
+              ],
+              bottom: TabBar(
+                tabs: [
+                  tab(Icons.alternate_email, texts.contexts),
+                  tab(Icons.folder_outlined, texts.projects),
+                  tab(Icons.flag_outlined, texts.priority),
+                  tab(Icons.sort, texts.sort),
+                  tab(Icons.code, texts.query),
+                ],
+              ),
             ),
-            const SizedBox(width: 16),
-          ],
-          bottom: TabBar(
-            tabs: [
-              tab(Icons.alternate_email, texts.contexts),
-              tab(Icons.folder_outlined, texts.projects),
-              tab(Icons.flag_outlined, texts.priority),
-              tab(Icons.sort, texts.sort),
-              tab(Icons.code, texts.query),
-            ],
-          ),
-        ),
-        body: PageBody(
-          child: TabBarView(
-            children: [
-              for (final kind in FilterKind.values) _buildKind(kind),
-              _buildSorting(),
-              _buildQuery(),
-            ],
+            body: PageBody(
+              child: TabBarView(
+                children: [
+                  for (final kind in FilterKind.values) _buildKind(kind),
+                  _buildSorting(),
+                  _buildQuery(),
+                ],
+              ),
+            ),
           ),
         ),
       ),

@@ -15,6 +15,7 @@ import 'package:tasukami/selection.dart';
 import 'package:tasukami/selection_bar.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
+import 'package:tasukami/shortcuts.dart';
 import 'package:tasukami/side_menu.dart';
 import 'package:tasukami/sort_button.dart';
 import 'package:tasukami/sync_notifier.dart';
@@ -155,7 +156,9 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
                     const Expanded(child: FilterBar()),
                     if (ref.setting(AppSettings.showFilterButton))
                       IconButton(
-                        tooltip: Texts.of(context).filter,
+                        tooltip: AppShortcut.filter.describe(
+                          Texts.of(context).filter,
+                        ),
                         onPressed: () => FilterPage.open(context),
                         icon: const Icon(Icons.filter_alt_outlined),
                       ),

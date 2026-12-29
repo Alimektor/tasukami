@@ -91,7 +91,7 @@ abstract final class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: const RoundedRectangleBorder(borderRadius: cardRadius),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(shape: rounded),
@@ -131,6 +131,9 @@ abstract final class AppTheme {
     );
   }
 }
+
+/// Corners of cards.
+const cardRadius = BorderRadius.all(Radius.circular(20));
 
 /// Keeps a hint in the center of a field that has no label.
 const InputBorder searchBorder = OutlineInputBorder(

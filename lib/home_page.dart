@@ -5,6 +5,7 @@ import 'package:tasukami/selection.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_page.dart';
 import 'package:tasukami/settings_provider.dart';
+import 'package:tasukami/shortcuts.dart';
 import 'package:tasukami/task_actions.dart';
 import 'package:tasukami/task_list_page.dart';
 import 'package:tasukami/task_list_provider.dart';
@@ -71,30 +72,34 @@ class HomePage extends ConsumerWidget {
         if (tab == HomeTab.tasks) ref.read(selectionProvider.notifier).close();
         tabs.open(HomeTab.tasks);
       },
-      child: Scaffold(
-        body: isWide
-            ? Row(
-                children: [
-                  _SideTabs(tab: tab, onChosen: tabs.open),
-                  const VerticalDivider(width: 1),
-                  Expanded(child: pages),
-                ],
-              )
-            : pages,
-        // Here and not in the page, so that messages are above it.
-        floatingActionButton:
-            tab == HomeTab.tasks &&
-                !isSelecting &&
-                ref.watch(taskListProvider).hasValue
-            ? FloatingActionButton(
-                tooltip: Texts.of(context).newTask,
-                onPressed: ref.read(taskActionsProvider).addTask,
-                child: const Icon(Icons.add),
-              )
-            : null,
-        bottomNavigationBar: isWide
-            ? null
-            : _BottomTabs(tab: tab, onChosen: tabs.open),
+      child: ShortcutsHandler(
+        child: Scaffold(
+          body: isWide
+              ? Row(
+                  children: [
+                    _SideTabs(tab: tab, onChosen: tabs.open),
+                    const VerticalDivider(width: 1),
+                    Expanded(child: pages),
+                  ],
+                )
+              : pages,
+          // Here and not in the page, so that messages are above it.
+          floatingActionButton:
+              tab == HomeTab.tasks &&
+                  !isSelecting &&
+                  ref.watch(taskListProvider).hasValue
+              ? FloatingActionButton(
+                  tooltip: AppShortcut.newTask.describe(
+                    Texts.of(context).newTask,
+                  ),
+                  onPressed: ref.read(taskActionsProvider).addTask,
+                  child: const Icon(Icons.add),
+                )
+              : null,
+          bottomNavigationBar: isWide
+              ? null
+              : _BottomTabs(tab: tab, onChosen: tabs.open),
+        ),
       ),
     );
   }

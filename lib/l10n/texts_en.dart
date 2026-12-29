@@ -584,9 +584,6 @@ class TextsEn extends Texts {
       'Right click me to choose a due date or priority';
 
   @override
-  String get exampleAdd => 'Press the + button to add your own task';
-
-  @override
   String get examplesHelp => 'These are examples. Try them.';
 
   @override
@@ -980,4 +977,10 @@ class TextsEn extends Texts {
 
   @override
   String get adaptToWidthHelp => 'Menus are at the side in a wide window';
+
+  @override
+  String get exampleAdd => 'Press N to add your own task';
+
+  @override
+  String get search => 'Search';
 }

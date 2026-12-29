@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/selection.dart';
+import 'package:tasukami/shortcuts.dart';
 import 'package:tasukami/task_actions.dart';
 
 /// Is shown instead of the search field while tasks are being selected.
@@ -50,7 +51,7 @@ class SelectionBar extends ConsumerWidget {
           ),
           button(
             Icons.select_all,
-            texts.selectAll,
+            AppShortcut.selectAll.describe(texts.selectAll),
             selection.toggleAll,
             needsTasks: false,
           ),

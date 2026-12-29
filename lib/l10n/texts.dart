@@ -1140,12 +1140,6 @@ abstract class Texts {
   /// **'Right click me to choose a due date or priority'**
   String get exampleRightClick;
 
-  /// No description provided for @exampleAdd.
-  ///
-  /// In en, this message translates to:
-  /// **'Press the + button to add your own task'**
-  String get exampleAdd;
-
   /// No description provided for @examplesHelp.
   ///
   /// In en, this message translates to:
@@ -1769,6 +1763,18 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Menus are at the side in a wide window'**
   String get adaptToWidthHelp;
+
+  /// No description provided for @exampleAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Press N to add your own task'**
+  String get exampleAdd;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

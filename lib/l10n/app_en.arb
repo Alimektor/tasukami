@@ -302,7 +302,6 @@
   "exampleClickCheckbox": "Click the circle to complete me",
   "exampleClick": "Click me to see all fields +tasukami @computer",
   "exampleRightClick": "Right click me to choose a due date or priority",
-  "exampleAdd": "Press the + button to add your own task",
   "examplesHelp": "These are examples. Try them.",
   "removeExamples": "Remove examples",
   "examplesRemoved": "Examples removed",
@@ -504,5 +503,7 @@
     }
   },
   "adaptToWidth": "Adapt to Width",
-  "adaptToWidthHelp": "Menus are at the side in a wide window"
+  "adaptToWidthHelp": "Menus are at the side in a wide window",
+  "exampleAdd": "Press N to add your own task",
+  "search": "Search"
 }

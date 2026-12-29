@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/app_theme.dart';
 import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/name_dialog.dart';
+import 'package:tasukami/shortcuts.dart';
 
 /// Searches and filters tasks, and saves filters.
 class FilterBar extends ConsumerStatefulWidget {
@@ -63,11 +64,15 @@ class _FilterBarState extends ConsumerState<FilterBar> {
     return TextField(
       key: const ValueKey('filter'),
       controller: _query,
+      focusNode: ref.watch(searchFocusProvider),
       onChanged: ref.read(filterProvider.notifier).setQuery,
       decoration: InputDecoration(
         isDense: true,
         border: searchBorder,
-        prefixIcon: const Icon(Icons.search),
+        prefixIcon: Tooltip(
+          message: AppShortcut.search.describe(Texts.of(context).search),
+          child: const Icon(Icons.search),
+        ),
         hintText: Texts.of(context).filterHint,
         errorText: error,
         suffixIcon: isEmpty
