@@ -979,6 +979,11 @@ class TextsEn extends Texts {
   String get queryDone => 'Completed tasks, or all of them';
 
   @override
+  String sortDefault(String order) {
+    return 'Default ($order)';
+  }
+
+  @override
   String get querySort =>
       'The order, always at the end: due, priority, project, context, alphabetical, created, start, file';
 

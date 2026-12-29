@@ -1770,6 +1770,12 @@ abstract class Texts {
   /// **'Completed tasks, or all of them'**
   String get queryDone;
 
+  /// No description provided for @sortDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default ({order})'**
+  String sortDefault(String order);
+
   /// No description provided for @querySort.
   ///
   /// In en, this message translates to:

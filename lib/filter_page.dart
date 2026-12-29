@@ -35,13 +35,11 @@ class _FilterPageState extends ConsumerState<FilterPage> {
     text: ref.read(filterProvider).query,
   );
 
-  /// The order of the chosen filter, if it has one.
-  late final _chosenSorting = ref.read(chosenFilterProvider)?.filter?.sorting;
-
-  /// The order from the settings. Those in filters are more important.
-  late TaskSorting _sorting = ref
-      .read(settingsProvider)
-      .of(AppSettings.sorting);
+  /// The order without `sort by` in the query: from the chosen filter or from
+  /// the settings.
+  late final _defaultSorting =
+      ref.read(chosenFilterProvider)?.filter?.sorting ??
+      ref.read(settingsProvider).of(AppSettings.sorting);
 
   /// Is `null` if the query has an [_error].
   TaskFilter? _filter;
@@ -86,18 +84,8 @@ class _FilterPageState extends ConsumerState<FilterPage> {
     _setQuery(TaskFilter.parse(tags.query).queryWith(_filter?.sorting));
   }
 
-  void _setSorting(TaskSorting sorting) {
-    final filter = _filter;
-    if (filter != null && (filter.sorting ?? _chosenSorting) != null) {
-      _setQuery(filter.queryWith(sorting));
-    } else {
-      setState(() => _sorting = sorting);
-    }
-  }
-
   void _apply() {
     ref.read(filterProvider.notifier).setQuery(_query.text.trim());
-    ref.read(settingsProvider.notifier).set(AppSettings.sorting, _sorting);
     Navigator.pop(context);
   }
 
@@ -246,15 +234,25 @@ class _FilterPageState extends ConsumerState<FilterPage> {
 
   Widget _buildSorting() {
     final texts = Texts.of(context);
-    return RadioGroup<TaskSorting>(
-      groupValue: _filter?.sorting ?? _chosenSorting ?? _sorting,
-      onChanged: (value) => _setSorting(value!),
+    final labels = AppSettings.sorting.labels;
+    final filter = _filter;
+    return RadioGroup<TaskSorting?>(
+      groupValue: filter?.sorting,
+      onChanged: (value) => _setQuery(filter!.queryWith(value)),
       child: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
-          for (final MapEntry(key: value, value: label)
-              in AppSettings.sorting.labels.entries)
-            RadioListTile(value: value, title: Text(label(texts))),
+          for (final (value, label) in [
+            (null, texts.sortDefault(labels[_defaultSorting]!(texts))),
+            for (final MapEntry(key: value, value: label) in labels.entries)
+              (value, label(texts)),
+          ])
+            RadioListTile<TaskSorting?>(
+              value: value,
+              // An invalid query can not be changed here.
+              enabled: filter != null,
+              title: Text(label),
+            ),
         ],
       ),
     );

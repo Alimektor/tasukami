@@ -42,13 +42,26 @@ void main() {
     await tap(tester, find.text('by Priority'));
     await tap(tester, find.text('Apply'));
 
-    expect(query(tester), '!@phone & (+home | +work)');
+    expect(query(tester), '!@phone & (+home | +work) sort by priority');
     expect(find.text('Buy'), findsOneWidget);
     expect(find.text('Call'), findsNothing);
     expect(
       containerOf(tester).read(settingsProvider).of(AppSettings.sorting),
-      TaskSorting.priority,
+      TaskSorting.due,
+      reason: 'only the filter has an order',
     );
+
+    // Any order can be written, also the default one, and removed again.
+    for (final (order, text) in [
+      ('by Due Date', ' sort by due'),
+      ('Default (by Due Date)', ''),
+    ]) {
+      await tap(tester, find.byTooltip('Filter'));
+      await tab(tester, 'Sort');
+      await tap(tester, find.text(order));
+      await tap(tester, find.text('Apply'));
+      expect(query(tester), '!@phone & (+home | +work)$text');
+    }
   });
 
   testWidgets('connects text and checkboxes', (tester) async {
@@ -76,6 +89,10 @@ void main() {
     await tester.enterText(field, '(+a');
     await tester.pumpAndSettle();
     expect(find.text('Expected ")"'), findsOneWidget);
+    await tab(tester, 'Sort');
+    await tap(tester, find.text('by Priority'));
+    await tab(tester, 'Query');
+    expect(tester.widget<TextField>(field).controller!.text, '(+a');
     final apply = find.widgetWithText(FilledButton, 'Apply');
     expect(tester.widget<FilledButton>(apply).onPressed, isNull);
     await tap(tester, find.byType(CloseButton));
@@ -119,6 +136,7 @@ void main() {
     await tap(tester, find.byTooltip('Filter'));
     await tap(tester, box('phone'));
     await tab(tester, 'Sort');
+    expect(find.text('Default (by File Order)'), findsOneWidget);
     await tap(tester, find.text('by Priority'));
     await tap(tester, find.text('Apply'));
     expect(query(tester), '@phone sort by priority');
