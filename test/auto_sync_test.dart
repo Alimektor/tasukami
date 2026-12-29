@@ -1,9 +1,10 @@
+import 'dart:ui' show AppExitResponse;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/git_connection.dart';
 import 'package:tasukami/paw_checkbox.dart';
 import 'package:tasukami/settings/app_settings.dart';
-import 'package:tasukami/sync_notifier.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 import 'support.dart';
@@ -36,15 +37,50 @@ void main() {
   testWidgets('sends several changes together', (tester) async {
     await openApp(tester, tasks: 'A\nB\n', sync: sync);
     expect(sync.count, 1, reason: 'the application is opened');
+    await changeSetting(tester, AppSettings.syncInterval, SyncInterval.seconds);
 
     await tester.tap(find.byType(PawCheckbox).first);
     await tester.pump(const Duration(seconds: 3));
     await tester.tap(find.byType(PawCheckbox).first);
     await tester.pump(const Duration(seconds: 3));
     expect(sync.count, 1);
-    await tester.pump(SyncNotifier.delay);
+    await tester.pump(SyncInterval.seconds.duration);
     expect(sync.count, 2);
   });
+
+  testWidgets('sends changes once in an interval', (tester) async {
+    await openApp(tester, tasks: 'A\nB\n', sync: sync);
+    await tester.tap(find.byType(PawCheckbox).first);
+    await tester.pump(const Duration(minutes: 10));
+    await tester.tap(find.byType(PawCheckbox).first);
+    await tester.pump(const Duration(minutes: 4));
+    expect(sync.count, 1);
+    await tester.pump(const Duration(minutes: 1));
+    expect(sync.count, 2, reason: 'the second change did not move the time');
+    await tester.pump(const Duration(hours: 2));
+    expect(sync.count, 2, reason: 'there are no new changes');
+  });
+
+  testWidgets('waits on a computer until the application is closed', (
+    tester,
+  ) async {
+    await openApp(tester, tasks: 'A\n', sync: sync);
+    await tester.tap(find.byType(PawCheckbox));
+    await tester.pumpAndSettle();
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+      await tester.pumpAndSettle();
+    }
+    expect(sync.count, 1, reason: 'the user only used another window');
+    expect(await tester.binding.handleRequestAppExit(), AppExitResponse.exit);
+    expect(sync.count, 2);
+    await tester.pumpAndSettle();
+  }, variant: TargetPlatformVariant.desktop());
 
   testWidgets('sends changes when the application is hidden', (tester) async {
     await openApp(tester, tasks: 'A\n', sync: sync);

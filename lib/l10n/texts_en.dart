@@ -812,6 +812,25 @@ class TextsEn extends Texts {
   String get syncManually => 'Manually';
 
   @override
+  String get syncInterval => 'Send Changes';
+
+  @override
+  String get syncIntervalHelp =>
+      'Only if tasks are synchronized automatically. Changes are also sent when you leave the application.';
+
+  @override
+  String get syncIntervalSeconds => 'After a Few Seconds';
+
+  @override
+  String get syncIntervalFiveMinutes => 'Every 5 Minutes';
+
+  @override
+  String get syncIntervalFifteenMinutes => 'Every 15 Minutes';
+
+  @override
+  String get syncIntervalHour => 'Every Hour';
+
+  @override
   String get openFiltersError => 'Open filters. Synchronization has failed.';
 
   @override

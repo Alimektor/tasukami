@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:tasukami/git_connection.dart';
@@ -89,9 +90,6 @@ typedef SyncInfo = ({
 final syncProvider = NotifierProvider<SyncNotifier, SyncInfo>(SyncNotifier.new);
 
 class SyncNotifier extends Notifier<SyncInfo> {
-  /// Several changes in a row are sent together.
-  static const delay = Duration(seconds: 5);
-
   static const SyncInfo _initial = (
     isRunning: false,
     syncedAt: null,
@@ -109,22 +107,44 @@ class SyncNotifier extends Notifier<SyncInfo> {
 
   SyncMode get _mode => ref.read(settingsProvider).of(AppSettings.syncMode);
 
-  /// Is called when the application is opened again.
+  bool get _isWaiting => _timer?.isActive ?? false;
+
+  /// Is called when the application is opened again. On a computer, that is
+  /// every time its window becomes active, so waiting changes still wait.
   Future<void> onOpened() async {
+    if (_isWaiting) return;
     if (_mode != SyncMode.manually) await _syncIfOn();
   }
 
-  /// Is called after every change of tasks.
+  /// Is called after every change of tasks. Changes are sent together, in one
+  /// commit, when the interval since the first of them ends.
   void onChanged() {
     if (_mode != SyncMode.automatically) return;
+    final interval = ref.read(settingsProvider).of(AppSettings.syncInterval);
+    // The shortest interval starts again, so it does not divide a series.
+    if (_isWaiting && interval != SyncInterval.seconds) return;
     _timer?.cancel();
-    _timer = Timer(delay, _syncIfOn);
+    _timer = Timer(interval.duration, _syncIfOn);
   }
 
-  /// Is called when the application is hidden. It can be closed at any moment,
-  /// so changes are sent now.
+  /// Is called when the application is hidden. A phone can close it at any
+  /// moment, so changes are sent now. On a computer it continues to work, and
+  /// it is hidden even when another window covers it.
   Future<void> onHidden() async {
-    if (_timer?.isActive ?? false) await _syncIfOn();
+    final isPhone = switch (defaultTargetPlatform) {
+      TargetPlatform.android || TargetPlatform.iOS => true,
+      _ => false,
+    };
+    if (isPhone) await _sendWaiting();
+  }
+
+  /// Is called before the application is closed on a computer. It does not wait
+  /// for a slow network: changes stay in the file and are sent next time.
+  Future<void> onExit() =>
+      _sendWaiting().timeout(const Duration(seconds: 5), onTimeout: () {});
+
+  Future<void> _sendWaiting() async {
+    if (_isWaiting) await _syncIfOn();
   }
 
   Future<void> _syncIfOn() async {

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show AppExitResponse;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
@@ -58,6 +59,10 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
         await ref.read(syncProvider.notifier).onOpened();
       },
       onHide: () => ref.read(syncProvider.notifier).onHidden(),
+      onExitRequested: () async {
+        await ref.read(syncProvider.notifier).onExit();
+        return AppExitResponse.exit;
+      },
     );
     // Providers can not be changed while widgets are being built.
     Future.microtask(() {

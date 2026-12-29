@@ -1542,6 +1542,42 @@ abstract class Texts {
   /// **'Manually'**
   String get syncManually;
 
+  /// No description provided for @syncInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Changes'**
+  String get syncInterval;
+
+  /// No description provided for @syncIntervalHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only if tasks are synchronized automatically. Changes are also sent when you leave the application.'**
+  String get syncIntervalHelp;
+
+  /// No description provided for @syncIntervalSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'After a Few Seconds'**
+  String get syncIntervalSeconds;
+
+  /// No description provided for @syncIntervalFiveMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 5 Minutes'**
+  String get syncIntervalFiveMinutes;
+
+  /// No description provided for @syncIntervalFifteenMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 15 Minutes'**
+  String get syncIntervalFifteenMinutes;
+
+  /// No description provided for @syncIntervalHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Every Hour'**
+  String get syncIntervalHour;
+
   /// No description provided for @openFiltersError.
   ///
   /// In en, this message translates to:

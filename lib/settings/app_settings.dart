@@ -23,6 +23,18 @@ enum DoneTasks { section, archiveView }
 
 enum SyncMode { automatically, whenOpened, manually }
 
+/// How long changes of tasks wait until they are sent.
+enum SyncInterval {
+  seconds(Duration(seconds: 5)),
+  fiveMinutes(Duration(minutes: 5)),
+  fifteenMinutes(Duration(minutes: 15)),
+  hour(Duration(hours: 1));
+
+  final Duration duration;
+
+  const SyncInterval(this.duration);
+}
+
 enum FutureTasks { hidden, pale, normal }
 
 enum OverdueTasks { sectionWithButton, section, byDate }
@@ -223,6 +235,19 @@ abstract final class AppSettings {
       SyncMode.automatically: (texts) => texts.syncAutomatically,
       SyncMode.whenOpened: (texts) => texts.syncWhenOpened,
       SyncMode.manually: (texts) => texts.syncManually,
+    },
+  );
+
+  static final syncInterval = ChoiceSetting(
+    'sync_interval',
+    SyncInterval.fifteenMinutes,
+    title: (texts) => texts.syncInterval,
+    help: (texts) => texts.syncIntervalHelp,
+    labels: {
+      SyncInterval.seconds: (texts) => texts.syncIntervalSeconds,
+      SyncInterval.fiveMinutes: (texts) => texts.syncIntervalFiveMinutes,
+      SyncInterval.fifteenMinutes: (texts) => texts.syncIntervalFifteenMinutes,
+      SyncInterval.hour: (texts) => texts.syncIntervalHour,
     },
   );
 

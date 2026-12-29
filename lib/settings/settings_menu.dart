@@ -110,7 +110,7 @@ class SettingsMenu {
     SettingsMenu(
       icon: Icons.sync,
       title: (texts) => texts.synchronization,
-      settings: [AppSettings.syncMode],
+      settings: [AppSettings.syncMode, AppSettings.syncInterval],
       content: const SyncSettings(),
       keywords: [(texts) => texts.sshKey, (texts) => texts.token],
     ),
