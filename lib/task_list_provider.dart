@@ -38,6 +38,7 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
   Future<String?> refresh() async {
     if (state.hasValue) return _run((service) => service.refresh());
     if (state.isLoading) return null;
+    ref.invalidate(filesProvider);
     ref.invalidate(taskStoreProvider);
     ref.invalidateSelf();
     return null;
@@ -98,6 +99,7 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
 String messageOf(Object error) => switch (error) {
   TaskConflictException(:final message) => message,
   ArgumentError(:final message) => 'Invalid task: $message',
+  ConfigException(:final message) => message,
   FormatException(:final message) => message,
   _ => '$error',
 };

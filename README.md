@@ -8,6 +8,10 @@ The field above the list searches tasks and filters them, similar to Todoist: `(
 
 Saved filters are shared with `tasu` on desktop: they are in the `[filters]` table of `config.toml`.
 
+## Settings
+
+The theme is a setting of this application. Files are in `config.toml`, so `tasu` uses them too. Comments and other settings are kept.
+
 ## Design
 
 Colors are from [Catppuccin](https://catppuccin.com/palette): Mocha in the dark theme and Latte in the light one. The rules are in [DESIGN.md](DESIGN.md).

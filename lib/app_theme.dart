@@ -101,12 +101,18 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,
-        fillColor: scheme.surfaceContainer,
+        // Fields can be on cards and must be visible there too.
+        fillColor: scheme.surfaceContainerHighest,
         hintStyle: TextStyle(color: scheme.onSurfaceVariant),
-        border: OutlineInputBorder(
+        // Unlike an outline, keeps the label inside of the field.
+        border: UnderlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
         ),
+      ),
+      appBarTheme: AppBarThemeData(
+        backgroundColor: scheme.surface,
+        scrolledUnderElevation: 0,
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,

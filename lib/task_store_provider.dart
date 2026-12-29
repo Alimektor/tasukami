@@ -5,40 +5,49 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:tasukami_core/tasukami_core_io.dart';
 
-/// Where tasks are stored. Tests override it with a `MemoryTaskStore`.
+/// Paths to files with tasks and with completed tasks.
+typedef TaskFiles = ({String todo, String done});
+
+/// Variables that select the config, see [TasukamiConfig].
 ///
-/// This is the same file as in `tasu` on desktop, and TODO.txt in the private
-/// directory of the application on mobile.
+/// On desktop the config is shared with `tasu`. On mobile everything is in the
+/// private directory of the application.
+final environmentProvider = FutureProvider<Map<String, String>>((ref) async {
+  if (isDesktop) return Platform.environment;
+  final directory = await getApplicationSupportDirectory();
+  return {...Platform.environment, 'XDG_CONFIG_HOME': directory.path};
+}, retry: neverRetry);
+
+/// Files from the config. Invalidate it after changing them.
+final filesProvider = FutureProvider<TaskFiles>((ref) async {
+  final environment = await ref.watch(environmentProvider.future);
+  final todo = todoPathOf(environment);
+  return (todo: todo, done: donePathOf(environment, todo));
+}, retry: neverRetry);
+
+/// Where tasks are stored. Tests override it with a `MemoryTaskStore`.
 final taskStoreProvider = FutureProvider<TaskStore>((ref) async {
-  return FileTaskStore.fromPath(
-    _isDesktop
-        ? todoPathOf(Platform.environment)
-        : await _privatePathOf('TODO.txt'),
-  );
+  final files = await ref.watch(filesProvider.future);
+  return FileTaskStore.fromPath(files.todo);
 }, retry: neverRetry);
 
-/// The config with saved filters. It is shared with `tasu` on desktop.
+/// The config with saved filters.
 final configStoreProvider = FutureProvider<TaskStore>((ref) async {
-  if (!_isDesktop) {
-    return FileTaskStore.fromPath(await _privatePathOf('config.toml'));
-  }
+  final environment = await ref.watch(environmentProvider.future);
   // Otherwise a new config would have only filters and no "todo_file".
-  TasukamiConfig.createDefault(Platform.environment);
+  TasukamiConfig.createDefault(environment);
   return FileTaskStore.fromPath(
-    TasukamiConfig.pathOf(Platform.environment) ?? _failNoHome(),
+    TasukamiConfig.pathOf(environment) ?? _failNoHome(),
   );
 }, retry: neverRetry);
 
-final bool _isDesktop =
+final bool isDesktop =
     Platform.isMacOS || Platform.isLinux || Platform.isWindows;
-
-Future<String> _privatePathOf(String name) async =>
-    p.join((await getApplicationSupportDirectory()).path, name);
 
 Never _failNoHome() =>
     throw const ConfigException('The home directory is not found');
 
-/// Returns the path to the file with tasks on desktop.
+/// Returns the path to the file with tasks.
 ///
 /// Without "todo_file" in the config, or without the config itself, this is
 /// TODO.txt next to it, which is also the default of `tasu`.
@@ -48,6 +57,16 @@ String todoPathOf(Map<String, String> environment) {
   final configPath = TasukamiConfig.pathOf(environment) ?? _failNoHome();
   return TasukamiConfig.load(environment).todoFile ??
       p.join(p.dirname(configPath), 'TODO.txt');
+}
+
+/// Returns the path to the file for completed tasks.
+///
+/// Without "done_file" in the config, this is DONE.txt next to [todo], or
+/// done.txt for todo.txt, as in `tasu`.
+String donePathOf(Map<String, String> environment, String todo) {
+  final name = p.basename(todo) == 'todo.txt' ? 'done.txt' : 'DONE.txt';
+  return TasukamiConfig.load(environment).doneFile ??
+      p.join(p.dirname(todo), name);
 }
 
 /// Turns off automatic retries of Riverpod: an invalid config or a merge

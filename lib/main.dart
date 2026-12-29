@@ -1,22 +1,31 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/app_theme.dart';
+import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/task_list_page.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const ProviderScope(child: TasukamiApp()));
+  final preferences = await SettingsNotifier.open();
+  runApp(
+    ProviderScope(
+      overrides: [preferencesProvider.overrideWithValue(preferences)],
+      child: const TasukamiApp(),
+    ),
+  );
 }
 
-class TasukamiApp extends StatelessWidget {
+class TasukamiApp extends ConsumerWidget {
   const TasukamiApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp(
       title: 'Tasukami',
+      debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
+      themeMode: ref.watch(settingsProvider).themeMode,
       home: const TaskListPage(),
     );
   }

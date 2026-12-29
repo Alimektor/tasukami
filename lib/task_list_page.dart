@@ -4,6 +4,7 @@ import 'package:tasukami/cat.dart';
 import 'package:tasukami/edit_task_sheet.dart';
 import 'package:tasukami/filter_bar.dart';
 import 'package:tasukami/filter_provider.dart';
+import 'package:tasukami/settings_page.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami/task_sections.dart';
 import 'package:tasukami/task_tile.dart';
@@ -75,6 +76,13 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
     );
   }
 
+  void _openSettings() {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (context) => const SettingsPage()),
+    );
+  }
+
   Future<String?> _delete(TaskEntry entry) async {
     final error = await _tasks.remove(entry);
     if (error == null) {
@@ -121,9 +129,18 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
                 mood: CatMood.worried,
                 title: 'Could not load tasks',
                 text: messageOf(error!),
-                action: FilledButton(
-                  onPressed: _refresh,
-                  child: const Text('Try again'),
+                action: Wrap(
+                  spacing: 8,
+                  children: [
+                    TextButton(
+                      onPressed: _openSettings,
+                      child: const Text('Settings'),
+                    ),
+                    FilledButton(
+                      onPressed: _refresh,
+                      child: const Text('Try again'),
+                    ),
+                  ],
                 ),
               ),
             },
@@ -143,6 +160,11 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
               tooltip: 'Refresh',
               onPressed: _refresh,
               icon: const Icon(Icons.refresh),
+            ),
+            IconButton(
+              tooltip: 'Settings',
+              onPressed: _openSettings,
+              icon: const Icon(Icons.settings_outlined),
             ),
           ],
         ),

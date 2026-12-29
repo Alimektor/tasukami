@@ -32,6 +32,14 @@ void main() {
     expect(todoPathOf(environment), path);
   });
 
+  test('uses done_file, or a file next to tasks', () {
+    String done(String todo) => donePathOf(environment, todo);
+    expect(done(p.join('a', 'TODO.txt')), p.join('a', 'DONE.txt'));
+    expect(done(p.join('a', 'todo.txt')), p.join('a', 'done.txt'));
+    write("done_file = '~/todo/my.txt'\n");
+    expect(done(p.join('a', 'TODO.txt')), p.join(home.path, 'todo', 'my.txt'));
+  });
+
   test('rejects an invalid config and an unknown home directory', () {
     write('todo-file = "a"\n');
     expect(() => todoPathOf(environment), throwsA(isA<ConfigException>()));
