@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/files_settings.dart';
 import 'package:tasukami/settings_provider.dart';
+import 'package:tasukami/sync_settings.dart';
 import 'package:tasukami/task_store_provider.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -44,6 +45,10 @@ class SettingsPage extends ConsumerWidget {
                 // On a phone, files are in the private directory.
                 if (isDesktop)
                   const SettingsSection(title: 'Files', child: FilesSettings()),
+                const SettingsSection(
+                  title: 'Synchronization',
+                  child: SyncSettings(),
+                ),
               ],
             ),
           ),

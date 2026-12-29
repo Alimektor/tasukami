@@ -12,6 +12,13 @@ Saved filters are shared with `tasu` on desktop: they are in the `[filters]` tab
 
 The theme is a setting of this application. Files are in `config.toml`, so `tasu` uses them too. Comments and other settings are kept.
 
+## Synchronization
+
+Tasks can be in your own Git repository, as in `tasu sync`, and both use the same settings. The application works with Git using [git2dart](https://pub.dev/packages/git2dart), so the `git` program is not necessary. Merging is in [tasukami_git](https://pub.dev/packages/tasukami_git).
+
+- An SSH address works on desktop. The key is chosen in the settings or found by `ssh -G`. `ProxyCommand` and `ProxyJump` are not supported.
+- An HTTPS address works with a token, which is kept in the secure storage of the system.
+
 ## Design
 
 Colors are from [Catppuccin](https://catppuccin.com/palette): Mocha in the dark theme and Latte in the light one. The rules are in [DESIGN.md](DESIGN.md).

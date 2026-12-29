@@ -73,6 +73,16 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
     }
   }
 
+  /// Synchronizes tasks using [provider]. Other changes wait until it ends.
+  Future<String?> sync(SyncProvider provider) => _run((service) async {
+    final status = await service.sync(provider);
+    if (status.state == SyncState.conflict) {
+      throw SyncException(
+        'Resolve conflicts first: ${status.conflicts.join(', ')}',
+      );
+    }
+  });
+
   Future<String?> _run(
     Future<void> Function(TaskService service) action,
   ) async {
@@ -100,6 +110,8 @@ String messageOf(Object error) => switch (error) {
   TaskConflictException(:final message) => message,
   ArgumentError(:final message) => 'Invalid task: $message',
   ConfigException(:final message) => message,
+  SyncException(:final message, :final cause) =>
+    cause is String && cause.isNotEmpty ? '$message ($cause)' : message,
   FormatException(:final message) => message,
   _ => '$error',
 };

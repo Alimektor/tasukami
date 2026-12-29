@@ -71,6 +71,9 @@ ios/Runner.xcworkspace/xcshareddata/
 ios/Runner.xcworkspace/xcuserdata/
 ios/ServiceDefinitions.json
 
+# macOS-specific
+macos/Podfile.lock
+
 # Web-specific
 web/index.html
 web/manifest.json

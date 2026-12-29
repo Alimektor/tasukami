@@ -1,3 +1,4 @@
+import 'package:git2dart/git2dart.dart' show PlatformSpecific;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/app_theme.dart';
@@ -6,6 +7,7 @@ import 'package:tasukami/task_list_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await PlatformSpecific.initialize(); // Certificates of libgit2 on Android.
   final preferences = await SettingsNotifier.open();
   runApp(
     ProviderScope(

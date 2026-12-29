@@ -1,0 +1,101 @@
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
+import 'package:tasukami/main.dart';
+import 'package:tasukami/task_store_provider.dart';
+
+void main() {
+  late Directory home;
+  late String remote;
+
+  File file(String name) => File(p.join(home.path, name));
+  String git(List<String> arguments) {
+    final result = Process.runSync('git', ['-C', remote, ...arguments]);
+    if (result.exitCode != 0) fail('git $arguments: ${result.stderr}');
+    return '${result.stdout}'.trim();
+  }
+
+  setUp(() {
+    home = Directory.systemTemp.createTempSync('tasukami_sync_');
+    remote = p.join(home.path, 'remote.git');
+    Process.runSync('git', ['init', '--quiet', '--bare', '-b', 'main', remote]);
+    file('todo/TODO.txt')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('Задача\n');
+    file('.config/tasukami/config.toml')
+      ..createSync(recursive: true)
+      ..writeAsStringSync("todo_file = '~/todo/TODO.txt'\n");
+  });
+  tearDown(() => home.deleteSync(recursive: true));
+
+  /// Waits for files and another isolate, which do not use the fake time.
+  Future<void> waitFor(WidgetTester tester, Finder finder) async {
+    for (var i = 0; i < 500 && finder.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 5)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(finder, findsWidgets);
+  }
+
+  Future<void> tap(WidgetTester tester, Finder finder) async {
+    await waitFor(tester, finder);
+    await tester.ensureVisible(finder);
+    // A page or a message can be moving.
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(finder);
+    await tester.pump();
+  }
+
+  testWidgets('sets up synchronization and sends tasks', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          environmentProvider.overrideWith((ref) => {'HOME': home.path}),
+        ],
+        child: const TasukamiApp(),
+      ),
+    );
+    await tap(tester, find.byTooltip('Synchronize'));
+
+    final address = find.byKey(const ValueKey('address'));
+    await waitFor(tester, address);
+    await tester.enterText(address, p.join(home.path, 'missing.git'));
+    await tap(tester, find.text('Check access'));
+    await waitFor(tester, find.textContaining('git ls-remote failed'));
+
+    await tester.enterText(address, remote);
+    await tap(tester, find.text('Check access'));
+    await waitFor(tester, find.textContaining('The repository is empty'));
+    expect(find.textContaining('TODO.txt: 1 here'), findsOneWidget);
+    expect(Directory(p.join(home.path, 'todo', '.git')).existsSync(), isFalse);
+
+    // It depends on the computer whether Git knows the author.
+    final name = find.byKey(const ValueKey('author name'));
+    if (name.evaluate().isNotEmpty) {
+      await tester.enterText(name, 'Me');
+      await tester.enterText(
+        find.byKey(const ValueKey('author email')),
+        'me@example.com',
+      );
+      await tester.pump();
+    }
+    await tap(tester, find.text('Connect'));
+    await waitFor(tester, find.text('Connected'));
+    expect(git(['show', 'main:TODO.txt']), 'Задача');
+    expect(
+      file('.config/tasukami/config.toml').readAsStringSync(),
+      "todo_file = '~/todo/TODO.txt'\n\n[sync]\nproviders = ['git']\n",
+    );
+
+    file('todo/TODO.txt').writeAsStringSync('Задача\nЕщё одна\n');
+    await tap(tester, find.byTooltip('Synchronize'));
+    await waitFor(tester, find.text('Synchronized'));
+    expect(git(['show', 'main:TODO.txt']), 'Задача\nЕщё одна');
+    expect(find.text('Ещё одна'), findsOneWidget);
+  }, skip: Platform.isWindows);
+}

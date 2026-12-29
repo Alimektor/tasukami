@@ -5,6 +5,8 @@ import 'package:tasukami/edit_task_sheet.dart';
 import 'package:tasukami/filter_bar.dart';
 import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/settings_page.dart';
+import 'package:tasukami/sync_notifier.dart';
+import 'package:tasukami/sync_setup_page.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami/task_sections.dart';
 import 'package:tasukami/task_tile.dart';
@@ -74,6 +76,18 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
         onDelete: () => _delete(entry),
       ),
     );
+  }
+
+  Future<void> _sync() async {
+    try {
+      final providers = await ref.read(syncProvidersProvider.future);
+      if (!mounted) return;
+      if (providers.isEmpty) return await SyncSetupPage.open(context);
+    } catch (error) {
+      return _showError(messageOf(error));
+    }
+    final error = await ref.read(syncProvider.notifier).sync();
+    _showError(error ?? 'Synchronized');
   }
 
   void _openSettings() {
@@ -156,6 +170,23 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
         _Header(
           entries: entries,
           actions: [
+            if (ref.watch(syncProvider).isRunning)
+              const SizedBox.square(
+                dimension: 48,
+                child: Padding(
+                  padding: EdgeInsets.all(12),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 3,
+                    semanticsLabel: 'Synchronizing',
+                  ),
+                ),
+              )
+            else
+              IconButton(
+                tooltip: 'Synchronize',
+                onPressed: _sync,
+                icon: const Icon(Icons.sync),
+              ),
             IconButton(
               tooltip: 'Refresh',
               onPressed: _refresh,
