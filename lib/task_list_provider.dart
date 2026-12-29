@@ -39,6 +39,7 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
 
   final Set<TaskEntry> _toggled = {};
   final List<TaskAction> _actions = [];
+  bool _isArchivingOld = false;
   late TaskService _service;
 
   @override
@@ -68,6 +69,8 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
   }
 
   void _remember(TaskAction action) {
+    // The user has not done this, so "Undo" must not return these tasks.
+    if (_isArchivingOld && action.archiveChanges.isNotEmpty) return;
     _actions.add(action);
     if (_actions.length > _maxActions) _actions.removeAt(0);
     ref.read(syncProvider.notifier).onChanged();
@@ -94,6 +97,31 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
     (service) async =>
         service.archive(await ref.read(archiveStoreProvider.future)),
   );
+
+  /// Moves tasks to the archive that were completed long ago, if the user has
+  /// chosen this in the settings. Those without a date are old too.
+  Future<String?> archiveOld() async {
+    final days = ref.read(settingsProvider).of(AppSettings.autoArchive).days;
+    if (days == null) return null;
+    final now = DateTime.now();
+    final last = DateTime(now.year, now.month, now.day - days);
+    bool isOld(TaskItem task) =>
+        !(task.completionDate?.value.isAfter(last) ?? false);
+    // Usually there is nothing to move, and then the list does not change.
+    final entries = state.value ?? const <TaskEntry>[];
+    if (!entries.completed.any((entry) => isOld(entry.task))) return null;
+    _isArchivingOld = true;
+    try {
+      return await _run(
+        (service) async => service.archive(
+          await ref.read(archiveStoreProvider.future),
+          where: isOld,
+        ),
+      );
+    } finally {
+      _isArchivingOld = false;
+    }
+  }
 
   /// Moves [entry] from the archive back to the list. It stays completed.
   Future<String?> unarchive(TaskEntry entry) => _run(

@@ -772,6 +772,25 @@ class TextsEn extends Texts {
   }
 
   @override
+  String get autoArchive => 'Archive Automatically';
+
+  @override
+  String get autoArchiveHelp =>
+      'Before synchronization, or when the application is opened if synchronization is off';
+
+  @override
+  String get autoArchiveNever => 'Never';
+
+  @override
+  String get autoArchiveNextDay => 'The Next Day';
+
+  @override
+  String get autoArchiveWeek => 'After a Week';
+
+  @override
+  String get autoArchiveMonth => 'After 30 Days';
+
+  @override
   String get doneTasks => 'Done Tasks';
 
   @override

@@ -139,9 +139,33 @@ class SyncNotifier extends Notifier<SyncInfo> {
 
   /// Is called when the application is opened again. On a computer, that is
   /// every time its window becomes active, so waiting changes still wait.
+  ///
+  /// Old tasks are archived before synchronization, to be in the same commit.
+  /// If it is not configured, they are archived here.
   Future<void> onOpened() async {
+    final isOn = await _isOn();
+    if (!ref.mounted) return;
+    if (isOn == false) {
+      try {
+        await ref.read(taskListProvider.future);
+      } catch (_) {
+        return; // The error is shown instead of the list.
+      }
+      // An error is shown when the user archives tasks with the button.
+      if (ref.mounted) await ref.read(taskListProvider.notifier).archiveOld();
+      return;
+    }
     if (_isWaiting) return;
     if (_mode != SyncMode.manually) await _syncIfOn();
+  }
+
+  /// Is `null` if the config is wrong. The error is shown in the side menu.
+  Future<bool?> _isOn() async {
+    try {
+      return (await ref.read(syncProvidersProvider.future)).isNotEmpty;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Is called after every change of tasks. Changes are sent together, in one
@@ -176,12 +200,7 @@ class SyncNotifier extends Notifier<SyncInfo> {
   }
 
   Future<void> _syncIfOn() async {
-    try {
-      if ((await ref.read(syncProvidersProvider.future)).isEmpty) return;
-    } catch (_) {
-      return; // The error is shown in the side menu.
-    }
-    if (!ref.mounted) return;
+    if (await _isOn() != true || !ref.mounted) return;
     if (state.isRunning) return onChanged();
     await sync();
   }
@@ -204,6 +223,8 @@ class SyncNotifier extends Notifier<SyncInfo> {
       final providers = await ref.read(syncProvidersProvider.future);
       await ref.read(taskListProvider.future);
       final tasks = ref.read(taskListProvider.notifier);
+      // Tasks are sent even if they could not be archived.
+      if (providers.isNotEmpty) error = await tasks.archiveOld();
       for (final provider in providers) {
         await tasks.sync(provider);
       }

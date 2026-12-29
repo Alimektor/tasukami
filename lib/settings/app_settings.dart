@@ -21,6 +21,19 @@ enum TagOrder { alphabetical, mostTasks }
 /// Where completed tasks are shown.
 enum DoneTasks { section, archiveView }
 
+/// When completed tasks are archived without the user.
+enum AutoArchive {
+  never(null),
+  nextDay(1),
+  week(7),
+  month(30);
+
+  /// How many days after completion, or `null` if it is off.
+  final int? days;
+
+  const AutoArchive(this.days);
+}
+
 enum SyncMode { automatically, whenOpened, manually }
 
 /// How long changes of tasks wait until they are sent.
@@ -184,6 +197,19 @@ abstract final class AppSettings {
     labels: {
       DoneTasks.section: (texts) => texts.doneTasksSection,
       DoneTasks.archiveView: (texts) => texts.doneTasksArchive,
+    },
+  );
+
+  static final autoArchive = ChoiceSetting(
+    'auto_archive',
+    AutoArchive.never,
+    title: (texts) => texts.autoArchive,
+    help: (texts) => texts.autoArchiveHelp,
+    labels: {
+      AutoArchive.never: (texts) => texts.autoArchiveNever,
+      AutoArchive.nextDay: (texts) => texts.autoArchiveNextDay,
+      AutoArchive.week: (texts) => texts.autoArchiveWeek,
+      AutoArchive.month: (texts) => texts.autoArchiveMonth,
     },
   );
 

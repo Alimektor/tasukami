@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/git_connection.dart';
 import 'package:tasukami/paw_checkbox.dart';
 import 'package:tasukami/settings/app_settings.dart';
+import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 import 'support.dart';
@@ -12,10 +13,12 @@ import 'support.dart';
 class FakeSync implements SyncProvider {
   int count = 0;
   Object? error;
+  void Function()? onSync;
 
   @override
   Future<SyncStatus> sync() async {
     count++;
+    onSync?.call();
     if (error case final error?) throw error;
     return const SyncStatus.synced();
   }
@@ -124,6 +127,79 @@ void main() {
     await tester.pumpAndSettle();
     expect(sync.count, 2);
     expect(find.text('Synchronized'), findsOneWidget);
+  });
+
+  group('archives old tasks', () {
+    String date(int days) {
+      final now = DateTime.now();
+      return '${TaskDate(DateTime(now.year, now.month, now.day - days))}';
+    }
+
+    final today = 'x ${date(0)} Today\n';
+    final yesterday = 'x ${date(1)} Yesterday\n';
+    final week = 'x ${date(7)} Week\n';
+    final month = 'x ${date(30)} Month\n';
+    final tasks = 'A\n$today$yesterday$week${month}x Unknown\n';
+
+    Future<void> reopen(WidgetTester tester) async {
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+        await tester.pumpAndSettle();
+      }
+    }
+
+    testWidgets('without synchronization, in any mode', (tester) async {
+      for (final (value, left, moved) in [
+        (AutoArchive.never, tasks, null),
+        (AutoArchive.month, 'A\n$today$yesterday$week', '${month}x Unknown\n'),
+        (AutoArchive.week, 'A\n$today$yesterday', '$week${month}x Unknown\n'),
+        (
+          AutoArchive.nextDay,
+          'A\n$today',
+          '$yesterday$week${month}x Unknown\n',
+        ),
+      ]) {
+        final archive = MemoryTaskStore();
+        final store = await openApp(tester, tasks: tasks, archive: archive);
+        await changeSetting(tester, AppSettings.syncMode, SyncMode.manually);
+        await changeSetting(tester, AppSettings.autoArchive, value);
+        await reopen(tester);
+        expect(store.text, left, reason: '$value');
+        expect(archive.text, moved, reason: '$value');
+        expect(find.byType(SnackBar), findsNothing);
+        final list = containerOf(tester).read(taskListProvider.notifier);
+        expect(list.lastAction, isNull, reason: 'the user did not do this');
+      }
+    });
+
+    testWidgets('before synchronization, once', (tester) async {
+      final archive = MemoryTaskStore();
+      final store = await openApp(
+        tester,
+        tasks: tasks,
+        archive: archive,
+        sync: sync,
+      );
+      await changeSetting(tester, AppSettings.syncMode, SyncMode.manually);
+      await changeSetting(tester, AppSettings.autoArchive, AutoArchive.nextDay);
+      await reopen(tester);
+      expect(store.text, tasks, reason: 'it waits for synchronization');
+
+      String? sent;
+      sync.onSync = () => sent = store.text;
+      await changeSetting(tester, AppSettings.syncMode, SyncMode.automatically);
+      await reopen(tester);
+      expect(sent, 'A\n$today');
+      expect(archive.text, '$yesterday$week${month}x Unknown\n');
+      final count = sync.count;
+      await tester.pump(const Duration(hours: 2));
+      expect(sync.count, count, reason: 'it is not a new change');
+    });
   });
 
   testWidgets('shows an error in the menu, but not without a network', (

@@ -1464,6 +1464,42 @@ abstract class Texts {
   /// **'{count, plural, =1{1 task archived} other{{count} tasks archived}}'**
   String tasksArchived(int count);
 
+  /// No description provided for @autoArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive Automatically'**
+  String get autoArchive;
+
+  /// No description provided for @autoArchiveHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Before synchronization, or when the application is opened if synchronization is off'**
+  String get autoArchiveHelp;
+
+  /// No description provided for @autoArchiveNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get autoArchiveNever;
+
+  /// No description provided for @autoArchiveNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'The Next Day'**
+  String get autoArchiveNextDay;
+
+  /// No description provided for @autoArchiveWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'After a Week'**
+  String get autoArchiveWeek;
+
+  /// No description provided for @autoArchiveMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'After 30 Days'**
+  String get autoArchiveMonth;
+
   /// No description provided for @doneTasks.
   ///
   /// In en, this message translates to:

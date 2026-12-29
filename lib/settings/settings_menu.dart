@@ -39,6 +39,7 @@ class SettingsMenu {
         AppSettings.taskLayout,
         AppSettings.addTasksWith,
         AppSettings.doneTasks,
+        AppSettings.autoArchive,
         AppSettings.futureTasks,
       ],
       advanced: [

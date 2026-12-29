@@ -391,6 +391,12 @@
       }
     }
   },
+  "autoArchive": "Archive Automatically",
+  "autoArchiveHelp": "Before synchronization, or when the application is opened if synchronization is off",
+  "autoArchiveNever": "Never",
+  "autoArchiveNextDay": "The Next Day",
+  "autoArchiveWeek": "After a Week",
+  "autoArchiveMonth": "After 30 Days",
   "doneTasks": "Done Tasks",
   "doneTasksSection": "Done Section",
   "doneTasksArchive": "Archive View",
