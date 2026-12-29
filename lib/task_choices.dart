@@ -129,6 +129,7 @@ class PriorityChoices extends StatelessWidget {
         Priority.A,
         Priority.B,
         Priority.C,
+        Priority.D,
         // Another program can use other letters.
         task.priority,
       })

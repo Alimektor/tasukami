@@ -48,7 +48,8 @@ abstract final class AppTheme {
       PriorityColors(
         a: palette.red,
         b: palette.peach,
-        c: palette.blue,
+        c: palette.green,
+        d: palette.blue,
         other: palette.overlay0,
       ),
     );
@@ -144,12 +145,14 @@ class PriorityColors extends ThemeExtension<PriorityColors> {
   final Color a;
   final Color b;
   final Color c;
+  final Color d;
   final Color other;
 
   const PriorityColors({
     required this.a,
     required this.b,
     required this.c,
+    required this.d,
     required this.other,
   });
 
@@ -160,17 +163,24 @@ class PriorityColors extends ThemeExtension<PriorityColors> {
     Priority.A => a,
     Priority.B => b,
     Priority.C => c,
+    Priority.D => d,
     _ => other,
   };
 
   @override
-  PriorityColors copyWith({Color? a, Color? b, Color? c, Color? other}) =>
-      PriorityColors(
-        a: a ?? this.a,
-        b: b ?? this.b,
-        c: c ?? this.c,
-        other: other ?? this.other,
-      );
+  PriorityColors copyWith({
+    Color? a,
+    Color? b,
+    Color? c,
+    Color? d,
+    Color? other,
+  }) => PriorityColors(
+    a: a ?? this.a,
+    b: b ?? this.b,
+    c: c ?? this.c,
+    d: d ?? this.d,
+    other: other ?? this.other,
+  );
 
   @override
   PriorityColors lerp(PriorityColors? other, double t) => other == null
@@ -179,6 +189,7 @@ class PriorityColors extends ThemeExtension<PriorityColors> {
           a: Color.lerp(a, other.a, t)!,
           b: Color.lerp(b, other.b, t)!,
           c: Color.lerp(c, other.c, t)!,
+          d: Color.lerp(d, other.d, t)!,
           other: Color.lerp(this.other, other.other, t)!,
         );
 }

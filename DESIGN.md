@@ -13,7 +13,8 @@ Cozy, soft and calm. Cats are an accent, not a background.
   the background and the text, or taken from Catppuccin.
 - If a primary color is hard to read on the background, the theme makes it
   closer to the color of the text. The contrast is at least 4.5:1.
-- Priorities: A is Red, B is Peach, C is Blue, others are Overlay.
+- Priorities: A is Red, B is Peach, C is Green, D is Blue, others are
+  Overlay.
 - `lib/catppuccin.dart` is the only file with hex values, and only
   `lib/app_theme.dart` and the icon script use it. Widgets take colors from
   `Theme.of(context).colorScheme` or `PriorityColors`.

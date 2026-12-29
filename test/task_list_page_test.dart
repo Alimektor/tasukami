@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tasukami/app_theme.dart';
 import 'package:tasukami/cat.dart';
 import 'package:tasukami/paw_checkbox.dart';
 import 'package:tasukami/settings/app_settings.dart';
@@ -406,6 +407,28 @@ void main() {
     await tester.pumpAndSettle();
     await tap(tester, find.text('Delete'));
     expect(store.text, isEmpty);
+  });
+
+  testWidgets('priorities from A to D have colors', (tester) async {
+    final store = await open(tester, 'Buy milk\n(E) Read\n');
+    await tester.tap(find.text('Buy milk'), buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    Color? flag(String letter) => tester
+        .widget<Icon>(
+          find.descendant(
+            of: find.widgetWithText(ChoiceChip, letter),
+            matching: find.byIcon(Icons.flag),
+          ),
+        )
+        .color;
+    final colors = PriorityColors.of(tester.element(find.text('Read')));
+    expect(
+      {for (final letter in 'ABCD'.split('')) flag(letter), colors.other},
+      hasLength(5),
+      reason: 'all are different',
+    );
+    await tap(tester, find.widgetWithText(ChoiceChip, 'D'));
+    expect(store.text, '(D) Buy milk\n(E) Read\n');
   });
 
   testWidgets('gestures are changed in the settings', (tester) async {
