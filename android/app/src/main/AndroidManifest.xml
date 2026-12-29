@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Required for synchronization using Git. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="tasukami"
         android:name="${applicationName}"
