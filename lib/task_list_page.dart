@@ -156,27 +156,10 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
     );
     return Column(
       children: [
-        _Header(entries: entries),
+        _Header(entries: entries, hasButtons: !isSelecting),
         Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-          child: isSelecting
-              ? const SelectionBar()
-              : Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (!isWideWindow(context, ref)) const _MenuButton(),
-                    const Expanded(child: FilterBar()),
-                    if (ref.setting(AppSettings.showFilterButton))
-                      IconButton(
-                        tooltip: AppShortcut.filter.describe(
-                          Texts.of(context).filter,
-                        ),
-                        onPressed: () => FilterPage.open(context),
-                        icon: const Icon(Icons.filter_alt_outlined),
-                      ),
-                    const SortButton(),
-                  ],
-                ),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          child: isSelecting ? const SelectionBar() : const FilterBar(),
         ),
         if (!isSelecting) const PinsRow(),
         if (entries.examples.isNotEmpty) _buildExamples(),
@@ -314,14 +297,16 @@ class _MenuButton extends ConsumerWidget {
   }
 }
 
-/// One low line, because the space of a phone is for tasks.
-class _Header extends StatelessWidget {
+/// The number of tasks and buttons of the list in one low line, because the
+/// space of a phone is for tasks.
+class _Header extends ConsumerWidget {
   final List<TaskEntry> entries;
+  final bool hasButtons;
 
-  const _Header({required this.entries});
+  const _Header({required this.entries, required this.hasButtons});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final texts = Texts.of(context);
     final left = entries.pending.length;
@@ -331,10 +316,14 @@ class _Header extends StatelessWidget {
       _ when isTodayDone => texts.tasksLeft(left),
       _ => texts.tasksDone(entries.length - left, entries.length),
     };
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+    final hasMenu = hasButtons && !isWideWindow(context, ref);
+    return Container(
+      // The same without buttons, or the list would jump.
+      height: 48,
+      padding: EdgeInsets.fromLTRB(hasMenu ? 8 : 16, 0, 8, 0),
       child: Row(
         children: [
+          if (hasMenu) const _MenuButton(),
           Cat(
             size: 32,
             mood: switch (left) {
@@ -343,7 +332,7 @@ class _Header extends StatelessWidget {
               _ => CatMood.awake,
             },
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
           Expanded(
             // It never takes a second line, or the list would jump when a
             // task is completed.
@@ -359,17 +348,26 @@ class _Header extends StatelessWidget {
                   if (details != null)
                     TextSpan(
                       text: '  $details',
-                      style: theme.textTheme.bodyMedium?.copyWith(
+                      style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                 ],
               ),
-              style: theme.textTheme.titleMedium,
+              style: theme.textTheme.titleSmall,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          if (hasButtons) ...[
+            if (ref.setting(AppSettings.showFilterButton))
+              IconButton(
+                tooltip: AppShortcut.filter.describe(texts.filter),
+                onPressed: () => FilterPage.open(context),
+                icon: const Icon(Icons.filter_alt_outlined),
+              ),
+            const SortButton(),
+          ],
         ],
       ),
     );

@@ -171,7 +171,7 @@ abstract class Texts {
   /// No description provided for @filterHint.
   ///
   /// In en, this message translates to:
-  /// **'Search or filter: (today | overdue) & @work'**
+  /// **'Smart Filter'**
   String get filterHint;
 
   /// No description provided for @saveFilter.
@@ -1371,7 +1371,7 @@ abstract class Texts {
   /// No description provided for @editInSearch.
   ///
   /// In en, this message translates to:
-  /// **'Edit in the search field'**
+  /// **'Edit in Smart Filter'**
   String get editInSearch;
 
   /// No description provided for @openFilters.

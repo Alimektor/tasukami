@@ -335,6 +335,20 @@ void main() {
     expect(tester.getTopLeft(find.byTooltip('Filter')).dy, before);
   });
 
+  testWidgets('the filter is below the buttons and takes the whole width', (
+    tester,
+  ) async {
+    await open(tester, 'Buy milk\n');
+    final field = tester.getRect(
+      find.widgetWithText(TextField, 'Smart Filter'),
+    );
+    expect((field.left, field.right), (16, 404));
+    for (final tooltip in ['Open filters', 'Filter', 'Sort']) {
+      final button = tester.getRect(find.byTooltip(tooltip));
+      expect(button.bottom, lessThanOrEqualTo(field.top), reason: tooltip);
+    }
+  });
+
   testWidgets('a completed task moves after a moment', (tester) async {
     final store = await open(tester, 'Buy milk\nRead\n');
     double top(String text) => tester.getTopLeft(find.text(text)).dy;

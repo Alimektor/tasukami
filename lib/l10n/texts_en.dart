@@ -49,7 +49,7 @@ class TextsEn extends Texts {
   String get yesterday => 'Yesterday';
 
   @override
-  String get filterHint => 'Search or filter: (today | overdue) & @work';
+  String get filterHint => 'Smart Filter';
 
   @override
   String get saveFilter => 'Save filter';
@@ -709,7 +709,7 @@ class TextsEn extends Texts {
   String get savedFilters => 'Saved filters';
 
   @override
-  String get editInSearch => 'Edit in the search field';
+  String get editInSearch => 'Edit in Smart Filter';
 
   @override
   String get openFilters => 'Open filters';

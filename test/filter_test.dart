@@ -218,7 +218,7 @@ void main() {
     expect(shown(), ['B', 'C', 'D']);
 
     await openMenu(tester);
-    await choose(tester, row('Late'), 'Edit in the search field');
+    await choose(tester, row('Late'), 'Edit in Smart Filter');
     expect(typed(tester), 'overdue | (A) sort by alphabetical');
     expect(chip, findsNothing);
 
