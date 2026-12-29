@@ -1,46 +1,139 @@
 #!/usr/bin/env bash
-# Checks staged Dart files and runs tests before a commit.
+# Checks the code that is being committed.
 #
 # Installation:
 #
 #   git config --local core.hooksPath .githooks
+#
+# Flutter checks run in a temporary copy of the staged files, so changes that
+# are not staged do not affect the result. pubspec_overrides.yaml is not copied,
+# so libraries are used from pub.dev, as in a new clone.
 
 set -euo pipefail
+
+# Files that may use colors directly, see DESIGN.md. Others take them from the
+# theme.
+readonly COLOR_FILES='catppuccin|app_theme'
+
+work_dir=""
+changed_dart_files=()
+
+print_info() {
+    echo "pre-commit: ${1}"
+}
 
 fail() {
     echo "pre-commit: ${1}" >&2
     exit 1
 }
 
-cd "$(git rev-parse --show-toplevel)"
+remove_work_dir() {
+    if [[ -n "${work_dir}" ]]; then
+        rm -rf "${work_dir}"
+    fi
+}
 
-git --no-pager diff --cached --check ||
-    fail "there are conflict markers or extra spaces"
+is_code_changed() {
+    ! git --no-pager diff --cached --quiet -- \
+        '*.dart' pubspec.yaml analysis_options.yaml
+}
 
-files=()
-while IFS= read -r -d '' file; do
-    files+=("${file}")
-done < <(git --no-pager diff --cached --name-only --diff-filter=d -z -- '*.dart')
+# Deleted files are not included.
+find_changed_dart_files() {
+    local file
+    while IFS= read -r -d '' file; do
+        changed_dart_files+=("${file}")
+    done < <(git --no-pager diff --cached --name-only --diff-filter=d -z -- '*.dart')
+}
 
-# Deleted files and dependencies can break the code too.
-if git diff --cached --quiet -- '*.dart' pubspec.yaml analysis_options.yaml; then
-    exit 0
-fi
+# Copies the staged files to a temporary directory and goes there.
+enter_staged_copy() {
+    work_dir="$(mktemp -d)"
+    git checkout-index --all --prefix="${work_dir}/"
+    if [[ -f pubspec.lock ]]; then
+        cp pubspec.lock "${work_dir}/"
+    fi
 
-# Git sets these variables for hooks, but Flutter runs git in its own
-# repository.
-# shellcheck disable=SC2046
-unset $(git rev-parse --local-env-vars)
+    # Git sets these variables for hooks, but Flutter runs git in its own
+    # repository.
+    # shellcheck disable=SC2046
+    unset $(git rev-parse --local-env-vars)
+    cd "${work_dir}"
+}
 
 # Flutter connects to its tests through localhost, which must not use a proxy.
-export NO_PROXY="${NO_PROXY:+${NO_PROXY},}localhost,127.0.0.1,::1"
-export no_proxy="${NO_PROXY}"
+disable_proxy_for_localhost() {
+    export NO_PROXY="${NO_PROXY:+${NO_PROXY},}localhost,127.0.0.1,::1"
+    export no_proxy="${NO_PROXY}"
+}
 
-command -v flutter >/dev/null 2>&1 || fail "flutter is not found in PATH"
+get_dependencies() {
+    flutter pub get --offline >/dev/null 2>&1 ||
+        flutter pub get >/dev/null ||
+        fail "flutter pub get failed"
+}
 
-if ((${#files[@]} > 0)); then
-    dart format --output=none --set-exit-if-changed "${files[@]}" ||
-        fail "run 'dart format lib test' and stage the changes"
-fi
-flutter analyze || fail "flutter analyze found problems"
-flutter test || fail "tests failed"
+check_whitespace_and_conflicts() {
+    git --no-pager diff --cached --check ||
+        fail "there are conflict markers or extra spaces"
+}
+
+check_no_print() {
+    local not_comment='^([^/]|/[^/])*'
+    if grep -rnE --include='*.dart' "${not_comment}\bprint\(" lib; then
+        fail "the application must not use print"
+    fi
+}
+
+check_colors() {
+    if grep -rnE --include='*.dart' '\bColor\(0x|\b(Mocha|Latte)\.' lib |
+        grep -vE "^lib/(${COLOR_FILES})\.dart:"; then
+        fail "take colors from the theme, see DESIGN.md"
+    fi
+}
+
+# Checks only changed files, because old ones may have another format.
+check_format() {
+    if [[ ${#changed_dart_files[@]} -eq 0 ]]; then
+        return
+    fi
+    print_info "dart format"
+    dart format --output=none --set-exit-if-changed "${changed_dart_files[@]}" ||
+        fail "run 'dart format .' and stage the changes"
+}
+
+check_analysis() {
+    print_info "flutter analyze"
+    flutter analyze --no-pub || fail "flutter analyze found problems"
+}
+
+check_tests() {
+    print_info "flutter test"
+    flutter test --no-pub --reporter=failures-only || fail "tests failed"
+}
+
+main() {
+    trap remove_work_dir EXIT
+    cd "$(git rev-parse --show-toplevel)"
+
+    check_whitespace_and_conflicts
+    if ! is_code_changed; then
+        return
+    fi
+
+    command -v flutter >/dev/null 2>&1 || fail "flutter is not found in PATH"
+    find_changed_dart_files
+    enter_staged_copy
+    disable_proxy_for_localhost
+
+    # Fast checks go first.
+    check_no_print
+    check_colors
+
+    get_dependencies
+    check_format
+    check_analysis
+    check_tests
+}
+
+main
