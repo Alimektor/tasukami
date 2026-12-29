@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami/task_store_provider.dart';
 import 'package:tasukami_core/tasukami_core_io.dart';
@@ -12,13 +13,17 @@ void main() {
     final container = ProviderContainer.test(
       overrides: [taskStoreProvider.overrideWith((ref) => store)],
     );
-    container.listen(sortedTasksProvider, (_, _) {});
+    container.listen(sectionsProvider, (_, _) {});
     await container.read(taskListProvider.future);
     return container;
   }
 
+  List<TaskEntry> entriesOf(ProviderContainer container) => [
+    for (final section in container.read(sectionsProvider)) ...section.entries,
+  ];
+
   List<String> linesOf(ProviderContainer container) => [
-    for (final entry in container.read(sortedTasksProvider)) entry.line,
+    for (final entry in entriesOf(container)) entry.line,
   ];
 
   test('sorts by due date, completed tasks last', () async {
@@ -28,7 +33,7 @@ void main() {
 
   test('returns an error and shows the current tasks', () async {
     final container = await open('Read\n');
-    final entry = container.read(sortedTasksProvider).single;
+    final entry = entriesOf(container).single;
     store.text = 'Write\n';
 
     final tasks = container.read(taskListProvider.notifier);
@@ -41,7 +46,7 @@ void main() {
     const line = 'Run rec:1d due:2026-01-01';
     final container = await open('$line\n');
     final tasks = container.read(taskListProvider.notifier);
-    final entry = container.read(sortedTasksProvider).single;
+    final entry = entriesOf(container).single;
 
     final results = await Future.wait([
       tasks.toggle(entry),
@@ -50,7 +55,7 @@ void main() {
     expect(results, [null, null]);
     expect(linesOf(container), hasLength(2));
 
-    final completed = container.read(sortedTasksProvider).last;
+    final completed = entriesOf(container).last;
     expect(await tasks.toggle(completed), isNull);
     expect(store.text, '$line\n');
   });

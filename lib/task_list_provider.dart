@@ -13,12 +13,6 @@ final taskListProvider =
       retry: neverRetry,
     );
 
-/// Pending tasks, the nearest due date first, and then completed ones.
-final sortedTasksProvider = Provider<List<TaskEntry>>((ref) {
-  final entries = ref.watch(taskListProvider).value ?? const <TaskEntry>[];
-  return [...entries.pending.sortedByDue(), ...entries.completed];
-});
-
 /// Projects and contexts of all tasks with their signs, in alphabetical order.
 final tagsProvider = Provider<({List<String> projects, List<String> contexts})>(
   (ref) {
@@ -111,6 +105,16 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
       TaskItem.parse(resolveDates(line, previous: entry.line)),
     ),
   );
+
+  /// Changes the due date of all [entries] to today.
+  Future<String?> moveToToday(Iterable<TaskEntry> entries) {
+    final today = TaskDate(DateTime.now());
+    return _run(
+      (service) => service.updateAll({
+        for (final entry in entries) entry: entry.task.withDue(today),
+      }),
+    );
+  }
 
   Future<String?> remove(TaskEntry entry) =>
       _run((service) => service.remove(entry));

@@ -33,8 +33,16 @@ class SettingsMenu {
     SettingsMenu(
       icon: Icons.checklist,
       title: (texts) => texts.tasks,
-      settings: [AppSettings.taskLayout, AppSettings.addTasksWith],
-      advanced: [AppSettings.textLines, AppSettings.undoMessages],
+      settings: [
+        AppSettings.taskLayout,
+        AppSettings.addTasksWith,
+        AppSettings.futureTasks,
+      ],
+      advanced: [
+        AppSettings.textLines,
+        AppSettings.overdueTasks,
+        AppSettings.undoMessages,
+      ],
     ),
     SettingsMenu(
       icon: Icons.swipe_outlined,
@@ -69,7 +77,9 @@ class SettingsMenu {
     ),
   ];
 
+  /// Everything that is stored, also what is changed outside of menus.
   static Iterable<Setting<Object?>> get allSettings => [
+    AppSettings.sorting,
     for (final menu in all) ...[...menu.settings, ...menu.advanced],
   ];
 }

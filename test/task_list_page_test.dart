@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tasukami/cat.dart';
 import 'package:tasukami/paw_checkbox.dart';
 import 'package:tasukami/settings/app_settings.dart';
+import 'package:tasukami/settings_provider.dart';
+import 'package:tasukami/task_sections.dart';
 import 'package:tasukami/task_text.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
@@ -106,7 +108,7 @@ void main() {
     await tester.pumpAndSettle();
     final tomorrow = TaskDate(DateTime.now()).addDays(1);
     expect(store.text, '(B) Buy milk due:$tomorrow est:5m\n');
-    expect(find.textContaining('Upcoming'), findsOneWidget);
+    expect(find.textContaining('Tomorrow · 1'), findsOneWidget);
   });
 
   testWidgets('deletes a task', (tester) async {
@@ -192,15 +194,17 @@ void main() {
   testWidgets('shows fields in both layouts', (tester) async {
     await open(
       tester,
-      '(B) Pay +home +flat @bank t:2099-01-01 due:2099-01-05 time:18:00 '
+      '(B) Pay +home +flat @bank t:2020-01-01 due:2099-01-05 time:18:00 '
       'est:1:30 rec:+1m url:x\n',
     );
+    // Without sections, dates are only in the task.
+    await changeSetting(tester, AppSettings.sorting, TaskSorting.file);
     Finder part(String text) => find.textContaining(text);
     for (final text in ['2099 18:00', '+1m', '1 h 30 min', '@bank']) {
       expect(part(text), findsOneWidget, reason: text);
     }
     expect(find.text('+home'), findsOneWidget);
-    expect(part('Jan 1, 2099'), findsOneWidget, reason: 'the start date');
+    expect(part('Jan 1, 2020'), findsOneWidget, reason: 'the start date');
     expect(part('url:x'), findsOneWidget);
 
     await changeSetting(tester, AppSettings.taskLayout, TaskLayout.detailed);
@@ -210,7 +214,7 @@ void main() {
         'Pay',
         'home, flat',
         'bank',
-        'Jan 1, 2099',
+        'Jan 1, 2020',
         'Jan 5, 2099',
         '1 h 30 min',
         '+1m',
@@ -433,5 +437,45 @@ void main() {
     await tester.pumpAndSettle();
     expect(store.text, 'Buy bread\n');
     expect(find.textContaining('changed or removed'), findsOneWidget);
+  });
+
+  testWidgets('changes the order and remembers it', (tester) async {
+    await open(tester, 'Buy +shop\n(A) Read +home t:2099-01-01\nCall\n');
+    expect(find.text('Read'), findsNothing);
+    await tester.tap(find.byTooltip('Sort'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show future tasks'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Sort'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('by Project'));
+    await tester.pumpAndSettle();
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    final rows = [
+      for (final text in ['home · 1', 'shop · 1', 'No project · 1']) top(text),
+    ];
+    expect(rows, orderedEquals([...rows]..sort()));
+    expect(
+      containerOf(tester).read(settingsProvider).of(AppSettings.sorting),
+      TaskSorting.project,
+    );
+  });
+
+  testWidgets('moves overdue tasks to today', (tester) async {
+    const lines = 'Late due:2020-01-01 time:9:00\nOld due:2020-01-02\nNew\n';
+    final store = await open(tester, lines);
+    await tester.tap(find.text('Move to today'));
+    await tester.pumpAndSettle();
+    final today = TaskDate(DateTime.now());
+    expect(store.text, 'Late due:$today time:9:00\nOld due:$today\nNew\n');
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(store.text, lines);
+
+    await changeSetting(tester, AppSettings.overdueTasks, OverdueTasks.section);
+    expect(find.text('Move to today'), findsNothing);
+    expect(find.text('Overdue · 2'), findsOneWidget);
+    await changeSetting(tester, AppSettings.overdueTasks, OverdueTasks.byDate);
+    expect(find.text('Overdue · 2'), findsNothing);
   });
 }

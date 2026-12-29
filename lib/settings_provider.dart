@@ -70,6 +70,11 @@ extension SettingRef on WidgetRef {
       watch(settingsProvider.select((settings) => settings.of(setting)));
 }
 
+extension SettingProviderRef on Ref {
+  T watchSetting<T>(Setting<T> setting) =>
+      watch(settingsProvider.select((settings) => settings.of(setting)));
+}
+
 /// The path to a private key for Git on a computer. Without it, settings of SSH
 /// are used.
 final sshKeyPathProvider = NotifierProvider<SshKeyPathNotifier, String?>(

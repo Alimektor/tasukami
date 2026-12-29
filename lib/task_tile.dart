@@ -35,68 +35,82 @@ class TaskTile extends ConsumerWidget {
         : _compactDetails(context, entry);
 
     final actions = ref.read(taskActionsProvider);
+    // It can be the only sign that the task starts later, so the date is shown
+    // too.
+    final isPale =
+        ref.setting(AppSettings.futureTasks) == FutureTasks.pale &&
+        !isCompleted &&
+        [entry].started().isEmpty;
     return TaskGestures(
       entry: entry,
-      child: Card(
-        child: InkWell(
-          onTap: () => actions.openForm(entry),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
-            child: Row(
-              crossAxisAlignment: isDetailed
-                  ? CrossAxisAlignment.start
-                  : CrossAxisAlignment.center,
-              children: [
-                PawCheckbox(
-                  value: isCompleted,
-                  onChanged: () => actions.toggle(entry),
-                  color: hasPriority ? color : scheme.outline,
-                  label: Texts.of(context).doneLabel(title),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 4,
-                    children: [
-                      // Next to the checkbox, which is higher.
-                      if (isDetailed) const SizedBox(height: 4),
-                      TaskText(
-                        title,
-                        maxLines: switch (ref.setting(AppSettings.textLines)) {
-                          TextLines.three => 3,
-                          TextLines.one => 1,
-                          TextLines.all => null,
-                        },
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: isCompleted ? scheme.onSurfaceVariant : null,
-                          decoration: isCompleted
-                              ? TextDecoration.lineThrough
-                              : null,
-                        ),
-                      ),
-                      if (isDetailed)
-                        ...details
-                      else if (details.isNotEmpty)
-                        Wrap(spacing: 8, runSpacing: 4, children: details),
-                    ],
+      child: Opacity(
+        opacity: isPale ? 0.6 : 1,
+        child: Card(
+          child: InkWell(
+            onTap: () => actions.openForm(entry),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
+              child: Row(
+                crossAxisAlignment: isDetailed
+                    ? CrossAxisAlignment.start
+                    : CrossAxisAlignment.center,
+                children: [
+                  PawCheckbox(
+                    value: isCompleted,
+                    onChanged: () => actions.toggle(entry),
+                    color: hasPriority ? color : scheme.outline,
+                    label: Texts.of(context).doneLabel(title),
                   ),
-                ),
-                if (hasPriority && !isCompleted)
-                  Padding(
-                    padding: EdgeInsets.only(left: 8, top: isDetailed ? 8 : 0),
-                    child: Row(
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 4,
                       children: [
-                        Icon(Icons.flag, size: 16, color: color),
-                        Text(
-                          task.priority.code,
-                          style: theme.textTheme.labelLarge,
+                        // Next to the checkbox, which is higher.
+                        if (isDetailed) const SizedBox(height: 4),
+                        TaskText(
+                          title,
+                          maxLines: switch (ref.setting(
+                            AppSettings.textLines,
+                          )) {
+                            TextLines.three => 3,
+                            TextLines.one => 1,
+                            TextLines.all => null,
+                          },
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: isCompleted ? scheme.onSurfaceVariant : null,
+                            decoration: isCompleted
+                                ? TextDecoration.lineThrough
+                                : null,
+                          ),
                         ),
+                        if (isDetailed)
+                          ...details
+                        else if (details.isNotEmpty)
+                          Wrap(spacing: 8, runSpacing: 4, children: details),
                       ],
                     ),
                   ),
-              ],
+                  if (hasPriority && !isCompleted)
+                    Padding(
+                      padding: EdgeInsets.only(
+                        left: 8,
+                        top: isDetailed ? 8 : 0,
+                      ),
+                      child: Row(
+                        spacing: 4,
+                        children: [
+                          Icon(Icons.flag, size: 16, color: color),
+                          Text(
+                            task.priority.code,
+                            style: theme.textTheme.labelLarge,
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

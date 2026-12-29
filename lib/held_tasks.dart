@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/filter_provider.dart';
+import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/task_sections.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
@@ -28,6 +29,7 @@ class HeldTasksNotifier extends Notifier<HeldTasks?> {
   @override
   HeldTasks? build() {
     ref.onDispose(() => _timer?.cancel());
+    ref.listen(settingsProvider, (_, _) => release());
     ref.listen(filterProvider, (_, _) => release());
     return null;
   }
@@ -62,11 +64,11 @@ class HeldTasksNotifier extends Notifier<HeldTasks?> {
     };
     final moved = {
       for (final section in ref.read(sectionsProvider))
-        if (section.title == TaskSections.done) ...section.entries,
+        if (section.title.kind == SectionKind.done) ...section.entries,
     };
     final old = {
       for (final section in held.sections)
-        if (section.title == TaskSections.done) ...section.entries,
+        if (section.title.kind == SectionKind.done) ...section.entries,
     };
     state = (
       sections: held.sections,

@@ -8,6 +8,8 @@ import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/held_tasks.dart';
 import 'package:tasukami/home_page.dart';
 import 'package:tasukami/leaving.dart';
+import 'package:tasukami/section_header.dart';
+import 'package:tasukami/sort_button.dart';
 import 'package:tasukami/sync_notifier.dart';
 import 'package:tasukami/sync_setup_page.dart';
 import 'package:tasukami/task_actions.dart';
@@ -140,8 +142,14 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
           ],
         ),
         const Padding(
-          padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: FilterBar(),
+          padding: EdgeInsets.fromLTRB(16, 8, 8, 0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: FilterBar()),
+              SortButton(),
+            ],
+          ),
         ),
         if (entries.examples.isNotEmpty) _buildExamples(),
         Expanded(child: _buildList(ref.watch(shownSectionsProvider))),
@@ -193,30 +201,24 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
               text: Texts.of(context).noTasksHint,
             );
     }
-    final titleStyle = Theme.of(context).textTheme.titleSmall
-        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
     final leaving = ref.watch(heldTasksProvider)?.leaving ?? const {};
     return CustomScrollView(
       slivers: [
-        for (final (:title, :entries) in sections) ...[
+        for (final section in sections) ...[
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+            padding: const EdgeInsets.fromLTRB(24, 0, 16, 0),
             sliver: SliverToBoxAdapter(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  Texts.of(context).sectionCount(title, entries.length),
-                  style: titleStyle,
-                ),
-              ),
+              child: section.title.kind == SectionKind.all
+                  ? const SizedBox(height: 16)
+                  : SectionHeader(section),
             ),
           ),
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             sliver: SliverList.builder(
-              itemCount: entries.length,
+              itemCount: section.entries.length,
               itemBuilder: (context, index) {
-                final entry = entries[index];
+                final entry = section.entries[index];
                 return Leaving(
                   key: ValueKey(entry),
                   isLeaving: leaving.contains(entry),

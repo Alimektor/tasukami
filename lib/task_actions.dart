@@ -105,6 +105,15 @@ class TaskActions {
     hasHandle: true,
   );
 
+  Future<void> moveToToday(Iterable<TaskEntry> entries) async {
+    final tasks = entries.toList();
+    final error = await _change(
+      () => _tasks.moveToToday(tasks),
+      _texts.tasksMoved(tasks.length),
+    );
+    showError(error);
+  }
+
   Future<void> removeExamples() async =>
       showError(await _change(_tasks.removeExamples, _texts.examplesRemoved));
 

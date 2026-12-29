@@ -1193,6 +1193,174 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'All done for today'**
   String get allDoneToday;
+
+  /// No description provided for @overdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get overdue;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @noPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'No priority'**
+  String get noPriority;
+
+  /// No description provided for @noProject.
+  ///
+  /// In en, this message translates to:
+  /// **'No project'**
+  String get noProject;
+
+  /// No description provided for @noContext.
+  ///
+  /// In en, this message translates to:
+  /// **'No context'**
+  String get noContext;
+
+  /// No description provided for @priorityName.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority {name}'**
+  String priorityName(String name);
+
+  /// No description provided for @moveToToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to today'**
+  String get moveToToday;
+
+  /// No description provided for @tasksMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task moved to today} other{{count} tasks moved to today}}'**
+  String tasksMoved(int count);
+
+  /// No description provided for @sort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get sort;
+
+  /// No description provided for @sortDue.
+  ///
+  /// In en, this message translates to:
+  /// **'by Due Date'**
+  String get sortDue;
+
+  /// No description provided for @sortPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'by Priority'**
+  String get sortPriority;
+
+  /// No description provided for @sortProject.
+  ///
+  /// In en, this message translates to:
+  /// **'by Project'**
+  String get sortProject;
+
+  /// No description provided for @sortContext.
+  ///
+  /// In en, this message translates to:
+  /// **'by Context'**
+  String get sortContext;
+
+  /// No description provided for @sortAlphabetical.
+  ///
+  /// In en, this message translates to:
+  /// **'Alphabetical'**
+  String get sortAlphabetical;
+
+  /// No description provided for @sortCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'by Creation Date'**
+  String get sortCreated;
+
+  /// No description provided for @sortStart.
+  ///
+  /// In en, this message translates to:
+  /// **'by Start Date'**
+  String get sortStart;
+
+  /// No description provided for @sortFile.
+  ///
+  /// In en, this message translates to:
+  /// **'by File Order'**
+  String get sortFile;
+
+  /// No description provided for @detailedLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed layout'**
+  String get detailedLayout;
+
+  /// No description provided for @showFutureTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Show future tasks'**
+  String get showFutureTasks;
+
+  /// No description provided for @futureTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Future Tasks'**
+  String get futureTasks;
+
+  /// No description provided for @futureTasksHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks whose start date has not come yet'**
+  String get futureTasksHelp;
+
+  /// No description provided for @futureHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get futureHidden;
+
+  /// No description provided for @futurePale.
+  ///
+  /// In en, this message translates to:
+  /// **'Pale'**
+  String get futurePale;
+
+  /// No description provided for @futureNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get futureNormal;
+
+  /// No description provided for @overdueTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue Tasks'**
+  String get overdueTasks;
+
+  /// No description provided for @overdueSectionWithButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Section With Button'**
+  String get overdueSectionWithButton;
+
+  /// No description provided for @overdueSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Section'**
+  String get overdueSection;
+
+  /// No description provided for @overdueByDate.
+  ///
+  /// In en, this message translates to:
+  /// **'By Date'**
+  String get overdueByDate;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

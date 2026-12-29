@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/settings/setting.dart';
+import 'package:tasukami/task_sections.dart';
 
 enum TaskLayout { compact, detailed }
 
@@ -8,6 +9,10 @@ enum AddTasksWith { quickPanel, taskForm }
 
 /// How many lines a text of a task takes.
 enum TextLines { three, one, all }
+
+enum FutureTasks { hidden, pale, normal }
+
+enum OverdueTasks { sectionWithButton, section, byDate }
 
 /// An action of a gesture on a task.
 enum TaskGesture {
@@ -107,6 +112,46 @@ abstract final class AppSettings {
       TabLabels.open: (texts) => texts.tabLabelsOpen,
       TabLabels.all: (texts) => texts.tabLabelsAll,
       TabLabels.none: (texts) => texts.tabLabelsNone,
+    },
+  );
+
+  /// Is changed with a button above the list, so it is not in a menu.
+  static final sorting = ChoiceSetting(
+    'sorting',
+    TaskSorting.due,
+    title: (texts) => texts.sort,
+    labels: {
+      TaskSorting.due: (texts) => texts.sortDue,
+      TaskSorting.priority: (texts) => texts.sortPriority,
+      TaskSorting.project: (texts) => texts.sortProject,
+      TaskSorting.context: (texts) => texts.sortContext,
+      TaskSorting.alphabetical: (texts) => texts.sortAlphabetical,
+      TaskSorting.created: (texts) => texts.sortCreated,
+      TaskSorting.start: (texts) => texts.sortStart,
+      TaskSorting.file: (texts) => texts.sortFile,
+    },
+  );
+
+  static final futureTasks = ChoiceSetting(
+    'future_tasks',
+    FutureTasks.hidden,
+    title: (texts) => texts.futureTasks,
+    help: (texts) => texts.futureTasksHelp,
+    labels: {
+      FutureTasks.hidden: (texts) => texts.futureHidden,
+      FutureTasks.pale: (texts) => texts.futurePale,
+      FutureTasks.normal: (texts) => texts.futureNormal,
+    },
+  );
+
+  static final overdueTasks = ChoiceSetting(
+    'overdue_tasks',
+    OverdueTasks.sectionWithButton,
+    title: (texts) => texts.overdueTasks,
+    labels: {
+      OverdueTasks.sectionWithButton: (texts) => texts.overdueSectionWithButton,
+      OverdueTasks.section: (texts) => texts.overdueSection,
+      OverdueTasks.byDate: (texts) => texts.overdueByDate,
     },
   );
 

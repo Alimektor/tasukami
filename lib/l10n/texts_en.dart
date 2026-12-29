@@ -611,4 +611,98 @@ class TextsEn extends Texts {
 
   @override
   String get allDoneToday => 'All done for today';
+
+  @override
+  String get overdue => 'Overdue';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get noPriority => 'No priority';
+
+  @override
+  String get noProject => 'No project';
+
+  @override
+  String get noContext => 'No context';
+
+  @override
+  String priorityName(String name) {
+    return 'Priority $name';
+  }
+
+  @override
+  String get moveToToday => 'Move to today';
+
+  @override
+  String tasksMoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks moved to today',
+      one: '1 task moved to today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sort => 'Sort';
+
+  @override
+  String get sortDue => 'by Due Date';
+
+  @override
+  String get sortPriority => 'by Priority';
+
+  @override
+  String get sortProject => 'by Project';
+
+  @override
+  String get sortContext => 'by Context';
+
+  @override
+  String get sortAlphabetical => 'Alphabetical';
+
+  @override
+  String get sortCreated => 'by Creation Date';
+
+  @override
+  String get sortStart => 'by Start Date';
+
+  @override
+  String get sortFile => 'by File Order';
+
+  @override
+  String get detailedLayout => 'Detailed layout';
+
+  @override
+  String get showFutureTasks => 'Show future tasks';
+
+  @override
+  String get futureTasks => 'Future Tasks';
+
+  @override
+  String get futureTasksHelp => 'Tasks whose start date has not come yet';
+
+  @override
+  String get futureHidden => 'Hidden';
+
+  @override
+  String get futurePale => 'Pale';
+
+  @override
+  String get futureNormal => 'Normal';
+
+  @override
+  String get overdueTasks => 'Overdue Tasks';
+
+  @override
+  String get overdueSectionWithButton => 'Section With Button';
+
+  @override
+  String get overdueSection => 'Section';
+
+  @override
+  String get overdueByDate => 'By Date';
 }

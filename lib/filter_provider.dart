@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tasukami/settings/app_settings.dart';
+import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami/task_sections.dart';
 import 'package:tasukami/task_store_provider.dart';
@@ -33,16 +35,34 @@ class FilterNotifier extends Notifier<FilterState> {
   }
 }
 
-/// Sorted tasks that match the current filter.
+/// Tasks that match the current filter, in the order of the file.
+///
+/// Without a filter, tasks that start later can be hidden.
 final visibleTasksProvider = Provider<List<TaskEntry>>((ref) {
-  final entries = ref.watch(sortedTasksProvider);
+  final entries = ref.watch(taskListProvider).value ?? const <TaskEntry>[];
   final filter = ref.watch(filterProvider.select((state) => state.filter));
-  return filter == null ? entries : filter.select(entries);
+  if (filter != null) return filter.select(entries);
+  final future = ref.watchSetting(AppSettings.futureTasks);
+  if (future != FutureTasks.hidden) return entries;
+  final started = entries.started().toSet();
+  return [
+    for (final entry in entries)
+      if (started.contains(entry) ||
+          entry.task.completion == Completion.completed)
+        entry,
+  ];
 });
 
-/// [visibleTasksProvider] by due date.
+/// [visibleTasksProvider] in the chosen order.
 final sectionsProvider = Provider<List<TaskSection>>(
-  (ref) => sectionsOf(ref.watch(visibleTasksProvider)),
+  (ref) => sectionsOf(
+    ref.watch(visibleTasksProvider),
+    sorting: ref.watchSetting(AppSettings.sorting),
+    hasOverdue:
+        ref.watchSetting(AppSettings.overdueTasks) != OverdueTasks.byDate,
+    hasFutureLast:
+        ref.watchSetting(AppSettings.futureTasks) == FutureTasks.pale,
+  ),
 );
 
 final savedFiltersProvider =

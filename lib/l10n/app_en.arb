@@ -317,5 +317,47 @@
   "removeExamples": "Remove examples",
   "examplesRemoved": "Examples removed",
   "connectWithGit": "Connect with Git",
-  "allDoneToday": "All done for today"
+  "allDoneToday": "All done for today",
+  "overdue": "Overdue",
+  "done": "Done",
+  "noPriority": "No priority",
+  "noProject": "No project",
+  "noContext": "No context",
+  "priorityName": "Priority {name}",
+  "@priorityName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveToToday": "Move to today",
+  "tasksMoved": "{count, plural, =1{1 task moved to today} other{{count} tasks moved to today}}",
+  "@tasksMoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sort": "Sort",
+  "sortDue": "by Due Date",
+  "sortPriority": "by Priority",
+  "sortProject": "by Project",
+  "sortContext": "by Context",
+  "sortAlphabetical": "Alphabetical",
+  "sortCreated": "by Creation Date",
+  "sortStart": "by Start Date",
+  "sortFile": "by File Order",
+  "detailedLayout": "Detailed layout",
+  "showFutureTasks": "Show future tasks",
+  "futureTasks": "Future Tasks",
+  "futureTasksHelp": "Tasks whose start date has not come yet",
+  "futureHidden": "Hidden",
+  "futurePale": "Pale",
+  "futureNormal": "Normal",
+  "overdueTasks": "Overdue Tasks",
+  "overdueSectionWithButton": "Section With Button",
+  "overdueSection": "Section",
+  "overdueByDate": "By Date"
 }
