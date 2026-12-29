@@ -390,8 +390,6 @@
       }
     }
   },
-  "showDone": "Show completed tasks",
-  "hideDone": "Hide completed tasks",
   "doneTasks": "Done Tasks",
   "doneTasksSection": "Done Section",
   "doneTasksArchive": "Archive View",

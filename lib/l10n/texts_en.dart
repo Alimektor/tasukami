@@ -768,12 +768,6 @@ class TextsEn extends Texts {
   }
 
   @override
-  String get showDone => 'Show completed tasks';
-
-  @override
-  String get hideDone => 'Hide completed tasks';
-
-  @override
   String get doneTasks => 'Done Tasks';
 
   @override

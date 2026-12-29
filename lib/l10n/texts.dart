@@ -1458,18 +1458,6 @@ abstract class Texts {
   /// **'{count, plural, =1{1 task archived} other{{count} tasks archived}}'**
   String tasksArchived(int count);
 
-  /// No description provided for @showDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Show completed tasks'**
-  String get showDone;
-
-  /// No description provided for @hideDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide completed tasks'**
-  String get hideDone;
-
   /// No description provided for @doneTasks.
   ///
   /// In en, this message translates to:
