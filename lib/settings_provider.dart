@@ -23,10 +23,13 @@ class SettingsNotifier extends Notifier<Settings> {
   static const _themeMode = 'theme_mode';
   static const _sshKey = 'ssh_key';
 
+  /// Used by `KnownHosts`.
+  static const knownHosts = 'known_hosts';
+
   static Future<SharedPreferencesWithCache> open() =>
       SharedPreferencesWithCache.create(
         cacheOptions: const SharedPreferencesWithCacheOptions(
-          allowList: {_themeMode, _sshKey},
+          allowList: {_themeMode, _sshKey, knownHosts},
         ),
       );
 

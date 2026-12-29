@@ -1,19 +1,24 @@
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
+import 'package:tasukami/ssh_key.dart';
 
 /// How to sign in to a server with a repository.
 ///
-/// Without an [sshKey], keys from settings of SSH are used. The token is read
-/// only for HTTPS, because the OS can ask the user about it.
-typedef GitAccess = ({String? sshKey, Future<String?> Function() token});
+/// `sshKey` is a path to a private key. Without it, `savedKey` is used, and
+/// then keys from settings of SSH. Secrets are read only for addresses that
+/// need them, because the OS can ask the user about it.
+typedef GitAccess = ({
+  String? sshKey,
+  Future<SshKey?> Function() savedKey,
+  Future<String?> Function() token,
+});
 
 /// One attempt to connect to [url]. It has only simple values, because it is
 /// sent to another isolate.
 ///
-/// [key] is the text of a private key. If there is a [user], but no [key] and
-/// no [token], the SSH agent is used.
-typedef GitLogin = ({String url, String? user, String? key, String? token});
+/// If there is a [user], but no [key] and no [token], the SSH agent is used.
+typedef GitLogin = ({String url, String? user, SshKey? key, String? token});
 
 final RegExp _scpAddress = RegExp(r'^(?:([^@/:]+)@)?([^@/:]{2,}):(?!//)(.+)$');
 
@@ -71,6 +76,11 @@ Future<List<GitLogin>> loginsOf(
       ? '$user@$realHost:$path'
       : '[$user@$realHost:$realPort]:$path';
 
+  final savedKey = access.sshKey == null ? await access.savedKey() : null;
+  if (savedKey != null) {
+    return [(url: url, user: user, key: savedKey, token: null)];
+  }
+
   final files = switch (access.sshKey) {
     final key? => [key],
     null => settings['identityfile'] ?? const <String>[],
@@ -87,7 +97,7 @@ Future<List<GitLogin>> loginsOf(
     logins.add((
       url: url,
       user: user,
-      key: await key.readAsString(),
+      key: (text: await key.readAsString(), passphrase: ''),
       token: null,
     ));
   }
@@ -127,4 +137,19 @@ String _expandHome(String path, Map<String, String> environment) {
   return home != null && path.startsWith('~/')
       ? p.join(home, path.substring(2))
       : path;
+}
+
+/// Returns the server of an SSH address made by [loginsOf], with the port if it
+/// is not 22. Returns `null` for other addresses.
+String? hostOf(String url) {
+  if (url.startsWith('ssh://')) {
+    final uri = Uri.parse(url);
+    return !uri.hasPort || uri.port == 22
+        ? uri.host
+        : '${uri.host}:${uri.port}';
+  }
+  if (RegExp(r'^\[[^@]+@([^\]]+)\]:').firstMatch(url) case final match?) {
+    return match[1];
+  }
+  return _scpAddress.firstMatch(url)?[2];
 }

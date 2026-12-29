@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tasukami/known_hosts.dart';
 import 'package:tasukami/libgit2_backend.dart';
+import 'package:tasukami/secret_store.dart';
 import 'package:tasukami/settings_provider.dart';
+import 'package:tasukami/ssh_key.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami/task_store_provider.dart';
-import 'package:tasukami/token_store.dart';
 import 'package:tasukami_core/tasukami_core_io.dart';
 import 'package:tasukami_git/tasukami_git.dart';
 
@@ -12,13 +14,26 @@ final gitBackendProvider = Provider<GitBackend>(
   (ref) => Libgit2Backend(
     access: () async => (
       sshKey: ref.read(settingsProvider).sshKey,
-      token: ref.read(tokenStoreProvider).read,
+      savedKey: () async => isDesktop ? null : await _savedKey(ref),
+      token: () => ref.read(secretStoreProvider).read(Secret.token),
     ),
+    // On desktop, "~/.ssh/known_hosts" is used, as in `git`.
+    hostKeys: isDesktop ? null : ref.watch(knownHostsProvider),
   ),
 );
 
+Future<SshKey?> _savedKey(Ref ref) async {
+  final secrets = ref.read(secretStoreProvider);
+  final text = await secrets.read(Secret.sshKey);
+  if (text == null) return null;
+  final passphrase = await secrets.read(Secret.sshPassphrase);
+  return (text: text, passphrase: passphrase ?? '');
+}
+
 /// Creates a repository for files with tasks.
 final gitSetupProvider = FutureProvider<GitSetup>((ref) async {
+  // It creates the directory with the config, where tasks are by default.
+  await ref.watch(configStoreProvider.future);
   final environment = await ref.watch(environmentProvider.future);
   final files = await ref.watch(filesProvider.future);
   return GitSetup(

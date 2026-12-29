@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/secret_store.dart';
 import 'package:tasukami/settings_provider.dart';
+import 'package:tasukami/ssh_key_field.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami/task_store_provider.dart';
-import 'package:tasukami/token_store.dart';
 
 /// Changes how to sign in to a Git server.
 class GitAccessFields extends ConsumerStatefulWidget {
@@ -31,7 +32,7 @@ class _GitAccessFieldsState extends ConsumerState<GitAccessFields> {
     final token = _token.text.trim();
     String message;
     try {
-      await ref.read(tokenStoreProvider).write(token);
+      await ref.read(secretStoreProvider).write(Secret.token, token);
       message = token.isEmpty ? 'The token is removed' : 'The token is saved';
       _token.clear();
     } catch (error) {
@@ -61,7 +62,9 @@ class _GitAccessFieldsState extends ConsumerState<GitAccessFields> {
                   'agent.',
               helperMaxLines: 3,
             ),
-          ),
+          )
+        else
+          const SshKeyField(),
         TextField(
           key: const ValueKey('token'),
           controller: _token,

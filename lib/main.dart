@@ -2,6 +2,7 @@ import 'package:git2dart/git2dart.dart' show PlatformSpecific;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/app_theme.dart';
+import 'package:tasukami/known_hosts.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/task_list_page.dart';
 
@@ -24,6 +25,7 @@ class TasukamiApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp(
       title: 'Tasukami',
+      navigatorKey: ref.watch(navigatorKeyProvider),
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,

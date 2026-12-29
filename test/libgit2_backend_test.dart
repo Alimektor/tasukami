@@ -11,7 +11,8 @@ import 'package:tasukami_git/tasukami_git.dart';
 void main() {
   late Directory dir;
   final backend = Libgit2Backend(
-    access: () async => (sshKey: null, token: () async => null),
+    access: () async =>
+        (sshKey: null, savedKey: () async => null, token: () async => null),
   );
 
   String git(String directory, List<String> arguments) {

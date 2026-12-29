@@ -3,10 +3,14 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:tasukami/git_access.dart';
+import 'package:tasukami/ssh_key.dart';
 
 void main() {
-  GitAccess access({String? sshKey, String? token}) =>
-      (sshKey: sshKey, token: () async => token);
+  GitAccess access({String? sshKey, SshKey? savedKey, String? token}) => (
+    sshKey: sshKey,
+    savedKey: () async => savedKey,
+    token: () async => token,
+  );
 
   test('sends a token only with encryption', () async {
     for (final (address, user, token) in [
@@ -49,12 +53,34 @@ void main() {
         access(sshKey: '~/key', token: 'secret'),
         environment,
       )).single;
-      expect((login.url, login.user, login.key), (url, user, 'private'));
+      expect(
+        (login.url, login.user, login.key),
+        (url, user, (text: 'private', passphrase: '')),
+      );
       expect(login.token, isNull);
     }
     await expectLater(
       loginsOf('me@git.invalid:a', access(sshKey: '~/missing'), environment),
       throwsA(isA<FileSystemException>()),
     );
+  });
+
+  test('uses only the saved SSH key, if there is one', () async {
+    const key = (text: 'saved', passphrase: 'secret');
+    final login = (await loginsOf(
+      'me@git.invalid:a.git',
+      access(savedKey: key),
+      const {'SSH_AUTH_SOCK': 'agent'},
+    )).single;
+    expect(login.key, key);
+  });
+
+  test('returns the server of an address', () {
+    expect(hostOf('git@a.com:b.git'), 'a.com');
+    expect(hostOf('[git@a.com:2222]:b.git'), 'a.com:2222');
+    expect(hostOf('ssh://git@a.com:22/b.git'), 'a.com');
+    expect(hostOf('ssh://git@a.com:2222/b.git'), 'a.com:2222');
+    expect(hostOf('https://a.com/b.git'), isNull);
+    expect(hostOf('/home/me/a.git'), isNull);
   });
 }
