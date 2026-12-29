@@ -333,4 +333,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(pin, findsOneWidget);
   });
+
+  testWidgets('shows a day by hours', (tester) async {
+    await openApp(
+      tester,
+      tasks: 'Lunch time:13:00\nCall time:9:30\nMail time:09:00\nRead\n',
+    );
+    await type(tester, 'sort by time');
+    final titles = [
+      '9:00 AM · 2',
+      '1:00 PM · 1',
+      'No time · 1',
+    ].map((title) => tester.getTopLeft(find.text(title)).dy).toList();
+    expect(titles, [...titles]..sort());
+    expect(
+      tester.getTopLeft(find.text('Mail')).dy,
+      lessThan(tester.getTopLeft(find.text('Call')).dy),
+    );
+  });
 }

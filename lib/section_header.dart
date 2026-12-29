@@ -13,11 +13,16 @@ String sectionLabel(BuildContext context, SectionTitle title) {
   final texts = Texts.of(context);
   return switch (title) {
     (kind: _, value: final TaskDate date) => dateLabel(context, date),
+    (kind: SectionKind.hour, value: final int hour) => TimeOfDay(
+      hour: hour,
+      minute: 0,
+    ).format(context),
     (kind: _, value: final Priority priority) => texts.priorityName(
       priority.code,
     ),
     (kind: _, value: final String tag) => tag.substring(1),
     (kind: SectionKind.overdue, value: _) => texts.overdue,
+    (kind: SectionKind.noTime, value: _) => texts.noTime,
     (kind: SectionKind.noPriority, value: _) => texts.noPriority,
     (kind: SectionKind.noProject, value: _) => texts.noProject,
     (kind: SectionKind.noContext, value: _) => texts.noContext,

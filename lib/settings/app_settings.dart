@@ -192,6 +192,7 @@ abstract final class AppSettings {
     title: (texts) => texts.sort,
     labels: {
       TaskSorting.due: (texts) => texts.sortDue,
+      TaskSorting.time: (texts) => texts.sortTime,
       TaskSorting.priority: (texts) => texts.sortPriority,
       TaskSorting.project: (texts) => texts.sortProject,
       TaskSorting.context: (texts) => texts.sortContext,

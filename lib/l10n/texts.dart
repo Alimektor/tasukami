@@ -258,6 +258,12 @@ abstract class Texts {
   /// **'No date'**
   String get noDate;
 
+  /// No description provided for @noTime.
+  ///
+  /// In en, this message translates to:
+  /// **'No time'**
+  String get noTime;
+
   /// No description provided for @pickDate.
   ///
   /// In en, this message translates to:
@@ -1241,6 +1247,12 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Due Date'**
   String get sortDue;
+
+  /// No description provided for @sortTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get sortTime;
 
   /// No description provided for @sortPriority.
   ///

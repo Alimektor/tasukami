@@ -50,6 +50,24 @@ void main() {
     ]);
   });
 
+  test('by hours', () {
+    const lines = [
+      'None due:2026-01-06',
+      'Half due:2026-01-06 time:9:30',
+      'Evening due:2026-01-06 time:18:00',
+      'Exactly due:2026-01-06 time:09:00',
+      'Night due:2026-01-06 time:0:15',
+      'x Finished time:10:00',
+    ];
+    expect(split(lines, TaskSorting.time), {
+      '0': ['Night'],
+      '9': ['Exactly', 'Half'],
+      '18': ['Evening'],
+      'noTime': ['None'],
+      'done': ['Finished'],
+    });
+  });
+
   test('by other values', () {
     const lines = [
       'b +home +Work @a t:2026-01-07',

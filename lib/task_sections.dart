@@ -4,6 +4,10 @@ enum SectionKind {
   overdue,
   date,
   noDate,
+
+  /// Tasks of one hour.
+  hour,
+  noTime,
   priority,
   noPriority,
 
@@ -17,8 +21,8 @@ enum SectionKind {
   done,
 }
 
-/// What tasks of a section have in common. The [value] is a [TaskDate], a
-/// [Priority], or a tag with its sign.
+/// What tasks of a section have in common. The [value] is a [TaskDate], an
+/// hour from 0 to 23, a [Priority], or a tag with its sign.
 typedef SectionTitle = ({SectionKind kind, Object? value});
 
 /// A titled part of the list.
@@ -62,6 +66,13 @@ List<TaskSection> sectionsOf(
         add(SectionKind.overdue, null, entry);
       case TaskSorting.due:
         addDate(task.due?.date);
+      case TaskSorting.time:
+        switch (task.time) {
+          case final time?:
+            add(SectionKind.hour, time.hour, entry);
+          case null:
+            last.add(entry);
+        }
       case TaskSorting.created:
         addDate(task.creationDate);
       case TaskSorting.start:
@@ -79,6 +90,7 @@ List<TaskSection> sectionsOf(
     }
   }
   final lastKind = switch (sorting) {
+    TaskSorting.time => SectionKind.noTime,
     TaskSorting.priority => SectionKind.noPriority,
     TaskSorting.project => SectionKind.noProject,
     TaskSorting.context => SectionKind.noContext,

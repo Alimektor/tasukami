@@ -94,6 +94,9 @@ class TextsEn extends Texts {
   String get noDate => 'No date';
 
   @override
+  String get noTime => 'No time';
+
+  @override
   String get pickDate => 'Pick a date';
 
   @override
@@ -645,6 +648,9 @@ class TextsEn extends Texts {
 
   @override
   String get sortDue => 'Due Date';
+
+  @override
+  String get sortTime => 'Time';
 
   @override
   String get sortPriority => 'Priority';
