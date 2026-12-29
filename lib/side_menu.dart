@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/archive_page.dart';
 import 'package:tasukami/cat.dart';
 import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/l10n/texts.dart';
@@ -130,6 +131,19 @@ class SideMenu extends ConsumerWidget {
             texts.contexts,
             Icons.alternate_email,
             (task) => task.contexts,
+          ),
+          const Divider(),
+          ListTile(
+            dense: true,
+            leading: const Icon(Icons.inventory_2_outlined),
+            title: Text(
+              texts.archive,
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+            onTap: () {
+              onChosen();
+              ArchivePage.open(context);
+            },
           ),
         ],
       ),

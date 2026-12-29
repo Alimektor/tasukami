@@ -1439,6 +1439,84 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Show Number of Tasks'**
   String get showTagCounts;
+
+  /// No description provided for @archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archive;
+
+  /// No description provided for @emptyArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'The archive is empty'**
+  String get emptyArchive;
+
+  /// No description provided for @emptyArchiveHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move completed tasks here with the Archive button.'**
+  String get emptyArchiveHelp;
+
+  /// No description provided for @returnTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to the list'**
+  String get returnTask;
+
+  /// No description provided for @tasksArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task archived} other{{count} tasks archived}}'**
+  String tasksArchived(int count);
+
+  /// No description provided for @showDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Show completed tasks'**
+  String get showDone;
+
+  /// No description provided for @hideDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide completed tasks'**
+  String get hideDone;
+
+  /// No description provided for @doneTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Done Tasks'**
+  String get doneTasks;
+
+  /// No description provided for @doneTasksSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Done Section'**
+  String get doneTasksSection;
+
+  /// No description provided for @doneTasksArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive View'**
+  String get doneTasksArchive;
+
+  /// No description provided for @showDoneTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Show done tasks'**
+  String get showDoneTasks;
+
+  /// No description provided for @nothingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to do now'**
+  String get nothingNow;
+
+  /// No description provided for @nothingNowHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Other tasks start later.'**
+  String get nothingNowHelp;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

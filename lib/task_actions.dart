@@ -143,6 +143,14 @@ class TaskActions {
     );
   }
 
+  Future<void> archive(int count) async =>
+      showError(await _change(_tasks.archive, _texts.tasksArchived(count)));
+
+  /// Returns a task from the archive.
+  Future<void> returnTask(TaskEntry entry) async => showError(
+    await _change(() => _tasks.unarchive(entry), _texts.taskReturned),
+  );
+
   Future<void> removeExamples() async =>
       showError(await _change(_tasks.removeExamples, _texts.examplesRemoved));
 

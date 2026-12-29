@@ -54,16 +54,42 @@ final visibleTasksProvider = Provider<List<TaskEntry>>((ref) {
 });
 
 /// [visibleTasksProvider] in the chosen order.
-final sectionsProvider = Provider<List<TaskSection>>(
-  (ref) => sectionsOf(
+///
+/// Completed tasks can be hidden, but not from a filter that asks for them.
+final sectionsProvider = Provider<List<TaskSection>>((ref) {
+  final sections = sectionsOf(
     ref.watch(visibleTasksProvider),
     sorting: ref.watchSetting(AppSettings.sorting),
     hasOverdue:
         ref.watchSetting(AppSettings.overdueTasks) != OverdueTasks.byDate,
     hasFutureLast:
         ref.watchSetting(AppSettings.futureTasks) == FutureTasks.pale,
-  ),
+  );
+  final hasDone =
+      ref.watchSetting(AppSettings.doneTasks) == DoneTasks.section ||
+      ref.watch(_asksForDoneProvider);
+  return [
+    for (final section in sections)
+      if (hasDone || section.title.kind != SectionKind.done) section,
+  ];
+});
+
+final _asksForDoneProvider = Provider<bool>(
+  (ref) => ref.watch(filterProvider).filter?.usesCompleted ?? false,
 );
+
+/// Whether completed tasks are visible in their section, or only their number.
+final isDoneOpenProvider = NotifierProvider<DoneOpenNotifier, bool>(
+  DoneOpenNotifier.new,
+);
+
+class DoneOpenNotifier extends Notifier<bool> {
+  // A filter that asks for completed tasks shows them at once.
+  @override
+  bool build() => ref.watch(_asksForDoneProvider);
+
+  void toggle() => state = !state;
+}
 
 final savedFiltersProvider =
     AsyncNotifierProvider<SavedFiltersNotifier, List<SavedFilter>>(

@@ -36,7 +36,7 @@ void main() {
 
   testWidgets('filters tasks while typing', (tester) async {
     await open(tester);
-    expectTasks(['Buy milk', 'Read', 'Buy eggs']);
+    expectTasks(['Buy milk', 'Read']);
     await type(tester, 'buy');
     expectTasks(['Buy milk']);
     await type(tester, 'buy & done');
@@ -53,7 +53,7 @@ void main() {
     expect(find.text('No matching tasks'), findsOneWidget);
     await tester.tap(find.byTooltip('Clear filter'));
     await tester.pumpAndSettle();
-    expectTasks(['Buy milk', 'Read', 'Buy eggs']);
+    expectTasks(['Buy milk', 'Read']);
   });
 
   testWidgets('saves a filter', (tester) async {
@@ -114,7 +114,7 @@ void main() {
     expect(config.text, '[filters]\n');
     await tester.tap(row('All tasks'));
     await tester.pumpAndSettle();
-    expectTasks(['Buy milk', 'Read', 'Buy eggs']);
+    expectTasks(['Buy milk', 'Read']);
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     expect(config.text, "[filters]\nMarket = '@shop'\n");

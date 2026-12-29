@@ -13,6 +13,9 @@ enum TextLines { three, one, all }
 /// The order of projects and contexts.
 enum TagOrder { alphabetical, mostTasks }
 
+/// Where completed tasks are shown.
+enum DoneTasks { section, archiveView }
+
 enum FutureTasks { hidden, pale, normal }
 
 enum OverdueTasks { sectionWithButton, section, byDate }
@@ -132,6 +135,16 @@ abstract final class AppSettings {
       TaskSorting.created: (texts) => texts.sortCreated,
       TaskSorting.start: (texts) => texts.sortStart,
       TaskSorting.file: (texts) => texts.sortFile,
+    },
+  );
+
+  static final doneTasks = ChoiceSetting(
+    'done_tasks',
+    DoneTasks.section,
+    title: (texts) => texts.doneTasks,
+    labels: {
+      DoneTasks.section: (texts) => texts.doneTasksSection,
+      DoneTasks.archiveView: (texts) => texts.doneTasksArchive,
     },
   );
 

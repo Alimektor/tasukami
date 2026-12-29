@@ -379,5 +379,25 @@
   "tagOrderHelp": "Also of contexts",
   "tagOrderAlphabetical": "Alphabetical",
   "tagOrderMostTasks": "Most Tasks First",
-  "showTagCounts": "Show Number of Tasks"
+  "showTagCounts": "Show Number of Tasks",
+  "archive": "Archive",
+  "emptyArchive": "The archive is empty",
+  "emptyArchiveHelp": "Move completed tasks here with the Archive button.",
+  "returnTask": "Return to the list",
+  "tasksArchived": "{count, plural, =1{1 task archived} other{{count} tasks archived}}",
+  "@tasksArchived": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showDone": "Show completed tasks",
+  "hideDone": "Hide completed tasks",
+  "doneTasks": "Done Tasks",
+  "doneTasksSection": "Done Section",
+  "doneTasksArchive": "Archive View",
+  "showDoneTasks": "Show done tasks",
+  "nothingNow": "Nothing to do now",
+  "nothingNowHelp": "Other tasks start later."
 }

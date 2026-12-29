@@ -189,6 +189,10 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
 
   Widget _buildList(List<TaskSection> sections) {
     if (sections.isEmpty) {
+      final texts = Texts.of(context);
+      final entries = ref.watch(taskListProvider).value ?? const [];
+      final hasTasks = entries.pending.isNotEmpty;
+      final hasDone = entries.isNotEmpty;
       return ref.watch(filterProvider).filter != null
           ? CatMessage(
               mood: CatMood.awake,
@@ -198,12 +202,21 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
                 child: Text(Texts.of(context).clearFilter),
               ),
             )
+          : hasTasks
+          ? CatMessage(
+              mood: CatMood.happy,
+              title: texts.nothingNow,
+              text: texts.nothingNowHelp,
+            )
+          : hasDone
+          ? CatMessage(mood: CatMood.happy, title: texts.allDone)
           : CatMessage(
               mood: CatMood.asleep,
               title: Texts.of(context).noTasks,
               text: Texts.of(context).noTasksHint,
             );
     }
+    final isDoneOpen = ref.watch(isDoneOpenProvider);
     final leaving = ref.watch(heldTasksProvider)?.leaving ?? const {};
     return CustomScrollView(
       slivers: [
@@ -213,13 +226,21 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
             sliver: SliverToBoxAdapter(
               child: section.title.kind == SectionKind.all
                   ? const SizedBox(height: 16)
+                  : section.title.kind == SectionKind.done
+                  ? SectionHeader(
+                      section,
+                      isOpen: isDoneOpen,
+                      onToggle: ref.read(isDoneOpenProvider.notifier).toggle,
+                    )
                   : SectionHeader(section),
             ),
           ),
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             sliver: SliverList.builder(
-              itemCount: section.entries.length,
+              itemCount: section.title.kind == SectionKind.done && !isDoneOpen
+                  ? 0
+                  : section.entries.length,
               itemBuilder: (context, index) {
                 final entry = section.entries[index];
                 return Leaving(

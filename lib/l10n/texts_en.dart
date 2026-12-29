@@ -748,4 +748,52 @@ class TextsEn extends Texts {
 
   @override
   String get showTagCounts => 'Show Number of Tasks';
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get emptyArchive => 'The archive is empty';
+
+  @override
+  String get emptyArchiveHelp =>
+      'Move completed tasks here with the Archive button.';
+
+  @override
+  String get returnTask => 'Return to the list';
+
+  @override
+  String tasksArchived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks archived',
+      one: '1 task archived',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showDone => 'Show completed tasks';
+
+  @override
+  String get hideDone => 'Hide completed tasks';
+
+  @override
+  String get doneTasks => 'Done Tasks';
+
+  @override
+  String get doneTasksSection => 'Done Section';
+
+  @override
+  String get doneTasksArchive => 'Archive View';
+
+  @override
+  String get showDoneTasks => 'Show done tasks';
+
+  @override
+  String get nothingNow => 'Nothing to do now';
+
+  @override
+  String get nothingNowHelp => 'Other tasks start later.';
 }

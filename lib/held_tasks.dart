@@ -59,20 +59,13 @@ class HeldTasksNotifier extends Notifier<HeldTasks?> {
   void _leave() {
     final held = state;
     if (held == null) return;
-    final current = {
-      for (final section in held.sections) ...section.entries.completed,
-    };
-    final moved = {
-      for (final section in ref.read(sectionsProvider))
-        if (section.title.kind == SectionKind.done) ...section.entries,
-    };
-    final old = {
-      for (final section in held.sections)
-        if (section.title.kind == SectionKind.done) ...section.entries,
-    };
+    // Those that are already in the last section stay there.
     state = (
       sections: held.sections,
-      leaving: current.intersection(moved).difference(old),
+      leaving: {
+        for (final (:title, :entries) in held.sections)
+          if (title.kind != SectionKind.done) ...entries.completed,
+      },
     );
     _timer = Timer(leaveTime, release);
   }

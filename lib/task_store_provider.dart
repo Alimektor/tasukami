@@ -31,6 +31,12 @@ final taskStoreProvider = FutureProvider<TaskStore>((ref) async {
   return FileTaskStore.fromPath(files.todo);
 }, retry: neverRetry);
 
+/// Where completed tasks are moved.
+final archiveStoreProvider = FutureProvider<TaskStore>((ref) async {
+  final files = await ref.watch(filesProvider.future);
+  return FileTaskStore.fromPath(files.done);
+}, retry: neverRetry);
+
 /// The config with saved filters.
 final configStoreProvider = FutureProvider<TaskStore>((ref) async {
   final environment = await ref.watch(environmentProvider.future);

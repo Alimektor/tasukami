@@ -78,8 +78,26 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
   /// there is a message about it.
   Future<String?> undo(TaskAction action) async {
     if (!_actions.remove(action)) return null;
-    return _run((service) => service.undo(action));
+    return _run((service) async {
+      final isMoved = action.archiveChanges.isNotEmpty;
+      await service.undo(
+        action,
+        archive: isMoved ? await ref.read(archiveStoreProvider.future) : null,
+      );
+    });
   }
+
+  /// Moves completed tasks to the archive.
+  Future<String?> archive() => _run(
+    (service) async =>
+        service.archive(await ref.read(archiveStoreProvider.future)),
+  );
+
+  /// Moves [entry] from the archive back to the list. It stays completed.
+  Future<String?> unarchive(TaskEntry entry) => _run(
+    (service) async =>
+        service.unarchive(await ref.read(archiveStoreProvider.future), [entry]),
+  );
 
   /// Reads tasks again, because another program could change them.
   ///

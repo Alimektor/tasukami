@@ -36,6 +36,7 @@ class SettingsMenu {
       settings: [
         AppSettings.taskLayout,
         AppSettings.addTasksWith,
+        AppSettings.doneTasks,
         AppSettings.futureTasks,
       ],
       advanced: [

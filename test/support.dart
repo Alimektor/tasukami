@@ -14,6 +14,7 @@ Future<MemoryTaskStore> openApp(
   WidgetTester tester, {
   String? tasks,
   MemoryTaskStore? config,
+  MemoryTaskStore? archive,
   bool isFirstStart = false,
 }) async {
   tester.view
@@ -30,6 +31,9 @@ Future<MemoryTaskStore> openApp(
           syncProvidersProvider.overrideWith((ref) => const [])
         else
           firstTasksProvider.overrideWithValue(() async => const []),
+        archiveStoreProvider.overrideWith(
+          (ref) => archive ?? MemoryTaskStore(),
+        ),
         configStoreProvider.overrideWith((ref) => config ?? MemoryTaskStore()),
       ],
       child: const TasukamiApp(),

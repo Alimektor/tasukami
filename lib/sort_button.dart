@@ -43,6 +43,12 @@ class SortButton extends ConsumerWidget {
           TaskLayout.compact,
         ),
         toggle(
+          AppSettings.doneTasks,
+          texts.showDoneTasks,
+          DoneTasks.section,
+          DoneTasks.archiveView,
+        ),
+        toggle(
           AppSettings.futureTasks,
           texts.showFutureTasks,
           FutureTasks.pale,

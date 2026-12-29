@@ -32,6 +32,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> openDone(WidgetTester tester) async {
+    await tester.tap(find.textContaining('Done · '));
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('shows an empty list', (tester) async {
     await open(tester);
     expect(find.text('No tasks'), findsOneWidget);
@@ -67,6 +72,7 @@ void main() {
   testWidgets('sorts by due date, completed tasks last', (tester) async {
     await open(tester, 'x Done\nLater due:2099-02-01\nSoon due:2099-01-01\n');
 
+    await openDone(tester);
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
     expect(top('Soon'), lessThan(top('Later')));
     expect(top('Later'), lessThan(top('Done')));
@@ -326,6 +332,8 @@ void main() {
     expect(top('Buy milk'), before);
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
+    expect(find.text('Buy milk'), findsNothing);
+    await openDone(tester);
     expect(top('Buy milk'), greaterThan(top('Read')));
 
     await changeSetting(
@@ -477,5 +485,54 @@ void main() {
     expect(find.text('Overdue · 2'), findsOneWidget);
     await changeSetting(tester, AppSettings.overdueTasks, OverdueTasks.byDate);
     expect(find.text('Overdue · 2'), findsNothing);
+  });
+
+  testWidgets('archives and returns tasks', (tester) async {
+    const lines = 'Buy\nx 2026-01-02 Read\nx 2026-01-01 Call\n';
+    final archive = MemoryTaskStore('x 2025-01-01 Old\nx 2025-01-02 New\n');
+    final store = await openApp(tester, tasks: lines, archive: archive);
+    expect(find.text('Read'), findsNothing);
+    await openDone(tester);
+    expect(find.text('Read'), findsOneWidget);
+
+    await tester.tap(find.text('Archive'));
+    await tester.pumpAndSettle();
+    expect(store.text, 'Buy\n');
+    expect(find.text('2 tasks archived'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(store.text, lines);
+    expect(archive.text, 'x 2025-01-01 Old\nx 2025-01-02 New\n');
+
+    await tester.tap(find.byTooltip('Open filters'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, 'Archive'));
+    await tester.pumpAndSettle();
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('New'), lessThan(top('Old')));
+    await tester.tap(find.byTooltip('Return to the list').first);
+    await tester.pumpAndSettle();
+    expect(find.text('New'), findsNothing);
+    expect(store.text, '${lines}x 2025-01-02 New\n');
+  });
+
+  testWidgets('hides completed tasks in the archive', (tester) async {
+    await open(tester, 'x Read\n');
+    await changeSetting(tester, AppSettings.doneTasks, DoneTasks.archiveView);
+    expect(find.textContaining('Done · '), findsNothing);
+    expect(find.text('All done'), findsNWidgets(2));
+    await tester.tap(find.byTooltip('Open filters'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, 'Archive'));
+    await tester.pumpAndSettle();
+    expect(find.text('Done · 1'), findsOneWidget);
+    await tester.tap(find.text('Read'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit task'), findsOneWidget);
+  });
+
+  testWidgets('says that other tasks start later', (tester) async {
+    await open(tester, 'Read t:2099-01-01\n');
+    expect(find.text('Nothing to do now'), findsOneWidget);
   });
 }
