@@ -7,22 +7,24 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:tasukami/cat.dart';
 import 'package:tasukami/main.dart';
+import 'package:tasukami/settings/app_settings.dart';
+import 'package:tasukami/settings/settings_menu.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/task_store_provider.dart';
+import 'package:tasukami/version.dart';
 
 void main() {
   late Directory home;
-  late File config;
   late SharedPreferencesWithCache preferences;
 
   setUp(() async {
     home = Directory.systemTemp.createTempSync('tasukami_settings_');
-    config = File(p.join(home.path, '.config', 'tasukami', 'config.toml'))
+    File(p.join(home.path, '.config', 'tasukami', 'config.toml'))
       ..createSync(recursive: true)
       ..writeAsStringSync("# Mine\ntodo_file = '~/a.txt'\n");
     File(p.join(home.path, 'a.txt')).writeAsStringSync('First\n');
-    File(p.join(home.path, 'b.txt')).writeAsStringSync('Second\n');
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
     preferences = await SettingsNotifier.open();
@@ -56,45 +58,93 @@ void main() {
   ThemeMode? modeOf(WidgetTester tester) =>
       tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode;
 
+  Future<void> tap(WidgetTester tester, String text) async {
+    await tester.tap(find.text(text));
+    await settle(tester);
+  }
+
   testWidgets('changes the theme and remembers it', (tester) async {
     await open(tester);
     expect(modeOf(tester), ThemeMode.system);
-    await tester.tap(find.byTooltip('Settings'));
+    await tester.tap(find.byIcon(Icons.settings_outlined));
     await settle(tester);
-    await tester.tap(find.text('Mocha'));
-    await settle(tester);
+    await tap(tester, 'Appearance');
+    await tap(tester, 'Theme');
+    await tap(tester, 'Dark');
     expect(modeOf(tester), ThemeMode.dark);
 
     await open(tester);
     expect(modeOf(tester), ThemeMode.dark);
   });
 
-  testWidgets('changes files', (tester) async {
+  testWidgets('finds settings, also advanced ones', (tester) async {
     await open(tester);
-    expect(find.text('First'), findsOneWidget);
-    await tester.tap(find.byTooltip('Settings'));
+    await tester.tap(find.byIcon(Icons.settings_outlined));
     await settle(tester);
-    final todo = find.byKey(const ValueKey('todo file'));
-    expect(
-      tester.widget<TextField>(todo).controller!.text,
-      p.join(home.path, 'a.txt'),
-    );
+    final search = find.byKey(const ValueKey('settings search'));
 
-    await tester.enterText(todo, 'b.txt');
-    await tester.tap(find.text('Use these files'));
+    await tester.enterText(search, 'token');
     await settle(tester);
-    expect(find.textContaining('must be a full path'), findsOneWidget);
+    expect(find.text('Token for HTTPS'), findsOneWidget);
 
-    await tester.enterText(todo, '~/b.txt');
-    await tester.tap(find.text('Use these files'));
+    await tester.enterText(search, 'nothing like this');
     await settle(tester);
-    expect(
-      config.readAsStringSync(),
-      "# Mine\ntodo_file = '~/b.txt'\ndone_file = '~/DONE.txt'\n",
+    expect(find.text('Nothing found'), findsOneWidget);
+
+    await tester.enterText(search, 'all tabs');
+    await settle(tester);
+    await tap(tester, 'Tab Labels');
+    expect(find.text('Advanced'), findsOneWidget);
+    await tap(tester, 'Tab Labels');
+    await tap(tester, 'All Tabs');
+    expect(find.text('Advanced · 1 changed'), findsOneWidget);
+  });
+
+  testWidgets('hides the cat and enlarges the text', (tester) async {
+    await open(tester);
+    double height() => tester.getSize(find.text('First')).height;
+    final before = height();
+    expect(tester.getSize(find.byType(Cat)).height, 72);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TasukamiApp)),
     );
-    await tester.pageBack();
+    final settings = container.read(settingsProvider.notifier);
+    await settings.set(AppSettings.showCat, false);
+    await settings.set(AppSettings.textSize, TextSize.large);
     await settle(tester);
-    expect(find.text('Second'), findsOneWidget);
+    expect(tester.getSize(find.byType(Cat)).height, 0);
+    expect(height(), greaterThan(before));
+  });
+
+  testWidgets('the back gesture returns to tasks', (tester) async {
+    await open(tester);
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await settle(tester);
     expect(find.text('First'), findsNothing);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.text('First'), findsOneWidget);
+  });
+
+  test('all settings are stored and have different names', () async {
+    final keys = [for (final setting in SettingsMenu.allSettings) setting.key];
+    expect(keys.toSet(), hasLength(keys.length));
+    for (final key in keys) {
+      await preferences.setString(key, 'wrong');
+    }
+    final container = ProviderContainer(
+      overrides: [preferencesProvider.overrideWithValue(preferences)],
+    );
+    addTearDown(container.dispose);
+    final settings = container.read(settingsProvider);
+    expect(SettingsMenu.allSettings.where(settings.isChanged), isEmpty);
+  });
+
+  test('the version is the same as in pubspec.yaml', () {
+    expect(
+      File('pubspec.yaml').readAsLinesSync(),
+      contains(startsWith('version: $version+')),
+    );
   });
 }

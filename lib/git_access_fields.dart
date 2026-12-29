@@ -16,9 +16,7 @@ class GitAccessFields extends ConsumerStatefulWidget {
 }
 
 class _GitAccessFieldsState extends ConsumerState<GitAccessFields> {
-  late final _key = TextEditingController(
-    text: ref.read(settingsProvider).sshKey,
-  );
+  late final _key = TextEditingController(text: ref.read(sshKeyPathProvider));
   final _token = TextEditingController();
 
   @override
@@ -54,7 +52,7 @@ class _GitAccessFieldsState extends ConsumerState<GitAccessFields> {
           TextField(
             key: const ValueKey('ssh key'),
             controller: _key,
-            onChanged: ref.read(settingsProvider.notifier).setSshKey,
+            onChanged: ref.read(sshKeyPathProvider.notifier).set,
             decoration: InputDecoration(
               labelText: Texts.of(context).sshKey,
               hintText: '~/.ssh/id_ed25519',

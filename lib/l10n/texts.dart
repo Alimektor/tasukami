@@ -324,47 +324,11 @@ abstract class Texts {
   /// **'System'**
   String get themeSystem;
 
-  /// No description provided for @files.
-  ///
-  /// In en, this message translates to:
-  /// **'Files'**
-  String get files;
-
   /// No description provided for @synchronization.
   ///
   /// In en, this message translates to:
   /// **'Synchronization'**
   String get synchronization;
-
-  /// No description provided for @tasksFile.
-  ///
-  /// In en, this message translates to:
-  /// **'Tasks'**
-  String get tasksFile;
-
-  /// No description provided for @doneFile.
-  ///
-  /// In en, this message translates to:
-  /// **'Completed tasks'**
-  String get doneFile;
-
-  /// No description provided for @filesHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'The same files are used by tasu. Tasks are not moved to new files.'**
-  String get filesHelp;
-
-  /// No description provided for @useFiles.
-  ///
-  /// In en, this message translates to:
-  /// **'Use these files'**
-  String get useFiles;
-
-  /// No description provided for @filesChanged.
-  ///
-  /// In en, this message translates to:
-  /// **'Files are changed'**
-  String get filesChanged;
 
   /// No description provided for @syncOff.
   ///
@@ -665,6 +629,144 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Another computer can pretend to be {host}. Continue only if you know why the key is different.'**
   String serverChangedHelp(String host);
+
+  /// No description provided for @tasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get tasks;
+
+  /// No description provided for @on.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get on;
+
+  /// No description provided for @off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get off;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @searchSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Search settings'**
+  String get searchSettings;
+
+  /// No description provided for @nothingFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get nothingFound;
+
+  /// No description provided for @advanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get advanced;
+
+  /// No description provided for @advancedChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced · {count} changed'**
+  String advancedChanged(int count);
+
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @textSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text Size'**
+  String get textSize;
+
+  /// No description provided for @textSizeNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal, as in the system'**
+  String get textSizeNormal;
+
+  /// No description provided for @textSizeLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get textSizeLarge;
+
+  /// No description provided for @showCat.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Cat'**
+  String get showCat;
+
+  /// No description provided for @tabLabels.
+  ///
+  /// In en, this message translates to:
+  /// **'Tab Labels'**
+  String get tabLabels;
+
+  /// No description provided for @tabLabelsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Tab'**
+  String get tabLabelsOpen;
+
+  /// No description provided for @tabLabelsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All Tabs'**
+  String get tabLabelsAll;
+
+  /// No description provided for @tabLabelsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get tabLabelsNone;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get version;
+
+  /// No description provided for @sourceCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Source code'**
+  String get sourceCode;
+
+  /// No description provided for @licenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Licenses of libraries'**
+  String get licenses;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

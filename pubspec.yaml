@@ -21,6 +21,7 @@ dependencies:
   git2dart_binaries: ^1.14.1
   shared_preferences: ^2.5.6
   flutter_secure_storage: ^11.2.0
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

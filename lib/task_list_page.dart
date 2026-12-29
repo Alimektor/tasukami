@@ -5,7 +5,7 @@ import 'package:tasukami/cat.dart';
 import 'package:tasukami/edit_task_sheet.dart';
 import 'package:tasukami/filter_bar.dart';
 import 'package:tasukami/filter_provider.dart';
-import 'package:tasukami/settings_page.dart';
+import 'package:tasukami/home_page.dart';
 import 'package:tasukami/sync_notifier.dart';
 import 'package:tasukami/sync_setup_page.dart';
 import 'package:tasukami/task_list_provider.dart';
@@ -91,12 +91,8 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
     if (mounted) _showError(error ?? Texts.of(context).synchronized);
   }
 
-  void _openSettings() {
-    Navigator.push(
-      context,
-      MaterialPageRoute<void>(builder: (context) => const SettingsPage()),
-    );
-  }
+  void _openSettings() =>
+      ref.read(homeTabProvider.notifier).open(HomeTab.settings);
 
   Future<String?> _delete(TaskEntry entry) async {
     final texts = Texts.of(context);
@@ -193,11 +189,6 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
               tooltip: Texts.of(context).refresh,
               onPressed: _refresh,
               icon: const Icon(Icons.refresh),
-            ),
-            IconButton(
-              tooltip: Texts.of(context).settings,
-              onPressed: _openSettings,
-              icon: const Icon(Icons.settings_outlined),
             ),
           ],
         ),

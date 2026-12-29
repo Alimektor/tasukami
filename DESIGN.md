@@ -21,10 +21,18 @@ Cozy, soft and calm. Cats are an accent, not a background.
 - No shadows: use different surface tones
 - Content is at most 640 wide
 
+## Navigation and settings
+
+- Tabs are in the bottom menu. A tab without a visible label still has it for
+  screen readers and in a tooltip.
+- Settings are described in `lib/settings/app_settings.dart`, and menus in
+  `lib/settings/settings_menu.dart`. Rare ones go to `advanced`.
+
 ## Cats
 
 - Where: header, empty list, loading, errors, application icon.
 - The checkbox is a paw print. This is the signature of the application.
+- The user can hide cats. The paw checkbox stays.
 - Where not: edit form, dialogs, confirmations.
 - Style: flat, drawn in code by `Cat`, one color plus lines.
 - The mood has a meaning: awake (there are tasks), happy (all are done),
@@ -34,3 +42,5 @@ Cozy, soft and calm. Cats are an accent, not a background.
 
 - Short and plain. A cat may be mentioned, but the message must be clear
   without it. Errors say what went wrong, without jokes.
+- All texts of screens are in `lib/l10n/app_en.arb`. After a change, run
+  `flutter gen-l10n`.

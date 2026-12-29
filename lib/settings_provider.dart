@@ -1,16 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tasukami/settings/setting.dart';
+import 'package:tasukami/settings/settings_menu.dart';
 
-/// Settings of this application only. Those that are common with `tasu` are
-/// in config.toml.
-///
-/// `sshKey` is a path to a private key for Git. Without it, settings of SSH are
-/// used.
-typedef Settings = ({ThemeMode themeMode, String? sshKey});
-
-/// Where [Settings] are stored. Without it, for example in tests, they are
-/// forgotten when the application is closed.
+/// Where values of settings are stored. Without it, for example in tests, they
+/// are forgotten when the application is closed.
 final preferencesProvider = Provider<SharedPreferencesWithCache?>(
   (ref) => null,
 );
@@ -19,43 +13,77 @@ final settingsProvider = NotifierProvider<SettingsNotifier, Settings>(
   SettingsNotifier.new,
 );
 
-class SettingsNotifier extends Notifier<Settings> {
-  static const _themeMode = 'theme_mode';
-  static const _sshKey = 'ssh_key';
+/// Chosen values of settings.
+class Settings {
+  final Map<String, String> _values;
 
+  const Settings(this._values);
+
+  T of<T>(Setting<T> setting) {
+    final text = _values[setting.key];
+    return (text == null ? null : setting.decode(text)) ?? setting.defaultValue;
+  }
+
+  bool isChanged<T>(Setting<T> setting) => of(setting) != setting.defaultValue;
+}
+
+class SettingsNotifier extends Notifier<Settings> {
   /// Used by `KnownHosts`.
   static const knownHosts = 'known_hosts';
 
+  static const _sshKey = 'ssh_key';
+
   static Future<SharedPreferencesWithCache> open() =>
       SharedPreferencesWithCache.create(
-        cacheOptions: const SharedPreferencesWithCacheOptions(
-          allowList: {_themeMode, _sshKey, knownHosts},
+        cacheOptions: SharedPreferencesWithCacheOptions(
+          allowList: {
+            for (final setting in SettingsMenu.allSettings) setting.key,
+            _sshKey,
+            knownHosts,
+          },
         ),
       );
 
   @override
   Settings build() {
     final preferences = ref.watch(preferencesProvider);
-    return (
-      themeMode:
-          ThemeMode.values.asNameMap()[preferences?.getString(_themeMode)] ??
-          ThemeMode.system,
-      sshKey: preferences?.getString(_sshKey),
-    );
+    return Settings({
+      for (final setting in SettingsMenu.allSettings)
+        setting.key: ?preferences?.getString(setting.key),
+    });
   }
 
-  Future<void> setThemeMode(ThemeMode mode) async {
-    state = (themeMode: mode, sshKey: state.sshKey);
-    await ref.read(preferencesProvider)?.setString(_themeMode, mode.name);
+  Future<void> set<T>(Setting<T> setting, T value) async {
+    final text = setting.encode(value);
+    state = Settings({...state._values, setting.key: text});
+    await ref.read(preferencesProvider)?.setString(setting.key, text);
   }
+}
+
+extension SettingRef on WidgetRef {
+  /// Returns the value of [setting] and rebuilds the widget when it changes.
+  T setting<T>(Setting<T> setting) =>
+      watch(settingsProvider.select((settings) => settings.of(setting)));
+}
+
+/// The path to a private key for Git on a computer. Without it, settings of SSH
+/// are used.
+final sshKeyPathProvider = NotifierProvider<SshKeyPathNotifier, String?>(
+  SshKeyPathNotifier.new,
+);
+
+class SshKeyPathNotifier extends Notifier<String?> {
+  @override
+  String? build() =>
+      ref.watch(preferencesProvider)?.getString(SettingsNotifier._sshKey);
 
   /// An empty [path] means that there is no key.
-  Future<void> setSshKey(String path) async {
+  Future<void> set(String path) async {
     final key = path.trim();
-    state = (themeMode: state.themeMode, sshKey: key.isEmpty ? null : key);
+    state = key.isEmpty ? null : key;
     final preferences = ref.read(preferencesProvider);
     key.isEmpty
-        ? await preferences?.remove(_sshKey)
-        : await preferences?.setString(_sshKey, key);
+        ? await preferences?.remove(SettingsNotifier._sshKey)
+        : await preferences?.setString(SettingsNotifier._sshKey, key);
   }
 }

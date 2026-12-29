@@ -3,9 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/app_theme.dart';
+import 'package:tasukami/home_page.dart';
 import 'package:tasukami/known_hosts.dart';
+import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
-import 'package:tasukami/task_list_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,10 +31,25 @@ class TasukamiApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: ref.watch(settingsProvider).themeMode,
+      themeMode: ref.setting(AppSettings.theme),
       localizationsDelegates: Texts.localizationsDelegates,
       supportedLocales: Texts.supportedLocales,
-      home: const TaskListPage(),
+      builder: _withTextSize,
+      home: const HomePage(),
     );
   }
+
+  static Widget _withTextSize(BuildContext context, Widget? child) => Consumer(
+    builder: (context, ref, _) {
+      if (ref.setting(AppSettings.textSize) == TextSize.normal) return child!;
+      // In addition to the size from the system.
+      const size = 16.0;
+      final scale = MediaQuery.textScalerOf(context).scale(size) / size;
+      return MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(scale * 1.2)),
+        child: child!,
+      );
+    },
+  );
 }

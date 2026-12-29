@@ -15,7 +15,7 @@ final gitBackendProvider = Provider<GitBackend>(
   (ref) => Libgit2Backend(
     GitConnection(
       access: () async => (
-        sshKey: ref.read(settingsProvider).sshKey,
+        sshKey: ref.read(sshKeyPathProvider),
         savedKey: () async => isDesktop ? null : await _savedKey(ref),
         token: () => ref.read(secretStoreProvider).read(Secret.token),
       ),

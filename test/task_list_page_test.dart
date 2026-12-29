@@ -1,27 +1,14 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tasukami/cat.dart';
-import 'package:tasukami/main.dart';
 import 'package:tasukami/paw_checkbox.dart';
-import 'package:tasukami/task_store_provider.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
+import 'support.dart';
+
 void main() {
-  Future<MemoryTaskStore> open(WidgetTester tester, [String? text]) async {
-    final store = MemoryTaskStore(text);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          taskStoreProvider.overrideWith((ref) => store),
-          configStoreProvider.overrideWith((ref) => MemoryTaskStore()),
-        ],
-        child: const TasukamiApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
-    return store;
-  }
+  Future<MemoryTaskStore> open(WidgetTester tester, [String? text]) =>
+      openApp(tester, tasks: text);
 
   Future<void> add(WidgetTester tester, String line) async {
     await tester.enterText(find.byKey(const ValueKey('new task')), line);

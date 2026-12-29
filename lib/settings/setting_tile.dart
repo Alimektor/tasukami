@@ -1,0 +1,70 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/l10n/texts.dart';
+import 'package:tasukami/settings/setting.dart';
+import 'package:tasukami/settings_provider.dart';
+
+/// Shows and changes any [Setting].
+class SettingTile extends ConsumerWidget {
+  final Setting<Object?> setting;
+
+  const SettingTile(this.setting, {super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
+    final title = Text(setting.title(texts));
+    final help = setting.help?.call(texts);
+    switch (setting) {
+      case final SwitchSetting setting:
+        return SwitchListTile(
+          title: title,
+          subtitle: help == null ? null : Text(help),
+          value: ref.setting(setting),
+          onChanged: (value) =>
+              ref.read(settingsProvider.notifier).set(setting, value),
+        );
+      case final ChoiceSetting<Enum> setting:
+        final value = ref.setting<Enum>(setting);
+        return ListTile(
+          title: title,
+          subtitle: Text([setting.labelOf(value, texts), ?help].join('\n')),
+          onTap: () => _choose(context, ref, setting, value),
+        );
+    }
+  }
+
+  Future<void> _choose(
+    BuildContext context,
+    WidgetRef ref,
+    ChoiceSetting<Enum> setting,
+    Enum value,
+  ) async {
+    final settings = ref.read(settingsProvider.notifier);
+    final chosen = await showDialog<Enum>(
+      context: context,
+      builder: (context) {
+        final texts = Texts.of(context);
+        return SimpleDialog(
+          title: Text(setting.title(texts)),
+          children: [
+            RadioGroup<Enum>(
+              groupValue: value,
+              onChanged: (value) => Navigator.pop(context, value),
+              child: Column(
+                children: [
+                  for (final value in setting.labels.keys)
+                    RadioListTile<Enum>(
+                      value: value,
+                      title: Text(setting.labelOf(value, texts)),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+    if (chosen != null) await settings.set<Enum>(setting, chosen);
+  }
+}

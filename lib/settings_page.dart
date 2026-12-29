@@ -1,96 +1,105 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
-import 'package:tasukami/files_settings.dart';
+import 'package:tasukami/page_body.dart';
+import 'package:tasukami/settings/settings_menu.dart';
+import 'package:tasukami/settings/settings_menu_page.dart';
 import 'package:tasukami/settings_provider.dart';
-import 'package:tasukami/sync_settings.dart';
-import 'package:tasukami/task_store_provider.dart';
 
-class SettingsPage extends ConsumerWidget {
+/// The tab with menus of settings and search.
+class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends ConsumerState<SettingsPage> {
+  final _query = TextEditingController();
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(Texts.of(context).settings)),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                SettingsSection(
-                  title: Texts.of(context).theme,
-                  child: SegmentedButton<ThemeMode>(
-                    segments: [
-                      ButtonSegment(
-                        value: ThemeMode.system,
-                        label: Text(Texts.of(context).themeSystem),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.light,
-                        label: Text('Latte'),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.dark,
-                        label: Text('Mocha'),
-                      ),
-                    ],
-                    selected: {ref.watch(settingsProvider).themeMode},
-                    onSelectionChanged: (modes) => ref
-                        .read(settingsProvider.notifier)
-                        .setThemeMode(modes.single),
-                  ),
+      appBar: AppBar(title: Text(texts.settings)),
+      body: PageBody(
+        child: ListenableBuilder(
+          listenable: _query,
+          builder: (context, _) => ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              TextField(
+                key: const ValueKey('settings search'),
+                controller: _query,
+                decoration: InputDecoration(
+                  isDense: true,
+                  prefixIcon: const Icon(Icons.search),
+                  hintText: texts.searchSettings,
+                  suffixIcon: _query.text.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: texts.clear,
+                          onPressed: _query.clear,
+                          icon: const Icon(Icons.clear),
+                        ),
                 ),
-                // On a phone, files are in the private directory.
-                if (isDesktop)
-                  SettingsSection(
-                    title: Texts.of(context).files,
-                    child: const FilesSettings(),
-                  ),
-                SettingsSection(
-                  title: Texts.of(context).synchronization,
-                  child: const SyncSettings(),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 16),
+              _query.text.trim().isEmpty ? _buildMenus() : _buildFound(),
+            ],
           ),
         ),
       ),
     );
   }
-}
 
-/// A card with a title.
-class SettingsSection extends StatelessWidget {
-  final String title;
-  final Widget child;
+  Widget _buildMenus() {
+    final texts = Texts.of(context);
+    return Card(
+      child: Column(
+        children: [
+          for (final menu in SettingsMenu.all)
+            ListTile(
+              leading: Icon(menu.icon),
+              title: Text(menu.title(texts)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => SettingsMenuPage.open(context, menu),
+            ),
+        ],
+      ),
+    );
+  }
 
-  const SettingsSection({super.key, required this.title, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-              const SizedBox(height: 16),
-              child,
-            ],
-          ),
-        ),
+  Widget _buildFound() {
+    final texts = Texts.of(context);
+    final settings = ref.watch(settingsProvider);
+    final found = findSettings(_query.text, texts);
+    if (found.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(16),
+        child: Text(texts.nothingFound),
+      );
+    }
+    return Card(
+      child: Column(
+        children: [
+          for (final (:menu, :setting, :title) in found)
+            ListTile(
+              leading: Icon(menu.icon),
+              title: Text(title),
+              subtitle: setting == null
+                  ? null
+                  : Text(setting.labelOf(settings.of(setting), texts)),
+              onTap: () =>
+                  SettingsMenuPage.open(context, menu, highlighted: setting),
+            ),
+        ],
       ),
     );
   }

@@ -1,4 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/settings/app_settings.dart';
+import 'package:tasukami/settings_provider.dart';
 
 /// What the cat tells the user. The meaning is described in DESIGN.md.
 enum CatMood { awake, happy, asleep, worried }
@@ -6,14 +9,15 @@ enum CatMood { awake, happy, asleep, worried }
 /// A head of a cat drawn with colors of the theme.
 ///
 /// It is a decoration, so the same information must also be in a text.
-class Cat extends StatelessWidget {
+class Cat extends ConsumerWidget {
   final CatMood mood;
   final double size;
 
   const Cat({super.key, required this.mood, this.size = 72});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.setting(AppSettings.showCat)) return const SizedBox.shrink();
     final scheme = Theme.of(context).colorScheme;
     return ExcludeSemantics(
       child: CustomPaint(

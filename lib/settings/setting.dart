@@ -1,0 +1,67 @@
+import 'package:tasukami/l10n/texts.dart';
+
+typedef Label = String Function(Texts texts);
+
+/// One setting of the application.
+///
+/// To add a setting, create it in `AppSettings` and add it to a menu. Storing,
+/// showing and searching do not depend on the setting.
+sealed class Setting<T> {
+  /// The name in the storage. Do not change it, or the value will be lost.
+  final String key;
+  final T defaultValue;
+  final Label title;
+
+  /// An explanation, if the title is not enough.
+  final Label? help;
+
+  const Setting(this.key, this.defaultValue, {required this.title, this.help});
+
+  /// Returns `null` if [text] is not valid, for example after an update.
+  T? decode(String text);
+
+  String encode(T value);
+
+  /// Returns [value] for the user.
+  String labelOf(T value, Texts texts);
+}
+
+/// One of several values. [labels] are in the order of the menu.
+final class ChoiceSetting<T extends Enum> extends Setting<T> {
+  final Map<T, Label> labels;
+
+  const ChoiceSetting(
+    super.key,
+    super.defaultValue, {
+    required super.title,
+    super.help,
+    required this.labels,
+  });
+
+  @override
+  T? decode(String text) => labels.keys.asNameMap()[text];
+
+  @override
+  String encode(T value) => value.name;
+
+  @override
+  String labelOf(T value, Texts texts) => labels[value]!(texts);
+}
+
+final class SwitchSetting extends Setting<bool> {
+  const SwitchSetting(
+    super.key,
+    super.defaultValue, {
+    required super.title,
+    super.help,
+  });
+
+  @override
+  bool? decode(String text) => bool.tryParse(text);
+
+  @override
+  String encode(bool value) => '$value';
+
+  @override
+  String labelOf(bool value, Texts texts) => value ? texts.on : texts.off;
+}

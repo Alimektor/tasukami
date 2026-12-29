@@ -1,9 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tasukami/main.dart';
-import 'package:tasukami/task_store_provider.dart';
 import 'package:tasukami_core/tasukami_core.dart';
+
+import 'support.dart';
 
 void main() {
   final filterField = find.byKey(const ValueKey('filter'));
@@ -11,19 +10,11 @@ void main() {
 
   Future<void> open(WidgetTester tester, {String? saved}) async {
     config = MemoryTaskStore(saved);
-    final tasks = MemoryTaskStore(
-      'Buy milk @shop\nRead @home\nx Buy eggs @shop\n',
+    await openApp(
+      tester,
+      tasks: 'Buy milk @shop\nRead @home\nx Buy eggs @shop\n',
+      config: config,
     );
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          taskStoreProvider.overrideWith((ref) => tasks),
-          configStoreProvider.overrideWith((ref) => config),
-        ],
-        child: const TasukamiApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
   }
 
   void expectTasks(List<String> expected) {

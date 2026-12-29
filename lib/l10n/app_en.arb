@@ -39,13 +39,7 @@
   "emptyTask": "Write what to do",
   "theme": "Theme",
   "themeSystem": "System",
-  "files": "Files",
   "synchronization": "Synchronization",
-  "tasksFile": "Tasks",
-  "doneFile": "Completed tasks",
-  "filesHelp": "The same files are used by tasu. Tasks are not moved to new files.",
-  "useFiles": "Use these files",
-  "filesChanged": "Files are changed",
   "syncOff": "Keep tasks in your own Git repository and use them on several devices.",
   "syncNotYet": "Git is used. Not synchronized since the start.",
   "turnOff": "Turn off",
@@ -208,5 +202,35 @@
         "type": "String"
       }
     }
-  }
+  },
+  "tasks": "Tasks",
+  "on": "On",
+  "off": "Off",
+  "clear": "Clear",
+  "searchSettings": "Search settings",
+  "nothingFound": "Nothing found",
+  "advanced": "Advanced",
+  "advancedChanged": "Advanced · {count} changed",
+  "@advancedChanged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appearance": "Appearance",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "textSize": "Text Size",
+  "textSizeNormal": "Normal, as in the system",
+  "textSizeLarge": "Large",
+  "showCat": "Show Cat",
+  "tabLabels": "Tab Labels",
+  "tabLabelsOpen": "Open Tab",
+  "tabLabelsAll": "All Tabs",
+  "tabLabelsNone": "None",
+  "about": "About",
+  "version": "Version",
+  "sourceCode": "Source code",
+  "licenses": "Licenses of libraries"
 }

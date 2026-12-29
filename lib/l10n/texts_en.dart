@@ -127,26 +127,7 @@ class TextsEn extends Texts {
   String get themeSystem => 'System';
 
   @override
-  String get files => 'Files';
-
-  @override
   String get synchronization => 'Synchronization';
-
-  @override
-  String get tasksFile => 'Tasks';
-
-  @override
-  String get doneFile => 'Completed tasks';
-
-  @override
-  String get filesHelp =>
-      'The same files are used by tasu. Tasks are not moved to new files.';
-
-  @override
-  String get useFiles => 'Use these files';
-
-  @override
-  String get filesChanged => 'Files are changed';
 
   @override
   String get syncOff =>
@@ -338,4 +319,75 @@ class TextsEn extends Texts {
   String serverChangedHelp(String host) {
     return 'Another computer can pretend to be $host. Continue only if you know why the key is different.';
   }
+
+  @override
+  String get tasks => 'Tasks';
+
+  @override
+  String get on => 'On';
+
+  @override
+  String get off => 'Off';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get searchSettings => 'Search settings';
+
+  @override
+  String get nothingFound => 'Nothing found';
+
+  @override
+  String get advanced => 'Advanced';
+
+  @override
+  String advancedChanged(int count) {
+    return 'Advanced · $count changed';
+  }
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get textSize => 'Text Size';
+
+  @override
+  String get textSizeNormal => 'Normal, as in the system';
+
+  @override
+  String get textSizeLarge => 'Large';
+
+  @override
+  String get showCat => 'Show Cat';
+
+  @override
+  String get tabLabels => 'Tab Labels';
+
+  @override
+  String get tabLabelsOpen => 'Open Tab';
+
+  @override
+  String get tabLabelsAll => 'All Tabs';
+
+  @override
+  String get tabLabelsNone => 'None';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get version => 'Version';
+
+  @override
+  String get sourceCode => 'Source code';
+
+  @override
+  String get licenses => 'Licenses of libraries';
 }
