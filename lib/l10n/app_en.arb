@@ -536,5 +536,32 @@
   "periodSwitchButtons": "Buttons",
   "periodSwitchMenu": "Menu",
   "pullPeriod": "Pull to Change Period",
-  "pullPeriodHelp": "Down for a month, up for a week"
+  "pullPeriodHelp": "Down for a month, up for a week",
+  "reminders": "Reminders",
+  "reminderDone": "Done",
+  "reminderSnooze": "In 1 hour",
+  "reminderOpen": "Open",
+  "summary": "Today: {today, plural, =0{no tasks} =1{1 task} other{{today} tasks}}{overdue, plural, =0{} other{, {overdue} overdue}}",
+  "@summary": {
+    "placeholders": {
+      "today": {
+        "type": "int"
+      },
+      "overdue": {
+        "type": "int"
+      }
+    }
+  },
+  "tasksWithTime": "Tasks With Time",
+  "tasksWithTimeHelp": "At the time of the task",
+  "morningSummary": "Morning Summary",
+  "morningSummaryHelp": "Only if there is something to do",
+  "summaryTime": "Summary Time",
+  "notificationsUnknown": "Notifications do not work on this device",
+  "notificationsNeedApp": "On this system, reminders come only while the application is open.",
+  "notificationsDenied": "Notifications are turned off in the system, so there are no reminders.",
+  "notificationsInexact": "Reminders can be a few minutes late. Allow alarms to have them on time.",
+  "notificationsAllowed": "Notifications are allowed",
+  "openSystemSettings": "Open system settings",
+  "allowExact": "Allow"
 }

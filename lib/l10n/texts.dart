@@ -1919,6 +1919,108 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Down for a month, up for a week'**
   String get pullPeriodHelp;
+
+  /// No description provided for @reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get reminders;
+
+  /// No description provided for @reminderDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get reminderDone;
+
+  /// No description provided for @reminderSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'In 1 hour'**
+  String get reminderSnooze;
+
+  /// No description provided for @reminderOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get reminderOpen;
+
+  /// No description provided for @summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Today: {today, plural, =0{no tasks} =1{1 task} other{{today} tasks}}{overdue, plural, =0{} other{, {overdue} overdue}}'**
+  String summary(int today, int overdue);
+
+  /// No description provided for @tasksWithTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks With Time'**
+  String get tasksWithTime;
+
+  /// No description provided for @tasksWithTimeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'At the time of the task'**
+  String get tasksWithTimeHelp;
+
+  /// No description provided for @morningSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning Summary'**
+  String get morningSummary;
+
+  /// No description provided for @morningSummaryHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only if there is something to do'**
+  String get morningSummaryHelp;
+
+  /// No description provided for @summaryTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary Time'**
+  String get summaryTime;
+
+  /// No description provided for @notificationsUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications do not work on this device'**
+  String get notificationsUnknown;
+
+  /// No description provided for @notificationsNeedApp.
+  ///
+  /// In en, this message translates to:
+  /// **'On this system, reminders come only while the application is open.'**
+  String get notificationsNeedApp;
+
+  /// No description provided for @notificationsDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are turned off in the system, so there are no reminders.'**
+  String get notificationsDenied;
+
+  /// No description provided for @notificationsInexact.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders can be a few minutes late. Allow alarms to have them on time.'**
+  String get notificationsInexact;
+
+  /// No description provided for @notificationsAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are allowed'**
+  String get notificationsAllowed;
+
+  /// No description provided for @openSystemSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open system settings'**
+  String get openSystemSettings;
+
+  /// No description provided for @allowExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get allowExact;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

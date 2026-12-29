@@ -53,6 +53,12 @@ Cozy, soft and calm. Cats are an accent, not a background.
   has a border. Tooltips show keys on a computer.
 - Without animations in the system there are none here.
 
+## Notifications
+
+- Only what the user asked for: tasks with time and the morning summary.
+- The permission is asked when it is needed for the first time, never at the
+  start. If it is refused, the settings explain what to do.
+
 ## Cats
 
 - Where: header, empty list, loading, errors, application icon.

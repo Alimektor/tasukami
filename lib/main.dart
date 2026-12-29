@@ -6,6 +6,9 @@ import 'package:tasukami/app_theme.dart';
 import 'package:tasukami/celebration.dart';
 import 'package:tasukami/home_page.dart';
 import 'package:tasukami/messenger.dart';
+import 'package:tasukami/reminders/local_notifications.dart';
+import 'package:tasukami/reminders/notifications.dart';
+import 'package:tasukami/reminders/reminder_actions.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
 
@@ -13,12 +16,43 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await PlatformSpecific.initialize(); // Certificates of libgit2 on Android.
   final preferences = await SettingsNotifier.open();
-  runApp(
-    ProviderScope(
-      overrides: [preferencesProvider.overrideWithValue(preferences)],
-      child: const TasukamiApp(),
-    ),
+  late final ProviderContainer container;
+  final notifications = await _openNotifications(
+    (action, line) =>
+        container.read(reminderActionsProvider).perform(action, line),
   );
+  container = ProviderContainer(
+    overrides: [
+      preferencesProvider.overrideWithValue(preferences),
+      notificationsProvider.overrideWithValue(notifications),
+    ],
+  );
+  runApp(
+    UncontrolledProviderScope(container: container, child: const TasukamiApp()),
+  );
+  if (notifications == null) return;
+  final actions = container.read(reminderActionsProvider)..listenToBackground();
+  final line = await notifications.launchLine();
+  if (line == null) return;
+  // The form is opened above the main page.
+  await WidgetsBinding.instance.endOfFrame;
+  await actions.perform(ReminderAction.open, line);
+}
+
+/// The application works without notifications too.
+Future<LocalNotifications?> _openNotifications(
+  ReminderCallback onAction,
+) async {
+  try {
+    return await LocalNotifications.open(
+      lookupTexts(const Locale('en')),
+      onAction: onAction,
+      onBackground: onBackgroundNotification,
+    );
+  } catch (error) {
+    debugPrint('Notifications do not work: $error');
+    return null;
+  }
 }
 
 class TasukamiApp extends ConsumerWidget {

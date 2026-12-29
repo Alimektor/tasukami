@@ -1064,4 +1064,73 @@ class TextsEn extends Texts {
 
   @override
   String get pullPeriodHelp => 'Down for a month, up for a week';
+
+  @override
+  String get reminders => 'Reminders';
+
+  @override
+  String get reminderDone => 'Done';
+
+  @override
+  String get reminderSnooze => 'In 1 hour';
+
+  @override
+  String get reminderOpen => 'Open';
+
+  @override
+  String summary(int today, int overdue) {
+    String _temp0 = intl.Intl.pluralLogic(
+      today,
+      locale: localeName,
+      other: '$today tasks',
+      one: '1 task',
+      zero: 'no tasks',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      overdue,
+      locale: localeName,
+      other: ', $overdue overdue',
+      zero: '',
+    );
+    return 'Today: $_temp0$_temp1';
+  }
+
+  @override
+  String get tasksWithTime => 'Tasks With Time';
+
+  @override
+  String get tasksWithTimeHelp => 'At the time of the task';
+
+  @override
+  String get morningSummary => 'Morning Summary';
+
+  @override
+  String get morningSummaryHelp => 'Only if there is something to do';
+
+  @override
+  String get summaryTime => 'Summary Time';
+
+  @override
+  String get notificationsUnknown => 'Notifications do not work on this device';
+
+  @override
+  String get notificationsNeedApp =>
+      'On this system, reminders come only while the application is open.';
+
+  @override
+  String get notificationsDenied =>
+      'Notifications are turned off in the system, so there are no reminders.';
+
+  @override
+  String get notificationsInexact =>
+      'Reminders can be a few minutes late. Allow alarms to have them on time.';
+
+  @override
+  String get notificationsAllowed => 'Notifications are allowed';
+
+  @override
+  String get openSystemSettings => 'Open system settings';
+
+  @override
+  String get allowExact => 'Allow';
 }

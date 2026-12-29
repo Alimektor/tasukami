@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
+import 'package:tasukami/reminders/reminder_settings.dart';
 import 'package:tasukami/settings/about_section.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings/setting.dart';
@@ -64,6 +65,16 @@ class SettingsMenu {
         AppSettings.periodSwitch,
         AppSettings.pullPeriod,
       ],
+    ),
+    SettingsMenu(
+      icon: Icons.notifications_outlined,
+      title: (texts) => texts.reminders,
+      settings: [
+        AppSettings.tasksWithTime,
+        AppSettings.morningSummary,
+        AppSettings.summaryTime,
+      ],
+      content: const ReminderSettings(),
     ),
     SettingsMenu(
       icon: Icons.palette_outlined,

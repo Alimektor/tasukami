@@ -31,6 +31,20 @@ class SettingTile extends ConsumerWidget {
           subtitle: Text([setting.labelOf(value, texts), ?help].join('\n')),
           onTap: () => _choose(context, ref, setting, value),
         );
+      case final TimeSetting setting:
+        final value = ref.setting(setting);
+        return ListTile(
+          title: title,
+          subtitle: Text(value.format(context)),
+          onTap: () async {
+            final settings = ref.read(settingsProvider.notifier);
+            final chosen = await showTimePicker(
+              context: context,
+              initialTime: value,
+            );
+            if (chosen != null) await settings.set(setting, chosen);
+          },
+        );
     }
   }
 

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/calendar_page.dart';
 import 'package:tasukami/home_tab.dart';
 import 'package:tasukami/l10n/texts.dart';
+import 'package:tasukami/reminders/reminders_provider.dart';
 import 'package:tasukami/selection.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_page.dart';
@@ -21,6 +22,8 @@ class HomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Plans notifications while the application is open.
+    ref.listen(remindersProvider, (_, _) {});
     final tab = ref.watch(homeTabProvider);
     final tabs = ref.read(homeTabProvider.notifier);
     final isSelecting = ref.watch(

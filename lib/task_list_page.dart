@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +12,7 @@ import 'package:tasukami/held_tasks.dart';
 import 'package:tasukami/home_tab.dart';
 import 'package:tasukami/leaving.dart';
 import 'package:tasukami/pins_row.dart';
+import 'package:tasukami/reminders/reminders_provider.dart';
 import 'package:tasukami/section_header.dart';
 import 'package:tasukami/selection.dart';
 import 'package:tasukami/selection_bar.dart';
@@ -50,7 +53,9 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
     _lifecycle = AppLifecycleListener(
       onResume: () async {
         await _refresh();
-        if (mounted) await ref.read(syncProvider.notifier).onOpened();
+        if (!mounted) return;
+        unawaited(ref.read(remindersProvider.notifier).checkAccess());
+        await ref.read(syncProvider.notifier).onOpened();
       },
       onHide: () => ref.read(syncProvider.notifier).onHidden(),
     );

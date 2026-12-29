@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/calendar_provider.dart';
@@ -8,6 +10,7 @@ import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/messenger.dart';
 import 'package:tasukami/quick_panel.dart';
 import 'package:tasukami/pins_provider.dart';
+import 'package:tasukami/reminders/reminders_provider.dart';
 import 'package:tasukami/selection.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
@@ -196,10 +199,23 @@ class TaskActions {
   bool get _hasUndo => _ref.read(settingsProvider).of(AppSettings.undoMessages);
 
   Future<String?> _add(String line) =>
-      _change(() => _tasks.add(line), _texts.taskAdded);
+      _save(line, () => _tasks.add(line), _texts.taskAdded);
 
   Future<String?> _edit(TaskEntry entry, String line) =>
-      _change(() => _tasks.edit(entry, line), _texts.taskChanged);
+      _save(line, () => _tasks.edit(entry, line), _texts.taskChanged);
+
+  /// The first task with time is a good moment to ask about notifications.
+  Future<String?> _save(
+    String line,
+    Future<String?> Function() change,
+    String message,
+  ) async {
+    final error = await _change(change, message);
+    if (error == null && TaskItem.parse(line).time != null) {
+      unawaited(_ref.read(remindersProvider.notifier).ask());
+    }
+    return error;
+  }
 
   void openMenu(TaskEntry entry) => _showSheet(
     (context) => TaskMenu(

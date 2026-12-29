@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/examples.dart';
 import 'package:tasukami/main.dart';
+import 'package:tasukami/reminders/notifications.dart';
 import 'package:tasukami/settings/setting.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/sync_notifier.dart';
@@ -16,6 +17,7 @@ Future<MemoryTaskStore> openApp(
   MemoryTaskStore? config,
   MemoryTaskStore? archive,
   SyncProvider? sync,
+  Notifications? notifications,
   bool isFirstStart = false,
 }) async {
   tester.view
@@ -29,6 +31,7 @@ Future<MemoryTaskStore> openApp(
       overrides: [
         taskStoreProvider.overrideWith((ref) => store),
         syncProvidersProvider.overrideWith((ref) => [?sync]),
+        notificationsProvider.overrideWithValue(notifications),
         if (!isFirstStart)
           firstTasksProvider.overrideWithValue(() async => const []),
         archiveStoreProvider.overrideWith(

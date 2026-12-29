@@ -294,6 +294,26 @@ abstract final class AppSettings {
     help: (texts) => texts.pullPeriodHelp,
   );
 
+  static final tasksWithTime = SwitchSetting(
+    'tasks_with_time',
+    true,
+    title: (texts) => texts.tasksWithTime,
+    help: (texts) => texts.tasksWithTimeHelp,
+  );
+
+  static final morningSummary = SwitchSetting(
+    'morning_summary',
+    false,
+    title: (texts) => texts.morningSummary,
+    help: (texts) => texts.morningSummaryHelp,
+  );
+
+  static final summaryTime = TimeSetting(
+    'summary_time',
+    const TimeOfDay(hour: 9, minute: 0),
+    title: (texts) => texts.summaryTime,
+  );
+
   static final swipeRight = _gesture(
     'swipe_right',
     TaskGesture.complete,

@@ -1,3 +1,4 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
 
 typedef Label = String Function(Texts texts);
@@ -64,4 +65,30 @@ final class SwitchSetting extends Setting<bool> {
 
   @override
   String labelOf(bool value, Texts texts) => value ? texts.on : texts.off;
+}
+
+final class TimeSetting extends Setting<TimeOfDay> {
+  const TimeSetting(
+    super.key,
+    super.defaultValue, {
+    required super.title,
+    super.help,
+  });
+
+  @override
+  TimeOfDay? decode(String text) {
+    if (text.split(':').map(int.tryParse).toList()
+        case [final hour?, final minute?]
+        when hour >= 0 && hour < 24 && minute >= 0 && minute < 60) {
+      return TimeOfDay(hour: hour, minute: minute);
+    }
+    return null;
+  }
+
+  @override
+  String encode(TimeOfDay value) =>
+      '${value.hour}:${'${value.minute}'.padLeft(2, '0')}';
+
+  @override
+  String labelOf(TimeOfDay value, Texts texts) => encode(value);
 }
