@@ -116,6 +116,31 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
     );
   }
 
+  /// Replaces a project or context in all tasks. Names have signs.
+  Future<String?> renameTag(String tag, String name) {
+    List<T>? rename<T>(List<T> tags, List<T> renamed) {
+      if (!tags.any((other) => '$other' == tag)) return null;
+      final result = <String, T>{
+        for (final other in tags)
+          if ('$other' == tag) name: renamed.single else '$other': other,
+      };
+      return result.values.toList();
+    }
+
+    final renamed = TaskItem.parse(name);
+    return _run((service) {
+      final changes = <TaskEntry, TaskItem>{};
+      for (final entry in service.entries) {
+        final task = entry.task;
+        final projects = rename(task.projects, renamed.projects);
+        final contexts = rename(task.contexts, renamed.contexts);
+        if (projects == null && contexts == null) continue;
+        changes[entry] = task.copyWith(projects: projects, contexts: contexts);
+      }
+      return service.updateAll(changes);
+    });
+  }
+
   Future<String?> remove(TaskEntry entry) =>
       _run((service) => service.remove(entry));
 

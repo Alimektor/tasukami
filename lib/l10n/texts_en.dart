@@ -58,9 +58,6 @@ class TextsEn extends Texts {
   String get clearFilter => 'Clear filter';
 
   @override
-  String get deleteFilter => 'Delete filter';
-
-  @override
   String get loadingTasks => 'Loading tasks';
 
   @override
@@ -238,11 +235,6 @@ class TextsEn extends Texts {
   @override
   String filterDeleted(String name) {
     return 'Filter \"$name\" is deleted';
-  }
-
-  @override
-  String filterHelp(String query) {
-    return '$query\nA filter with the same name is replaced.';
   }
 
   @override
@@ -705,4 +697,55 @@ class TextsEn extends Texts {
 
   @override
   String get overdueByDate => 'By Date';
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String get allTasks => 'All tasks';
+
+  @override
+  String get savedFilters => 'Saved filters';
+
+  @override
+  String get openFilters => 'Open filters';
+
+  @override
+  String get rename => 'Rename';
+
+  @override
+  String get renameTagHelp =>
+      'It is changed in all tasks, except for archived ones.';
+
+  @override
+  String tagExists(String name) {
+    return '\"$name\" already exists. The two will be joined.';
+  }
+
+  @override
+  String get filterExists =>
+      'A filter with this name already exists. It will be replaced.';
+
+  @override
+  String tagRenamed(String name) {
+    return '\"$name\" is renamed';
+  }
+
+  @override
+  String get invalidName => 'A name must be one word';
+
+  @override
+  String get tagOrder => 'Order of Projects';
+
+  @override
+  String get tagOrderHelp => 'Also of contexts';
+
+  @override
+  String get tagOrderAlphabetical => 'Alphabetical';
+
+  @override
+  String get tagOrderMostTasks => 'Most Tasks First';
+
+  @override
+  String get showTagCounts => 'Show Number of Tasks';
 }

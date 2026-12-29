@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tasukami/settings/app_settings.dart';
+import 'package:tasukami/side_menu.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 import 'support.dart';
@@ -71,29 +73,88 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(config.text, "[filters]\nShop = '@shop'\n");
-    expect(find.widgetWithText(InputChip, 'Shop'), findsOneWidget);
   });
 
-  testWidgets('uses, deletes and restores a saved filter', (tester) async {
-    await open(tester, saved: "[filters]\nShop = '@shop'\n");
-    final chip = find.widgetWithText(InputChip, 'Shop');
+  Future<void> openMenu(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Open filters'));
+    await tester.pumpAndSettle();
+  }
 
-    await tester.tap(chip);
+  /// Finds a row of the side menu.
+  Finder row(String text) => find.descendant(
+    of: find.byType(SideMenu),
+    matching: find.widgetWithText(ListTile, text),
+  );
+
+  Future<void> choose(WidgetTester tester, Finder finder, String action) async {
+    await tester.longPress(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, action));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('uses, renames, deletes and restores a saved filter', (
+    tester,
+  ) async {
+    await open(tester, saved: "[filters]\nShop = '@shop'\n");
+    await openMenu(tester);
+    await tester.tap(row('Shop'));
     await tester.pumpAndSettle();
     expectTasks(['Buy milk']);
-    expect(tester.widget<InputChip>(chip).selected, isTrue);
-    await tester.tap(chip);
+
+    await openMenu(tester);
+    await choose(tester, row('Shop'), 'Rename');
+    await tester.enterText(find.byType(TextFormField), 'Market');
+    await tester.tap(find.widgetWithText(FilledButton, 'Rename'));
+    await tester.pumpAndSettle();
+    expect(config.text, "[filters]\nMarket = '@shop'\n");
+
+    await choose(tester, row('Market'), 'Delete');
+    expect(row('Market'), findsNothing);
+    expect(config.text, '[filters]\n');
+    await tester.tap(row('All tasks'));
     await tester.pumpAndSettle();
     expectTasks(['Buy milk', 'Read', 'Buy eggs']);
-
-    await tester.tap(find.byTooltip('Delete filter'));
-    await tester.pumpAndSettle();
-    expect(chip, findsNothing);
-    expect(config.text, '[filters]\n');
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
-    expect(chip, findsOneWidget);
-    expect(config.text, "[filters]\nShop = '@shop'\n");
+    expect(config.text, "[filters]\nMarket = '@shop'\n");
+  });
+
+  testWidgets('shows projects and contexts with numbers', (tester) async {
+    final store = await openApp(
+      tester,
+      tasks: 'A +b @x\nB +b +a\nC +c +c\nx D +done\n',
+    );
+    await openMenu(tester);
+    expect(row('done'), findsNothing);
+    expect(
+      find.descendant(of: row('b'), matching: find.text('2')),
+      findsOneWidget,
+    );
+    double top(String text) => tester.getTopLeft(row(text)).dy;
+    expect(top('a'), lessThan(top('b')));
+    await changeSetting(tester, AppSettings.tagOrder, TagOrder.mostTasks);
+    expect(top('b'), lessThan(top('a')));
+    await changeSetting(tester, AppSettings.showTagCounts, false);
+    expect(find.text('2'), findsNothing);
+
+    await tester.tap(row('b'));
+    await tester.pumpAndSettle();
+    expect(find.text('C'), findsNothing);
+    await openMenu(tester);
+    await choose(tester, row('b'), 'Rename');
+    final name = find.byType(TextFormField);
+    await tester.enterText(name, 'two words');
+    await tester.tap(find.widgetWithText(FilledButton, 'Rename'));
+    await tester.pumpAndSettle();
+    expect(find.text('A name must be one word'), findsOneWidget);
+    await tester.enterText(name, 'a');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('will be joined'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Rename'));
+    await tester.pumpAndSettle();
+    expect(store.text, 'A +a @x\nB +a\nC +c +c\nx D +done\n');
+    expect(tester.widget<TextField>(filterField).controller!.text, '+a');
   });
 
   testWidgets('reads filters again', (tester) async {
@@ -101,6 +162,7 @@ void main() {
     config.text = "[filters]\nHome = '@home'\n";
     await tester.tap(find.byTooltip('Refresh'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(InputChip, 'Home'), findsOneWidget);
+    await openMenu(tester);
+    expect(row('Home'), findsOneWidget);
   });
 }

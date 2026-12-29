@@ -9,6 +9,7 @@ import 'package:tasukami/held_tasks.dart';
 import 'package:tasukami/home_page.dart';
 import 'package:tasukami/leaving.dart';
 import 'package:tasukami/section_header.dart';
+import 'package:tasukami/side_menu.dart';
 import 'package:tasukami/sort_button.dart';
 import 'package:tasukami/sync_notifier.dart';
 import 'package:tasukami/sync_setup_page.dart';
@@ -74,6 +75,7 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
   Widget build(BuildContext context) {
     final tasks = ref.watch(taskListProvider);
     return Scaffold(
+      drawer: Drawer(child: SideMenu(onChosen: () => Navigator.pop(context))),
       body: EdgeGuard(
         child: SafeArea(
           child: Center(
@@ -142,10 +144,11 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
           ],
         ),
         const Padding(
-          padding: EdgeInsets.fromLTRB(16, 8, 8, 0),
+          padding: EdgeInsets.fromLTRB(8, 8, 8, 0),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              _MenuButton(),
               Expanded(child: FilterBar()),
               SortButton(),
             ],
@@ -236,6 +239,17 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
       ],
     );
   }
+}
+
+class _MenuButton extends StatelessWidget {
+  const _MenuButton();
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: Texts.of(context).openFilters,
+    onPressed: Scaffold.of(context).openDrawer,
+    icon: const Icon(Icons.menu),
+  );
 }
 
 class _Header extends StatelessWidget {

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/celebration.dart';
+import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/messenger.dart';
 import 'package:tasukami/quick_panel.dart';
@@ -112,6 +113,34 @@ class TaskActions {
       _texts.tasksMoved(tasks.length),
     );
     showError(error);
+  }
+
+  /// Returns an error message, or `null`.
+  Future<String?> renameTag(String tag, String name) async {
+    if (name == tag) return null;
+    if (name.length < 2 || name.contains(RegExp(r'\s'))) {
+      return _texts.invalidName;
+    }
+    final error = await _change(
+      () => _tasks.renameTag(tag, name),
+      _texts.tagRenamed(tag.substring(1)),
+    );
+    final filter = _ref.read(filterProvider);
+    if (error == null && filter.query.trim() == tag) {
+      _ref.read(filterProvider.notifier).setQuery(name);
+    }
+    return error;
+  }
+
+  Future<void> deleteFilter(SavedFilter filter) async {
+    final saved = _ref.read(savedFiltersProvider.notifier);
+    final error = await saved.remove(filter.name);
+    if (error != null) return showError(error);
+    _messenger.show(
+      _texts.filterDeleted(filter.name),
+      onUndo: () async =>
+          showError(await saved.save(filter.name, filter.query)),
+    );
   }
 
   Future<void> removeExamples() async =>

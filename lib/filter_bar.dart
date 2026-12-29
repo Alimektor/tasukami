@@ -3,10 +3,9 @@ import 'package:tasukami/l10n/texts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/app_theme.dart';
 import 'package:tasukami/filter_provider.dart';
-import 'package:tasukami/save_filter_dialog.dart';
-import 'package:tasukami_core/tasukami_core.dart';
+import 'package:tasukami/name_dialog.dart';
 
-/// Searches and filters tasks, and shows saved filters.
+/// Searches and filters tasks, and saves filters.
 class FilterBar extends ConsumerStatefulWidget {
   const FilterBar({super.key});
 
@@ -38,35 +37,18 @@ class _FilterBarState extends ConsumerState<FilterBar> {
 
   void _save(String? name) {
     final query = _query.text;
+    final texts = Texts.of(context);
     showDialog<void>(
       context: context,
-      builder: (context) => SaveFilterDialog(
+      builder: (context) => NameDialog(
+        title: texts.saveFilter,
         name: name ?? '',
-        query: query,
+        action: texts.save,
+        help: query,
+        warning: (name) => _saved.has(name) ? texts.filterExists : null,
         onSave: (name) => _saved.save(name, query),
       ),
     );
-  }
-
-  Future<void> _delete(SavedFilter filter) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final texts = Texts.of(context);
-    final saved = _saved;
-    final error = await saved.remove(filter.name);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(error ?? texts.filterDeleted(filter.name)),
-          persist: false,
-          action: error != null
-              ? null
-              : SnackBarAction(
-                  label: texts.undo,
-                  onPressed: () => saved.save(filter.name, filter.query),
-                ),
-        ),
-      );
   }
 
   @override
@@ -78,61 +60,36 @@ class _FilterBarState extends ConsumerState<FilterBar> {
         .where((filter) => filter.query == query.trim())
         .firstOrNull;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        TextField(
-          key: const ValueKey('filter'),
-          controller: _query,
-          onChanged: ref.read(filterProvider.notifier).setQuery,
-          decoration: InputDecoration(
-            isDense: true,
-            border: searchBorder,
-            prefixIcon: const Icon(Icons.search),
-            hintText: Texts.of(context).filterHint,
-            errorText: error,
-            suffixIcon: isEmpty
-                ? null
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        tooltip: Texts.of(context).saveFilter,
-                        onPressed: error == null
-                            ? () => _save(current?.name)
-                            : null,
-                        icon: const Icon(Icons.bookmark_add_outlined),
-                      ),
-                      IconButton(
-                        tooltip: Texts.of(context).clearFilter,
-                        onPressed: () => _use(''),
-                        icon: const Icon(Icons.clear),
-                      ),
-                    ],
+    return TextField(
+      key: const ValueKey('filter'),
+      controller: _query,
+      onChanged: ref.read(filterProvider.notifier).setQuery,
+      decoration: InputDecoration(
+        isDense: true,
+        border: searchBorder,
+        prefixIcon: const Icon(Icons.search),
+        hintText: Texts.of(context).filterHint,
+        errorText: error,
+        suffixIcon: isEmpty
+            ? null
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: Texts.of(context).saveFilter,
+                    onPressed: error == null
+                        ? () => _save(current?.name)
+                        : null,
+                    icon: const Icon(Icons.bookmark_add_outlined),
                   ),
-          ),
-        ),
-        if (filters.isNotEmpty)
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.only(top: 8),
-            child: Row(
-              spacing: 8,
-              children: [
-                for (final filter in filters)
-                  InputChip(
-                    label: Text(filter.name),
-                    tooltip: filter.query,
-                    selected: filter == current,
-                    onSelected: (isSelected) =>
-                        _use(isSelected ? filter.query : ''),
-                    deleteButtonTooltipMessage: Texts.of(context).deleteFilter,
-                    onDeleted: () => _delete(filter),
+                  IconButton(
+                    tooltip: Texts.of(context).clearFilter,
+                    onPressed: () => _use(''),
+                    icon: const Icon(Icons.clear),
                   ),
-              ],
-            ),
-          ),
-      ],
+                ],
+              ),
+      ),
     );
   }
 }

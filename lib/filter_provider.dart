@@ -84,6 +84,22 @@ class SavedFiltersNotifier extends AsyncNotifier<List<SavedFilter>> {
   Future<String?> save(String name, String query) =>
       _run((saved) => saved.save(name, query));
 
+  bool has(String name) =>
+      state.value?.any(
+        (filter) => filter.name.toLowerCase() == name.toLowerCase(),
+      ) ??
+      false;
+
+  Future<String?> rename(SavedFilter filter, String name) =>
+      _run((saved) async {
+        if (name == filter.name) return;
+        // The new one is first, so the filter is not lost if saving fails.
+        await saved.save(name, filter.query);
+        if (name.toLowerCase() != filter.name.toLowerCase()) {
+          await saved.remove(filter.name);
+        }
+      });
+
   Future<String?> remove(String name) => _run((saved) => saved.remove(name));
 
   Future<SavedFilters> _open() async =>

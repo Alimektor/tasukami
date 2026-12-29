@@ -10,6 +10,9 @@ enum AddTasksWith { quickPanel, taskForm }
 /// How many lines a text of a task takes.
 enum TextLines { three, one, all }
 
+/// The order of projects and contexts.
+enum TagOrder { alphabetical, mostTasks }
+
 enum FutureTasks { hidden, pale, normal }
 
 enum OverdueTasks { sectionWithButton, section, byDate }
@@ -153,6 +156,23 @@ abstract final class AppSettings {
       OverdueTasks.section: (texts) => texts.overdueSection,
       OverdueTasks.byDate: (texts) => texts.overdueByDate,
     },
+  );
+
+  static final tagOrder = ChoiceSetting(
+    'tag_order',
+    TagOrder.alphabetical,
+    title: (texts) => texts.tagOrder,
+    help: (texts) => texts.tagOrderHelp,
+    labels: {
+      TagOrder.alphabetical: (texts) => texts.tagOrderAlphabetical,
+      TagOrder.mostTasks: (texts) => texts.tagOrderMostTasks,
+    },
+  );
+
+  static final showTagCounts = SwitchSetting(
+    'show_tag_counts',
+    true,
+    title: (texts) => texts.showTagCounts,
   );
 
   static final undoMessages = SwitchSetting(

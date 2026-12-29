@@ -186,12 +186,6 @@ abstract class Texts {
   /// **'Clear filter'**
   String get clearFilter;
 
-  /// No description provided for @deleteFilter.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete filter'**
-  String get deleteFilter;
-
   /// No description provided for @loadingTasks.
   ///
   /// In en, this message translates to:
@@ -533,12 +527,6 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Filter \"{name}\" is deleted'**
   String filterDeleted(String name);
-
-  /// No description provided for @filterHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'{query}\nA filter with the same name is replaced.'**
-  String filterHelp(String query);
 
   /// No description provided for @syncedAt.
   ///
@@ -1361,6 +1349,96 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'By Date'**
   String get overdueByDate;
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @allTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'All tasks'**
+  String get allTasks;
+
+  /// No description provided for @savedFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved filters'**
+  String get savedFilters;
+
+  /// No description provided for @openFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Open filters'**
+  String get openFilters;
+
+  /// No description provided for @rename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get rename;
+
+  /// No description provided for @renameTagHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'It is changed in all tasks, except for archived ones.'**
+  String get renameTagHelp;
+
+  /// No description provided for @tagExists.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" already exists. The two will be joined.'**
+  String tagExists(String name);
+
+  /// No description provided for @filterExists.
+  ///
+  /// In en, this message translates to:
+  /// **'A filter with this name already exists. It will be replaced.'**
+  String get filterExists;
+
+  /// No description provided for @tagRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" is renamed'**
+  String tagRenamed(String name);
+
+  /// No description provided for @invalidName.
+  ///
+  /// In en, this message translates to:
+  /// **'A name must be one word'**
+  String get invalidName;
+
+  /// No description provided for @tagOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Order of Projects'**
+  String get tagOrder;
+
+  /// No description provided for @tagOrderHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Also of contexts'**
+  String get tagOrderHelp;
+
+  /// No description provided for @tagOrderAlphabetical.
+  ///
+  /// In en, this message translates to:
+  /// **'Alphabetical'**
+  String get tagOrderAlphabetical;
+
+  /// No description provided for @tagOrderMostTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Most Tasks First'**
+  String get tagOrderMostTasks;
+
+  /// No description provided for @showTagCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Number of Tasks'**
+  String get showTagCounts;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

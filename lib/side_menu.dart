@@ -1,0 +1,261 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/cat.dart';
+import 'package:tasukami/filter_provider.dart';
+import 'package:tasukami/l10n/texts.dart';
+import 'package:tasukami/name_dialog.dart';
+import 'package:tasukami/settings/app_settings.dart';
+import 'package:tasukami/settings_provider.dart';
+import 'package:tasukami/task_actions.dart';
+import 'package:tasukami/task_list_provider.dart';
+import 'package:tasukami_core/tasukami_core.dart';
+
+/// Projects or contexts with numbers of tasks left, in the chosen order.
+List<({String tag, int count})> _countTags(
+  Iterable<TaskEntry> entries,
+  Iterable<Object> Function(TaskItem task) tagsOf,
+  TagOrder order,
+) {
+  final counts = <String, int>{};
+  for (final entry in entries.pending) {
+    for (final tag in {for (final tag in tagsOf(entry.task)) '$tag'}) {
+      counts[tag] = (counts[tag] ?? 0) + 1;
+    }
+  }
+  final tags = [
+    for (final MapEntry(key: tag, value: count) in counts.entries)
+      (tag: tag, count: count),
+  ];
+  return tags..sort((a, b) {
+    final byCount = order == TagOrder.mostTasks
+        ? b.count.compareTo(a.count)
+        : 0;
+    return byCount != 0
+        ? byCount
+        : a.tag.toLowerCase().compareTo(b.tag.toLowerCase());
+  });
+}
+
+/// Saved filters, projects and contexts.
+class SideMenu extends ConsumerWidget {
+  /// Is called when something is chosen, for example to close the menu.
+  final VoidCallback onChosen;
+
+  const SideMenu({super.key, required this.onChosen});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Texts.of(context);
+    final entries = ref.watch(taskListProvider).value ?? const <TaskEntry>[];
+    final filters = ref.watch(savedFiltersProvider).value ?? const [];
+    final order = ref.setting(AppSettings.tagOrder);
+    final hasCounts = ref.setting(AppSettings.showTagCounts);
+
+    List<Widget> tags(
+      String title,
+      IconData icon,
+      Iterable<Object> Function(TaskItem task) tagsOf,
+    ) {
+      final tags = _countTags(entries, tagsOf, order);
+      return [
+        if (tags.isNotEmpty) _Title(title),
+        for (final (:tag, :count) in tags)
+          _FilterTile(
+            icon: icon,
+            name: tag.substring(1),
+            query: tag,
+            count: hasCounts ? count : null,
+            onChosen: onChosen,
+            actions: [
+              (
+                icon: Icons.edit_outlined,
+                label: texts.rename,
+                onTap: () => _renameTag(context, ref, tag),
+              ),
+            ],
+          ),
+      ];
+    }
+
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Row(
+              spacing: 16,
+              children: [
+                const Cat(mood: CatMood.awake, size: 40),
+                Text(
+                  texts.filters,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ],
+            ),
+          ),
+          _FilterTile(
+            icon: Icons.checklist,
+            name: texts.allTasks,
+            query: '',
+            onChosen: onChosen,
+          ),
+          if (filters.isNotEmpty) _Title(texts.savedFilters),
+          for (final filter in filters)
+            _FilterTile(
+              icon: Icons.bookmark_outline,
+              name: filter.name,
+              query: filter.query,
+              onChosen: onChosen,
+              actions: [
+                (
+                  icon: Icons.edit_outlined,
+                  label: texts.rename,
+                  onTap: () => _renameFilter(context, ref, filter),
+                ),
+                (
+                  icon: Icons.delete_outline,
+                  label: texts.delete,
+                  onTap: () =>
+                      ref.read(taskActionsProvider).deleteFilter(filter),
+                ),
+              ],
+            ),
+          ...tags(
+            texts.projects,
+            Icons.folder_outlined,
+            (task) => task.projects,
+          ),
+          ...tags(
+            texts.contexts,
+            Icons.alternate_email,
+            (task) => task.contexts,
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _renameFilter(BuildContext context, WidgetRef ref, SavedFilter filter) {
+    final saved = ref.read(savedFiltersProvider.notifier);
+    final texts = Texts.of(context);
+    showDialog<void>(
+      context: context,
+      builder: (context) => NameDialog(
+        title: texts.rename,
+        name: filter.name,
+        action: texts.rename,
+        warning: (name) =>
+            name != filter.name && saved.has(name) ? texts.filterExists : null,
+        onSave: (name) => saved.rename(filter, name),
+      ),
+    );
+  }
+
+  void _renameTag(BuildContext context, WidgetRef ref, String tag) {
+    final texts = Texts.of(context);
+    final sign = tag[0];
+    final (:projects, :contexts) = ref.read(tagsProvider);
+    final known = sign == '+' ? projects : contexts;
+    showDialog<void>(
+      context: context,
+      builder: (context) => NameDialog(
+        title: texts.rename,
+        name: tag.substring(1),
+        action: texts.rename,
+        help: texts.renameTagHelp,
+        warning: (name) => '$sign$name' != tag && known.contains('$sign$name')
+            ? texts.tagExists(name)
+            : null,
+        onSave: (name) =>
+            ref.read(taskActionsProvider).renameTag(tag, '$sign$name'),
+      ),
+    );
+  }
+}
+
+class _Title extends StatelessWidget {
+  final String text;
+
+  const _Title(this.text);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+    child: Semantics(
+      header: true,
+      child: Text(text, style: Theme.of(context).textTheme.titleSmall),
+    ),
+  );
+}
+
+typedef _TileAction = ({IconData icon, String label, VoidCallback onTap});
+
+/// Shows only tasks that match [query].
+class _FilterTile extends ConsumerWidget {
+  final IconData icon;
+  final String name;
+  final String query;
+  final int? count;
+  final VoidCallback onChosen;
+
+  /// What can be done with a long tap.
+  final List<_TileAction> actions;
+
+  const _FilterTile({
+    required this.icon,
+    required this.name,
+    required this.query,
+    this.count,
+    required this.onChosen,
+    this.actions = const [],
+  });
+
+  void _openMenu(BuildContext context) => showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (context) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (:icon, :label, :onTap) in actions)
+            ListTile(
+              leading: Icon(icon),
+              title: Text(label),
+              onTap: () {
+                Navigator.pop(context);
+                onTap();
+              },
+            ),
+        ],
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final current = ref.watch(filterProvider).query.trim();
+    final openMenu = actions.isEmpty ? null : () => _openMenu(context);
+    return GestureDetector(
+      onSecondaryTap: openMenu,
+      child: ListTile(
+        dense: true,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        selected: current == query,
+        selectedColor: scheme.onSecondaryContainer,
+        selectedTileColor: scheme.secondaryContainer,
+        leading: Icon(icon),
+        title: Text(name, style: Theme.of(context).textTheme.bodyLarge),
+        trailing: count == null
+            ? null
+            : Text('$count', style: Theme.of(context).textTheme.labelLarge),
+        onTap: () {
+          ref.read(filterProvider.notifier).setQuery(query);
+          onChosen();
+        },
+        onLongPress: openMenu,
+      ),
+    );
+  }
+}

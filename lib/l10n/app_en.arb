@@ -16,7 +16,6 @@
   "filterHint": "Search or filter: (today | overdue) & @work",
   "saveFilter": "Save filter",
   "clearFilter": "Clear filter",
-  "deleteFilter": "Delete filter",
   "loadingTasks": "Loading tasks",
   "loadingFailed": "Could not load tasks",
   "synchronizing": "Synchronizing",
@@ -77,14 +76,6 @@
   "@filterDeleted": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "filterHelp": "{query}\nA filter with the same name is replaced.",
-  "@filterHelp": {
-    "placeholders": {
-      "query": {
         "type": "String"
       }
     }
@@ -359,5 +350,34 @@
   "overdueTasks": "Overdue Tasks",
   "overdueSectionWithButton": "Section With Button",
   "overdueSection": "Section",
-  "overdueByDate": "By Date"
+  "overdueByDate": "By Date",
+  "filters": "Filters",
+  "allTasks": "All tasks",
+  "savedFilters": "Saved filters",
+  "openFilters": "Open filters",
+  "rename": "Rename",
+  "renameTagHelp": "It is changed in all tasks, except for archived ones.",
+  "tagExists": "\"{name}\" already exists. The two will be joined.",
+  "@tagExists": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filterExists": "A filter with this name already exists. It will be replaced.",
+  "tagRenamed": "\"{name}\" is renamed",
+  "@tagRenamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "invalidName": "A name must be one word",
+  "tagOrder": "Order of Projects",
+  "tagOrderHelp": "Also of contexts",
+  "tagOrderAlphabetical": "Alphabetical",
+  "tagOrderMostTasks": "Most Tasks First",
+  "showTagCounts": "Show Number of Tasks"
 }

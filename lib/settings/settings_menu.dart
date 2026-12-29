@@ -57,7 +57,12 @@ class SettingsMenu {
       icon: Icons.palette_outlined,
       title: (texts) => texts.appearance,
       settings: [AppSettings.theme, AppSettings.textSize, AppSettings.showCat],
-      advanced: [AppSettings.tabLabels, AppSettings.completionEffect],
+      advanced: [
+        AppSettings.tabLabels,
+        AppSettings.tagOrder,
+        AppSettings.showTagCounts,
+        AppSettings.completionEffect,
+      ],
     ),
     SettingsMenu(
       icon: Icons.sync,
