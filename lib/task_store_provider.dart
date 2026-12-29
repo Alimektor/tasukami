@@ -47,6 +47,15 @@ final configStoreProvider = FutureProvider<TaskStore>((ref) async {
   );
 }, retry: neverRetry);
 
+/// Where settings for all devices are, next to tasks. The file can be missing.
+/// It is `null` if tasks are not in the usual place.
+final sharedStoreProvider = FutureProvider<TaskStore?>((ref) async {
+  final environment = await ref.watch(environmentProvider.future);
+  final files = await ref.watch(filesProvider.future);
+  final path = TasukamiConfig.load(environment).sharedFileFor(files.todo);
+  return path == null ? null : FileTaskStore.fromPath(path);
+}, retry: neverRetry);
+
 final bool isDesktop =
     Platform.isMacOS || Platform.isLinux || Platform.isWindows;
 

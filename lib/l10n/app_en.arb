@@ -739,5 +739,28 @@
   "deleteAllTasks": "Delete all tasks",
   "deleteAllTasksQuestion": "Delete all tasks from this device?",
   "disconnected": "Disconnected",
-  "allTasksDeleted": "Tasks are deleted from this device"
+  "allTasksDeleted": "Tasks are deleted from this device",
+  "share": "Share",
+  "shareSettings": "Share Settings",
+  "settingsNotShared": "Saved filters are only on this device",
+  "settingsAreShared": "Saved filters are the same on all devices",
+  "settingsCanBeShared": "{count, plural, =1{1 setting is} other{{count} settings are}} only on this device",
+  "@settingsCanBeShared": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareSettingsQuestion": "Share settings with your devices?",
+  "shareSettingsHelp": "Settings are moved to {file} next to tasks and synchronized with them. New filters will be shared too.",
+  "@shareSettingsHelp": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsShared": "Settings are shared",
+  "settingsWillBeMerged": "Settings shared by all devices will be merged"
 }

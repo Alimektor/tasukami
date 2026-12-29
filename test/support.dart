@@ -15,6 +15,7 @@ Future<MemoryTaskStore> openApp(
   WidgetTester tester, {
   String? tasks,
   MemoryTaskStore? config,
+  MemoryTaskStore? shared,
   MemoryTaskStore? archive,
   SyncProvider? sync,
   Notifications? notifications,
@@ -38,6 +39,8 @@ Future<MemoryTaskStore> openApp(
           (ref) => archive ?? MemoryTaskStore(),
         ),
         configStoreProvider.overrideWith((ref) => config ?? MemoryTaskStore()),
+        // Files of the user are never read.
+        sharedStoreProvider.overrideWith((ref) => shared),
       ],
       child: const TasukamiApp(),
     ),

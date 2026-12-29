@@ -1,13 +1,32 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tasukami/sync_notifier.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami/task_store_provider.dart';
-import 'package:tasukami_core/tasukami_core.dart';
+import 'package:tasukami_core/tasukami_core_io.dart';
 
 final savedFiltersProvider =
     AsyncNotifierProvider<SavedFiltersNotifier, List<SavedFilter>>(
       SavedFiltersNotifier.new,
       retry: neverRetry,
     );
+
+/// Shared settings and their problems.
+typedef SharedState = ({SharedSettings settings, List<String> warnings});
+
+/// What is shared and what can be shared. It is `null` if there is no place for
+/// shared settings.
+final sharedSettingsProvider = FutureProvider.autoDispose<SharedState?>((
+  ref,
+) async {
+  ref.watch(savedFiltersProvider);
+  if (await ref.watch(sharedStoreProvider.future) == null) return null;
+  final environment = await ref.watch(environmentProvider.future);
+  final warnings = TasukamiConfig.load(environment).warnings;
+  return (
+    settings: await SharedSettings.inspect(environment),
+    warnings: warnings,
+  );
+}, retry: neverRetry);
 
 /// Changes saved filters.
 ///
@@ -20,7 +39,7 @@ class SavedFiltersNotifier extends AsyncNotifier<List<SavedFilter>> {
   Future<String?> refresh() => _run((saved) async {});
 
   Future<String?> save(String name, String query) =>
-      _run((saved) => saved.save(name, query));
+      _change((saved) => saved.save(name, query));
 
   bool has(String name) =>
       state.value?.any(
@@ -29,19 +48,29 @@ class SavedFiltersNotifier extends AsyncNotifier<List<SavedFilter>> {
       false;
 
   Future<String?> rename(SavedFilter filter, String name) =>
+      _change((saved) => saved.rename(filter.name, name));
+
+  Future<String?> remove(String name) => _change((saved) => saved.remove(name));
+
+  /// Moves filters and other settings to the file for all devices.
+  Future<String?> share(SharedSettings settings) => _change((saved) async {
+    await settings.share();
+    await saved.refresh();
+  });
+
+  /// Shared filters are sent as tasks are.
+  Future<String?> _change(Future<void> Function(SavedFilters saved) action) =>
       _run((saved) async {
-        if (name == filter.name) return;
-        // The new one is first, so the filter is not lost if saving fails.
-        await saved.save(name, filter.query);
-        if (name.toLowerCase() != filter.name.toLowerCase()) {
-          await saved.remove(filter.name);
+        await action(saved);
+        if (saved.isShared && ref.mounted) {
+          ref.read(syncProvider.notifier).onChanged();
         }
       });
 
-  Future<String?> remove(String name) => _run((saved) => saved.remove(name));
-
-  Future<SavedFilters> _open() async =>
-      SavedFilters.open(await ref.read(configStoreProvider.future));
+  Future<SavedFilters> _open() async => SavedFilters.open(
+    await ref.read(configStoreProvider.future),
+    shared: await ref.read(sharedStoreProvider.future),
+  );
 
   // The file is small, so it is simply opened every time.
   Future<String?> _run(Future<void> Function(SavedFilters saved) action) async {

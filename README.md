@@ -10,7 +10,7 @@ The order can be at the end of a filter: `@work sort by priority`, or `tomorrow 
 
 A saved filter, project or context from the side menu stays chosen above the list, and the field searches only there: `overdue` and `@work` together are `overdue & @work`. The save button in the field saves both as one filter.
 
-Saved filters are shared with `tasu` on desktop: they are in the `[filters]` table of `config.toml`.
+Saved filters are shared with `tasu` on desktop: they are in the `[filters]` table of `config.toml`. **Settings → Synchronization → Share Settings** moves them to `tasukami.toml` next to tasks, which is synchronized, so they are the same on all devices.
 
 ## Settings
 

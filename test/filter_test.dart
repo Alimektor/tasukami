@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tasukami/filter_provider.dart';
+import 'package:tasukami/saved_filters_provider.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/side_menu.dart';
@@ -350,5 +351,26 @@ void main() {
       tester.getTopLeft(find.text('Mail')).dy,
       lessThan(tester.getTopLeft(find.text('Call')).dy),
     );
+  });
+
+  testWidgets('saves new filters for all devices', (tester) async {
+    config = MemoryTaskStore("[filters]\nMine = '@home'\n");
+    final shared = MemoryTaskStore("[filters]\nerrands = '@shop'\n");
+    await openApp(
+      tester,
+      tasks: 'Read @home\n',
+      config: config,
+      shared: shared,
+    );
+    final saved = containerOf(tester).read(savedFiltersProvider.notifier);
+    expect(await saved.save('Now', 'today'), isNull);
+    expect(await saved.rename((name: 'Mine', query: '@home'), 'Own'), isNull);
+    expect(shared.text, "[filters]\nerrands = '@shop'\nNow = 'today'\n");
+    expect(config.text, "[filters]\nOwn = '@home'\n");
+    await tester.tap(find.byTooltip('Open filters'));
+    await tester.pumpAndSettle();
+    for (final name in ['errands', 'Now', 'Own']) {
+      expect(find.text(name), findsWidgets, reason: name);
+    }
   });
 }

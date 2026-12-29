@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:tasukami/git_connection.dart';
 import 'package:tasukami/known_hosts.dart';
 import 'package:tasukami/libgit2_backend.dart';
+import 'package:tasukami/saved_filters_provider.dart';
 import 'package:tasukami/secret_store.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
@@ -47,6 +48,7 @@ final gitSetupProvider = FutureProvider<GitSetup>((ref) async {
   final files = await ref.watch(filesProvider.future);
   return GitSetup(
     [files.todo, files.done],
+    settings: TasukamiConfig.load(environment).sharedFileFor(files.todo),
     ignored: [?TasukamiConfig.pathOf(environment)],
     backend: ref.watch(gitBackendProvider),
   );
@@ -84,11 +86,13 @@ final syncProvidersProvider = FutureProvider<List<SyncProvider>>((ref) async {
   final backend = ref.watch(gitBackendProvider);
   final setting = AppSettings.commitMessage;
   final message = '${setting.prefix}${ref.watchSetting(setting)}';
+  final config = TasukamiConfig.load(environment);
   return [
-    for (final id in TasukamiConfig.load(environment).syncProviders)
+    for (final id in config.syncProviders)
       switch (id) {
         'git' => GitSyncProvider(
           [files.todo, files.done],
+          settings: config.sharedFileFor(files.todo),
           message: message,
           backend: backend,
         ),
@@ -228,6 +232,9 @@ class SyncNotifier extends Notifier<SyncInfo> {
       for (final provider in providers) {
         await tasks.sync(provider);
       }
+      // Other devices can change shared filters. A problem with them is shown
+      // in the settings, because tasks are synchronized.
+      if (ref.mounted) await ref.read(savedFiltersProvider.notifier).refresh();
     } catch (failure) {
       error = messageOf(failure);
       isOffline = failure is OfflineException;

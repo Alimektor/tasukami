@@ -1465,4 +1465,42 @@ class TextsEn extends Texts {
 
   @override
   String get allTasksDeleted => 'Tasks are deleted from this device';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get shareSettings => 'Share Settings';
+
+  @override
+  String get settingsNotShared => 'Saved filters are only on this device';
+
+  @override
+  String get settingsAreShared => 'Saved filters are the same on all devices';
+
+  @override
+  String settingsCanBeShared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count settings are',
+      one: '1 setting is',
+    );
+    return '$_temp0 only on this device';
+  }
+
+  @override
+  String get shareSettingsQuestion => 'Share settings with your devices?';
+
+  @override
+  String shareSettingsHelp(String file) {
+    return 'Settings are moved to $file next to tasks and synchronized with them. New filters will be shared too.';
+  }
+
+  @override
+  String get settingsShared => 'Settings are shared';
+
+  @override
+  String get settingsWillBeMerged =>
+      'Settings shared by all devices will be merged';
 }

@@ -236,6 +236,8 @@ class _SyncSetupPageState extends ConsumerState<SyncSetupPage> {
           Texts.of(context)
               .tasksInFile(file.name, file.localTasks, file.remoteTasks),
         ),
+      if (state.hasSettings && !state.hasCommits)
+        Text(Texts.of(context).settingsWillBeMerged),
       if (!state.hasRepository)
         Text(Texts.of(context).repositoryWillBeCreated(state.directory)),
       if (state.needsChoice) ...[

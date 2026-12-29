@@ -117,7 +117,11 @@ class SettingsMenu {
         AppSettings.commitMessage,
       ],
       content: const SyncSettings(),
-      keywords: [(texts) => texts.sshKey, (texts) => texts.token],
+      keywords: [
+        (texts) => texts.shareSettings,
+        (texts) => texts.sshKey,
+        (texts) => texts.token,
+      ],
     ),
     SettingsMenu(
       icon: Icons.info_outline,

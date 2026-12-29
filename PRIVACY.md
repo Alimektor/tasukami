@@ -9,7 +9,7 @@ Tasukami is a task manager. Its author does not receive any data from it.
 
 ## What is sent
 
-- If you set up synchronization, tasks are sent to the Git repository that you choose, and only there. The connection is always encrypted: only SSH and HTTPS addresses of servers are accepted. The owner of that server has its own rules about data.
+- If you set up synchronization, tasks are sent to the Git repository that you choose, and only there. Saved filters are sent there too, if you share settings or another device has done it. The connection is always encrypted: only SSH and HTTPS addresses of servers are accepted. The owner of that server has its own rules about data.
 - Without synchronization, the application does not send anything.
 - The system can include files of the application in its own backup, for example in your Google account. You can turn it off in the settings of the system.
 

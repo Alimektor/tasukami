@@ -2585,6 +2585,60 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Tasks are deleted from this device'**
   String get allTasksDeleted;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @shareSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Settings'**
+  String get shareSettings;
+
+  /// No description provided for @settingsNotShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved filters are only on this device'**
+  String get settingsNotShared;
+
+  /// No description provided for @settingsAreShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved filters are the same on all devices'**
+  String get settingsAreShared;
+
+  /// No description provided for @settingsCanBeShared.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 setting is} other{{count} settings are}} only on this device'**
+  String settingsCanBeShared(int count);
+
+  /// No description provided for @shareSettingsQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Share settings with your devices?'**
+  String get shareSettingsQuestion;
+
+  /// No description provided for @shareSettingsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings are moved to {file} next to tasks and synchronized with them. New filters will be shared too.'**
+  String shareSettingsHelp(String file);
+
+  /// No description provided for @settingsShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings are shared'**
+  String get settingsShared;
+
+  /// No description provided for @settingsWillBeMerged.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings shared by all devices will be merged'**
+  String get settingsWillBeMerged;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {
