@@ -4,7 +4,7 @@ import 'package:tasukami/l10n/texts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/app_theme.dart';
 import 'package:tasukami/home_page.dart';
-import 'package:tasukami/known_hosts.dart';
+import 'package:tasukami/messenger.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
 
@@ -28,6 +28,7 @@ class TasukamiApp extends ConsumerWidget {
     return MaterialApp(
       title: 'Tasukami',
       navigatorKey: ref.watch(navigatorKeyProvider),
+      scaffoldMessengerKey: ref.watch(messengerProvider).key,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,

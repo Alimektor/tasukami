@@ -33,7 +33,7 @@ class SettingsMenu {
     SettingsMenu(
       icon: Icons.checklist,
       title: (texts) => texts.tasks,
-      settings: [AppSettings.taskLayout],
+      settings: [AppSettings.taskLayout, AppSettings.addTasksWith],
       advanced: [AppSettings.textLines],
     ),
     SettingsMenu(

@@ -12,9 +12,20 @@ void main() {
   Future<MemoryTaskStore> open(WidgetTester tester, [String? text]) =>
       openApp(tester, tasks: text);
 
+  final panel = find.byKey(const ValueKey('quick panel'));
+  final form = find.byKey(const ValueKey('task text'));
+
   Future<void> add(WidgetTester tester, String line) async {
-    await tester.enterText(find.byKey(const ValueKey('new task')), line);
-    await tester.tap(find.byTooltip('Add'));
+    await tester.tap(find.byTooltip('New task'));
+    await tester.pumpAndSettle();
+    await tester.enterText(panel, line);
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tap(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.tap(finder);
     await tester.pumpAndSettle();
   }
 
@@ -32,6 +43,9 @@ void main() {
     await add(tester, '(A) Call mom +family @phone');
 
     expect(store.text?.trim(), '(A) Call mom +family @phone');
+    expect(tester.widget<TextField>(panel).controller!.text, isEmpty);
+    await tester.tapAt(const Offset(200, 50)); // Closes the panel.
+    await tester.pumpAndSettle();
     expect(find.text('Call mom'), findsOneWidget);
     for (final detail in ['A', '+family', '@phone']) {
       expect(find.text(detail), findsOneWidget);
@@ -72,10 +86,7 @@ void main() {
 
     await tester.tap(find.text('Buy milk'));
     await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const ValueKey('edit text')),
-      'Buy bread @shop',
-    );
+    await tester.enterText(form, 'Buy bread @shop');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(store.text, 'Buy bread @shop\nRead\n');
@@ -88,12 +99,12 @@ void main() {
 
     await tester.tap(find.text('Buy milk'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Tomorrow'));
-    await tester.tap(find.widgetWithText(ChoiceChip, 'B'));
+    await tap(tester, find.widgetWithText(ChoiceChip, 'Tomorrow').first);
+    await tap(tester, find.widgetWithText(ChoiceChip, 'B'));
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     final tomorrow = TaskDate(DateTime.now()).addDays(1);
-    expect(store.text, '(B) Buy milk est:5m due:$tomorrow\n');
+    expect(store.text, '(B) Buy milk due:$tomorrow est:5m\n');
     expect(find.textContaining('Upcoming'), findsOneWidget);
   });
 
@@ -137,19 +148,13 @@ void main() {
     await tester.tap(find.text('Buy milk'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(
-      find.byKey(const ValueKey('edit text')),
-      '<<<<<<< x',
-    );
+    await tester.enterText(form, '<<<<<<< x');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(find.textContaining('Invalid task'), findsOneWidget);
 
     store.text = 'Buy bread\n';
-    await tester.enterText(
-      find.byKey(const ValueKey('edit text')),
-      'Buy milk @shop',
-    );
+    await tester.enterText(form, 'Buy milk @shop');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.textContaining('changed or removed'), findsOneWidget);
@@ -236,5 +241,72 @@ void main() {
     for (final text in ['No links', 'http://', 'a:b', '']) {
       expect(splitLinks(text).map((part) => part.link), everyElement(isNull));
     }
+  });
+
+  testWidgets('buttons of the panel change the text', (tester) async {
+    final store = await open(tester, 'Old +home @shop\n');
+    String text() => tester.widget<TextField>(panel).controller!.text;
+    final today = TaskDate(DateTime.now());
+    await tester.tap(find.byTooltip('New task'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(panel, 'Buy due:tomorrow ');
+    await tester.pumpAndSettle();
+    expect(text(), 'Buy due:${today.addDays(1)} ');
+
+    await tap(tester, find.byTooltip('Due date'));
+    await tap(tester, find.widgetWithText(ChoiceChip, 'Today'));
+    await tap(tester, find.byTooltip('Priority'));
+    await tap(tester, find.widgetWithText(ChoiceChip, 'A'));
+    await tap(tester, find.byTooltip('Repeat'));
+    await tap(tester, find.widgetWithText(ChoiceChip, 'Every week'));
+    await tap(tester, find.text('From the due date'));
+    await tap(tester, find.byTooltip('Estimate'));
+    await tap(tester, find.widgetWithText(ChoiceChip, '30 min'));
+    expect(text(), '(A) Buy due:$today rec:+1w est:0:30');
+
+    await tap(tester, find.byTooltip('Project'));
+    expect(text(), endsWith(' +'));
+    await tap(tester, find.widgetWithText(ActionChip, '+home'));
+    expect(text(), endsWith(' +home '));
+
+    await tap(tester, find.text('Add'));
+    expect(
+      store.text,
+      'Old +home @shop\n(A) Buy due:$today rec:+1w est:0:30 +home\n',
+    );
+  });
+
+  testWidgets('explains a wrong date', (tester) async {
+    final store = await open(tester);
+    await add(tester, 'Buy due:never');
+    expect(find.textContaining('"never" is not a date'), findsOneWidget);
+    expect(find.text('Buy due:never'), findsOneWidget);
+    expect(store.text, isNull);
+  });
+
+  testWidgets('adds a task with the form', (tester) async {
+    final store = await open(tester, 'Old +home\n');
+    await changeSetting(
+      tester,
+      AppSettings.addTasksWith,
+      AddTasksWith.taskForm,
+    );
+    await tester.tap(find.byTooltip('New task'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Write what to do'), findsOneWidget);
+
+    await tester.enterText(form, 'Buy food');
+    await tap(tester, find.widgetWithText(FilterChip, 'home'));
+    await tap(tester, find.widgetWithText(ActionChip, 'New').last);
+    await tester.enterText(find.byType(TextField).last, 'pet shop');
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    await tap(tester, find.widgetWithText(ChoiceChip, '1 h'));
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(store.text, 'Old +home\nBuy food +home @pet-shop est:1:00\n');
   });
 }

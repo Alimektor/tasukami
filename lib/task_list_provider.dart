@@ -15,6 +15,21 @@ final sortedTasksProvider = Provider<List<TaskEntry>>((ref) {
   return [...entries.pending.sortedByDue(), ...entries.completed];
 });
 
+/// Projects and contexts of all tasks with their signs, in alphabetical order.
+final tagsProvider = Provider<({List<String> projects, List<String> contexts})>(
+  (ref) {
+    final entries = ref.watch(taskListProvider).value ?? const <TaskEntry>[];
+    List<String> collect(Iterable<Object> Function(TaskItem task) tagsOf) => {
+      for (final entry in entries)
+        for (final tag in tagsOf(entry.task)) '$tag',
+    }.toList()..sort();
+    return (
+      projects: collect((task) => task.projects),
+      contexts: collect((task) => task.contexts),
+    );
+  },
+);
+
 /// Changes tasks.
 ///
 /// Methods do not throw. They return a message for the user if a change
@@ -46,11 +61,15 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
 
   /// Adds a task from a [line] in the TODO.txt format.
   Future<String?> add(String line) =>
-      _run((service) => service.add(TaskItem.parse(line)));
+      _run((service) => service.add(TaskItem.parse(resolveDates(line))));
 
   /// Replaces the task of [entry] with the one from [line].
-  Future<String?> edit(TaskEntry entry, String line) =>
-      _run((service) => service.update(entry, TaskItem.parse(line)));
+  Future<String?> edit(TaskEntry entry, String line) => _run(
+    (service) => service.update(
+      entry,
+      TaskItem.parse(resolveDates(line, previous: entry.line)),
+    ),
+  );
 
   Future<String?> remove(TaskEntry entry) =>
       _run((service) => service.remove(entry));

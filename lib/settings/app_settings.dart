@@ -3,6 +3,8 @@ import 'package:tasukami/settings/setting.dart';
 
 enum TaskLayout { compact, detailed }
 
+enum AddTasksWith { quickPanel, taskForm }
+
 /// How many lines a text of a task takes.
 enum TextLines { three, one, all }
 
@@ -20,6 +22,16 @@ abstract final class AppSettings {
     labels: {
       TaskLayout.compact: (texts) => texts.taskLayoutCompact,
       TaskLayout.detailed: (texts) => texts.taskLayoutDetailed,
+    },
+  );
+
+  static final addTasksWith = ChoiceSetting(
+    'add_tasks_with',
+    AddTasksWith.quickPanel,
+    title: (texts) => texts.addTasksWith,
+    labels: {
+      AddTasksWith.quickPanel: (texts) => texts.quickPanel,
+      AddTasksWith.taskForm: (texts) => texts.taskForm,
     },
   );
 

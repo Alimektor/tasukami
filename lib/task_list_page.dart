@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/cat.dart';
-import 'package:tasukami/edit_task_sheet.dart';
 import 'package:tasukami/filter_bar.dart';
 import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/home_page.dart';
 import 'package:tasukami/sync_notifier.dart';
 import 'package:tasukami/sync_setup_page.dart';
+import 'package:tasukami/task_actions.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami/task_sections.dart';
 import 'package:tasukami/task_tile.dart';
@@ -23,10 +23,10 @@ class TaskListPage extends ConsumerStatefulWidget {
 
 class _TaskListPageState extends ConsumerState<TaskListPage> {
   late final AppLifecycleListener _lifecycle;
-  final _newTask = TextEditingController();
-  final _newTaskFocus = FocusNode();
 
   TaskListNotifier get _tasks => ref.read(taskListProvider.notifier);
+
+  TaskActions get _actions => ref.read(taskActionsProvider);
 
   @override
   void initState() {
@@ -38,8 +38,6 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
   @override
   void dispose() {
     _lifecycle.dispose();
-    _newTask.dispose();
-    _newTaskFocus.dispose();
     super.dispose();
   }
 
@@ -48,35 +46,7 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
       _tasks.refresh(),
       ref.read(savedFiltersProvider.notifier).refresh(),
     ).wait;
-    _showError(tasksError ?? filtersError);
-  }
-
-  Future<void> _toggle(TaskEntry entry) async =>
-      _showError(await _tasks.toggle(entry));
-
-  Future<void> _add() async {
-    final line = _newTask.text.trim();
-    if (line.isEmpty) return;
-    _newTask.clear();
-    final error = await _tasks.add(line);
-    if (!mounted) return;
-    // Do not lose the text if it was not saved.
-    if (error != null && _newTask.text.isEmpty) _newTask.text = line;
-    _showError(error);
-    _newTaskFocus.requestFocus();
-  }
-
-  void _edit(TaskEntry entry) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) => EditTaskSheet(
-        task: entry.task,
-        onSave: (task) => _tasks.edit(entry, '$task'),
-        onDelete: () => _delete(entry),
-      ),
-    );
+    _actions.showError(tasksError ?? filtersError);
   }
 
   Future<void> _sync() async {
@@ -85,48 +55,26 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
       if (!mounted) return;
       if (providers.isEmpty) return await SyncSetupPage.open(context);
     } catch (error) {
-      return _showError(messageOf(error));
+      return _actions.showError(messageOf(error));
     }
     final error = await ref.read(syncProvider.notifier).sync();
-    if (mounted) _showError(error ?? Texts.of(context).synchronized);
+    if (mounted) _actions.showError(error ?? Texts.of(context).synchronized);
   }
 
   void _openSettings() =>
       ref.read(homeTabProvider.notifier).open(HomeTab.settings);
 
-  Future<String?> _delete(TaskEntry entry) async {
-    final texts = Texts.of(context);
-    final error = await _tasks.remove(entry);
-    if (error == null) {
-      _show(
-        SnackBar(
-          content: Text(texts.taskDeleted),
-          persist: false,
-          action: SnackBarAction(
-            label: texts.undo,
-            onPressed: () async => _showError(await _tasks.add(entry.line)),
-          ),
-        ),
-      );
-    }
-    return error;
-  }
-
-  void _showError(String? message) {
-    if (message != null) _show(SnackBar(content: Text(message)));
-  }
-
-  void _show(SnackBar snackBar) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(snackBar);
-  }
-
   @override
   Widget build(BuildContext context) {
     final tasks = ref.watch(taskListProvider);
     return Scaffold(
+      floatingActionButton: tasks.hasValue
+          ? FloatingActionButton(
+              tooltip: Texts.of(context).newTask,
+              onPressed: _actions.addTask,
+              child: const Icon(Icons.add),
+            )
+          : null,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -197,26 +145,7 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
           child: FilterBar(),
         ),
         Expanded(child: _buildList(ref.watch(sectionsProvider))),
-        Padding(padding: const EdgeInsets.all(16), child: _buildNewTask()),
       ],
-    );
-  }
-
-  Widget _buildNewTask() {
-    return TextField(
-      key: const ValueKey('new task'),
-      controller: _newTask,
-      focusNode: _newTaskFocus,
-      // Unlike onSubmitted, keeps the keyboard open for the next task.
-      onEditingComplete: _add,
-      decoration: InputDecoration(
-        hintText: Texts.of(context).newTaskHint,
-        suffixIcon: IconButton(
-          tooltip: Texts.of(context).add,
-          onPressed: _add,
-          icon: const Icon(Icons.add),
-        ),
-      ),
     );
   }
 
@@ -260,13 +189,15 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
                 return TaskTile(
                   key: ValueKey(entry),
                   entry: entry,
-                  onToggle: () => _toggle(entry),
-                  onEdit: () => _edit(entry),
+                  onToggle: () => _actions.toggle(entry),
+                  onEdit: () => _actions.openForm(entry),
                 );
               },
             ),
           ),
         ],
+        // The last task must not be under the button.
+        const SliverPadding(padding: EdgeInsets.only(bottom: 88)),
       ],
     );
   }

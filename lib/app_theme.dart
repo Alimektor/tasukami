@@ -110,6 +110,15 @@ abstract final class AppTheme {
           borderSide: BorderSide.none,
         ),
       ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
+        elevation: 0,
+        highlightElevation: 0,
+        hoverElevation: 0,
+        focusElevation: 0,
+        shape: rounded,
+      ),
       appBarTheme: AppBarThemeData(
         backgroundColor: scheme.surface,
         scrolledUnderElevation: 0,

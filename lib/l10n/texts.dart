@@ -234,12 +234,6 @@ abstract class Texts {
   /// **'Task deleted'**
   String get taskDeleted;
 
-  /// No description provided for @newTaskHint.
-  ///
-  /// In en, this message translates to:
-  /// **'New task: (A) Buy cat food +home due:2026-12-31'**
-  String get newTaskHint;
-
   /// No description provided for @noMatchingTasks.
   ///
   /// In en, this message translates to:
@@ -252,12 +246,6 @@ abstract class Texts {
   /// **'No tasks'**
   String get noTasks;
 
-  /// No description provided for @noTasksHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Add the first one below. The cat can wait.'**
-  String get noTasksHint;
-
   /// No description provided for @allDone.
   ///
   /// In en, this message translates to:
@@ -269,12 +257,6 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Edit task'**
   String get editTask;
-
-  /// No description provided for @tagsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Add +project or @context anywhere'**
-  String get tagsHint;
 
   /// No description provided for @dueDate.
   ///
@@ -821,6 +803,180 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'All'**
   String get textLinesAll;
+
+  /// No description provided for @noTasksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the first one with the + button. The cat can wait.'**
+  String get noTasksHint;
+
+  /// No description provided for @newTaskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'(A) Buy cat food +home due:tomorrow'**
+  String get newTaskHint;
+
+  /// No description provided for @newTask.
+  ///
+  /// In en, this message translates to:
+  /// **'New task'**
+  String get newTask;
+
+  /// No description provided for @taskText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get taskText;
+
+  /// No description provided for @startDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get startDate;
+
+  /// No description provided for @repeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get repeat;
+
+  /// No description provided for @estimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate'**
+  String get estimate;
+
+  /// No description provided for @estimateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For example, 1:30, 90m or 2h'**
+  String get estimateHelp;
+
+  /// No description provided for @project.
+  ///
+  /// In en, this message translates to:
+  /// **'Project'**
+  String get project;
+
+  /// No description provided for @context.
+  ///
+  /// In en, this message translates to:
+  /// **'Context'**
+  String get context;
+
+  /// No description provided for @projects.
+  ///
+  /// In en, this message translates to:
+  /// **'Projects'**
+  String get projects;
+
+  /// No description provided for @contexts.
+  ///
+  /// In en, this message translates to:
+  /// **'Contexts'**
+  String get contexts;
+
+  /// No description provided for @newTag.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newTag;
+
+  /// No description provided for @newProject.
+  ///
+  /// In en, this message translates to:
+  /// **'New project'**
+  String get newProject;
+
+  /// No description provided for @newContext.
+  ///
+  /// In en, this message translates to:
+  /// **'New context'**
+  String get newContext;
+
+  /// No description provided for @saturday.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturday'**
+  String get saturday;
+
+  /// No description provided for @nextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get nextWeek;
+
+  /// No description provided for @time.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get time;
+
+  /// No description provided for @never.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get never;
+
+  /// No description provided for @everyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get everyDay;
+
+  /// No description provided for @everyWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Every week'**
+  String get everyWeek;
+
+  /// No description provided for @everyMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Every month'**
+  String get everyMonth;
+
+  /// No description provided for @everyYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Every year'**
+  String get everyYear;
+
+  /// No description provided for @fromDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'From the due date'**
+  String get fromDueDate;
+
+  /// No description provided for @fromDueDateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The next date is counted from the due date, not from the day of completion'**
+  String get fromDueDateHelp;
+
+  /// No description provided for @other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get other;
+
+  /// No description provided for @addTasksWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Tasks With'**
+  String get addTasksWith;
+
+  /// No description provided for @quickPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Panel'**
+  String get quickPanel;
+
+  /// No description provided for @taskForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Task Form'**
+  String get taskForm;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

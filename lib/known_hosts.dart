@@ -3,14 +3,10 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
+import 'package:tasukami/messenger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tasukami/git_connection.dart';
 import 'package:tasukami/settings_provider.dart';
-
-/// Shows dialogs that do not belong to one page.
-final navigatorKeyProvider = Provider<GlobalKey<NavigatorState>>(
-  (ref) => GlobalKey<NavigatorState>(),
-);
 
 /// Remembers SSH servers that the user trusts. It replaces
 /// "~/.ssh/known_hosts" on mobile.

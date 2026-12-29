@@ -9,6 +9,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/known_hosts.dart';
+import 'package:tasukami/messenger.dart';
 import 'package:tasukami/secret_store.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/ssh_key.dart';

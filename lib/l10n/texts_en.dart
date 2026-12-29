@@ -82,25 +82,16 @@ class TextsEn extends Texts {
   String get taskDeleted => 'Task deleted';
 
   @override
-  String get newTaskHint => 'New task: (A) Buy cat food +home due:2026-12-31';
-
-  @override
   String get noMatchingTasks => 'No matching tasks';
 
   @override
   String get noTasks => 'No tasks';
 
   @override
-  String get noTasksHint => 'Add the first one below. The cat can wait.';
-
-  @override
   String get allDone => 'All done';
 
   @override
   String get editTask => 'Edit task';
-
-  @override
-  String get tagsHint => 'Add +project or @context anywhere';
 
   @override
   String get dueDate => 'Due date';
@@ -421,4 +412,93 @@ class TextsEn extends Texts {
 
   @override
   String get textLinesAll => 'All';
+
+  @override
+  String get noTasksHint =>
+      'Add the first one with the + button. The cat can wait.';
+
+  @override
+  String get newTaskHint => '(A) Buy cat food +home due:tomorrow';
+
+  @override
+  String get newTask => 'New task';
+
+  @override
+  String get taskText => 'Text';
+
+  @override
+  String get startDate => 'Start date';
+
+  @override
+  String get repeat => 'Repeat';
+
+  @override
+  String get estimate => 'Estimate';
+
+  @override
+  String get estimateHelp => 'For example, 1:30, 90m or 2h';
+
+  @override
+  String get project => 'Project';
+
+  @override
+  String get context => 'Context';
+
+  @override
+  String get projects => 'Projects';
+
+  @override
+  String get contexts => 'Contexts';
+
+  @override
+  String get newTag => 'New';
+
+  @override
+  String get newProject => 'New project';
+
+  @override
+  String get newContext => 'New context';
+
+  @override
+  String get saturday => 'Saturday';
+
+  @override
+  String get nextWeek => 'Next week';
+
+  @override
+  String get time => 'Time';
+
+  @override
+  String get never => 'Never';
+
+  @override
+  String get everyDay => 'Every day';
+
+  @override
+  String get everyWeek => 'Every week';
+
+  @override
+  String get everyMonth => 'Every month';
+
+  @override
+  String get everyYear => 'Every year';
+
+  @override
+  String get fromDueDate => 'From the due date';
+
+  @override
+  String get fromDueDateHelp =>
+      'The next date is counted from the due date, not from the day of completion';
+
+  @override
+  String get other => 'Other';
+
+  @override
+  String get addTasksWith => 'Add Tasks With';
+
+  @override
+  String get quickPanel => 'Quick Panel';
+
+  @override
+  String get taskForm => 'Task Form';
 }
