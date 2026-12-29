@@ -37,7 +37,8 @@ Cozy, soft and calm. Cats are an accent, not a background.
 - There is one filter, and it is text. Checkboxes write this text, and are
   disabled if they can not show it.
 - The calendar shows a day below the grid. Dots are tasks, empty dots are
-  future repetitions. A new task is for the chosen day.
+  future repetitions. A new task is for the chosen day. The number of done
+  tasks is next to the date.
 - In the chart, time that fits is Teal, and time above the limit is Red with a
   label. Mauve and Red are too similar in the dark theme.
 - The filter field is as wide as the list. Buttons are above it, in one line

@@ -56,13 +56,28 @@ class CalendarPage extends ConsumerWidget {
     final theme = Theme.of(context);
     final day = ref.watch(calendarDayProvider);
     final (:due, :repetitions, :starts) = ref.watch(dayScheduleProvider);
+    final (:done, :count) = ref.watch(dayProgressProvider);
 
-    Widget title(String text) => SliverPadding(
+    Widget title(String text, {String? details}) => SliverPadding(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
       sliver: SliverToBoxAdapter(
         child: Semantics(
           header: true,
-          child: Text(text, style: theme.textTheme.titleSmall),
+          // The details go to the next line if the font is large.
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 16,
+            children: [
+              Text(text, style: theme.textTheme.titleSmall),
+              if (details != null)
+                Text(
+                  details,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -80,7 +95,10 @@ class CalendarPage extends ConsumerWidget {
         );
 
     return [
-      title(dateLabel(context, day)),
+      title(
+        dateLabel(context, day),
+        details: count == 0 ? null : texts.tasksDone(done, count),
+      ),
       if (due.isEmpty && repetitions.isEmpty && starts.isEmpty)
         SliverFillRemaining(
           hasScrollBody: false,

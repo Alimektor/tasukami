@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/calendar_provider.dart';
+import 'package:tasukami/paw_checkbox.dart';
 import 'package:tasukami/period.dart';
 import 'package:tasukami/settings/app_settings.dart';
+import 'package:tasukami/task_tile.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 import 'support.dart';
@@ -103,6 +105,41 @@ void main() {
     expect(find.byIcon(Icons.repeat).hitTestable(), findsOneWidget);
     await tap(tester, find.text('Water').hitTestable());
     expect(find.text('Edit task'), findsOneWidget);
+  });
+
+  testWidgets('shows how many tasks of a day are done', (tester) async {
+    final tomorrow = today.addDays(1);
+    await openApp(
+      tester,
+      tasks:
+          'x $today Done due:$today\nCall due:$today\nWater due:$today rec:+1w\n'
+          'Begin t:$today\nOther due:$tomorrow\nx $today Plain\n',
+      archive: MemoryTaskStore(
+        'x $today Archived due:$today\nx $today Old due:$tomorrow\n',
+      ),
+    );
+    await tap(tester, find.byIcon(Icons.calendar_month_outlined));
+    await changeSetting(tester, AppSettings.showStarts, true);
+    expect(find.text('2 of 4 done').hitTestable(), findsOneWidget);
+    final call = find.ancestor(
+      of: find.text('Call').hitTestable(),
+      matching: find.byType(TaskTile),
+    );
+    await tap(
+      tester,
+      find.descendant(of: call, matching: find.byType(PawCheckbox)),
+    );
+    expect(find.text('3 of 4 done').hitTestable(), findsOneWidget);
+
+    final days = containerOf(tester).read(calendarDayProvider.notifier);
+    days.choose(tomorrow);
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 2 done').hitTestable(), findsOneWidget);
+    // Only a future repetition.
+    days.choose(today.addDays(7));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.repeat).hitTestable(), findsOneWidget);
+    expect(find.textContaining(' done').hitTestable(), findsNothing);
   });
 
   testWidgets('changes the period', (tester) async {

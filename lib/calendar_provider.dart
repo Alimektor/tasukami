@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tasukami/archive_provider.dart';
 import 'package:tasukami/period.dart';
 import 'package:tasukami/repetitions.dart';
 import 'package:tasukami/settings/app_settings.dart';
@@ -111,6 +112,21 @@ final dayScheduleProvider = Provider<DaySchedule>(
         ref.watchSetting(AppSettings.untimedTasks) == UntimedTasks.last,
   ),
 );
+
+/// How many tasks due on the chosen day are done, also archived ones.
+///
+/// Future repetitions and tasks that only start on this day do not count.
+final dayProgressProvider = Provider.autoDispose<({int done, int count})>((
+  ref,
+) {
+  final day = ref.watch(calendarDayProvider);
+  int countOf(Iterable<TaskEntry> entries) =>
+      entries.where((entry) => entry.task.due?.date == day).length;
+  final entries = ref.watch(taskListProvider).value ?? const <TaskEntry>[];
+  final archive = ref.watch(archiveProvider).value ?? const <TaskEntry>[];
+  final done = countOf(entries.completed) + countOf(archive.completed);
+  return (done: done, count: done + countOf(entries.pending));
+});
 
 /// Numbers of tasks left on days of the shown period.
 typedef DayCount = ({int due, int repetitions});
