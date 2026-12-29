@@ -9,6 +9,8 @@ Cozy, soft and calm. Cats are an accent, not a background.
 - Dark theme: Mocha. Light theme: Latte. Follows the system.
 - Primary: Mauve, secondary: Pink, tertiary: Teal, error: Red. The user can
   choose another dark palette and another primary color.
+- `lib/style/` has colors of the user. Colors that are not set are mixed from
+  the background and the text, or taken from Catppuccin.
 - If a primary color is hard to read on the background, the theme makes it
   closer to the color of the text. The contrast is at least 4.5:1.
 - Priorities: A is Red, B is Peach, C is Blue, others are Overlay.

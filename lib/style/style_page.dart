@@ -6,6 +6,7 @@ import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/style/catppuccin_choices.dart';
 import 'package:tasukami/style/custom_colors.dart';
+import 'package:tasukami/style/style_text.dart';
 
 /// Changes colors of the application.
 class StylePage extends ConsumerStatefulWidget {
@@ -57,6 +58,7 @@ class _StylePageState extends ConsumerState<StylePage> {
             switch (_kind) {
               StyleKind.catppuccin => const CatppuccinChoices(),
               StyleKind.colors => const CustomColors(),
+              StyleKind.text => const StyleText(),
             },
           ],
         ),

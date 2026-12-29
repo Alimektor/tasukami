@@ -654,5 +654,48 @@
   "saturation": "Saturation",
   "brightness": "Brightness",
   "choose": "Choose",
-  "reset": "Reset"
+  "reset": "Reset",
+  "styleText": "Style Text",
+  "styleTextHelp": "One color in a line. Colors before the first section are for both themes. A color that is not here is made from the others.",
+  "styleError": "Line {line}: {message}",
+  "@styleError": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "styleSyntax": "write it as accent = \"#cba6f7\"",
+  "styleUnknownSection": "there is no section {name}, use dark or light",
+  "@styleUnknownSection": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "styleUnknownName": "there is no color {name}, use {names}",
+  "@styleUnknownName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "styleWrongColor": "{color} is not a color, use a code such as #cba6f7",
+  "@styleWrongColor": {
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "styleCopied": "Style copied",
+  "copy": "Copy"
 }

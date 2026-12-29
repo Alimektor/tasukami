@@ -22,6 +22,7 @@ final customStyleProvider = Provider<CustomStyle?>((ref) {
   final source = switch (ref.watchSetting(AppSettings.styleKind)) {
     StyleKind.catppuccin => null,
     StyleKind.colors => ref.watchSetting(AppSettings.customColors),
+    StyleKind.text => ref.watchSetting(AppSettings.styleText),
   };
   return source == null ? null : CustomStyle.parse(source);
 });

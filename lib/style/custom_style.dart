@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:ui';
 
 import 'package:tasukami/app_theme.dart';
@@ -56,7 +57,7 @@ class CustomStyle {
     final colors = <Brightness, StyleColors>{};
     // Without a section, colors are for both themes.
     var themes = Brightness.values;
-    for (final (index, raw) in text.split('\n').indexed) {
+    for (final (index, raw) in const LineSplitter().convert(text).indexed) {
       final line = (_comment.firstMatch(raw)?[1] ?? raw).trim();
       if (line.isEmpty) continue;
       Never fail(StyleErrorKind kind, String part) =>

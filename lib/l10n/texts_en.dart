@@ -1312,4 +1312,40 @@ class TextsEn extends Texts {
 
   @override
   String get reset => 'Reset';
+
+  @override
+  String get styleText => 'Style Text';
+
+  @override
+  String get styleTextHelp =>
+      'One color in a line. Colors before the first section are for both themes. A color that is not here is made from the others.';
+
+  @override
+  String styleError(int line, String message) {
+    return 'Line $line: $message';
+  }
+
+  @override
+  String get styleSyntax => 'write it as accent = \"#cba6f7\"';
+
+  @override
+  String styleUnknownSection(String name) {
+    return 'there is no section $name, use dark or light';
+  }
+
+  @override
+  String styleUnknownName(String name, String names) {
+    return 'there is no color $name, use $names';
+  }
+
+  @override
+  String styleWrongColor(String color) {
+    return '$color is not a color, use a code such as #cba6f7';
+  }
+
+  @override
+  String get styleCopied => 'Style copied';
+
+  @override
+  String get copy => 'Copy';
 }

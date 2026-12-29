@@ -2321,6 +2321,60 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Reset'**
   String get reset;
+
+  /// No description provided for @styleText.
+  ///
+  /// In en, this message translates to:
+  /// **'Style Text'**
+  String get styleText;
+
+  /// No description provided for @styleTextHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'One color in a line. Colors before the first section are for both themes. A color that is not here is made from the others.'**
+  String get styleTextHelp;
+
+  /// No description provided for @styleError.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line}: {message}'**
+  String styleError(int line, String message);
+
+  /// No description provided for @styleSyntax.
+  ///
+  /// In en, this message translates to:
+  /// **'write it as accent = \"#cba6f7\"'**
+  String get styleSyntax;
+
+  /// No description provided for @styleUnknownSection.
+  ///
+  /// In en, this message translates to:
+  /// **'there is no section {name}, use dark or light'**
+  String styleUnknownSection(String name);
+
+  /// No description provided for @styleUnknownName.
+  ///
+  /// In en, this message translates to:
+  /// **'there is no color {name}, use {names}'**
+  String styleUnknownName(String name, String names);
+
+  /// No description provided for @styleWrongColor.
+  ///
+  /// In en, this message translates to:
+  /// **'{color} is not a color, use a code such as #cba6f7'**
+  String styleWrongColor(String color);
+
+  /// No description provided for @styleCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Style copied'**
+  String get styleCopied;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

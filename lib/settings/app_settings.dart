@@ -60,7 +60,7 @@ enum TaskGesture {
 enum CompletionEffectKind { calm, celebration, none }
 
 /// Where colors of the application come from.
-enum StyleKind { catppuccin, colors }
+enum StyleKind { catppuccin, colors, text }
 
 enum DarkPalette {
   mocha(Palette.mocha),
@@ -377,6 +377,7 @@ abstract final class AppSettings {
     labels: {
       StyleKind.catppuccin: (_) => 'Catppuccin',
       StyleKind.colors: (texts) => texts.customColors,
+      StyleKind.text: (texts) => texts.styleText,
     },
   );
 
@@ -384,6 +385,13 @@ abstract final class AppSettings {
   static final customColors = TextSetting(
     'custom_colors',
     title: (texts) => texts.customColors,
+    isValid: CustomStyle.isValid,
+  );
+
+  /// The text of a `CustomStyle` as the user wrote it, with comments.
+  static final styleText = TextSetting(
+    'style_text',
+    title: (texts) => texts.styleText,
     isValid: CustomStyle.isValid,
   );
 

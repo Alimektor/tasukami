@@ -95,6 +95,7 @@ class SettingsMenu {
       keywords: [
         (texts) => texts.customStyle,
         (texts) => texts.customColors,
+        (texts) => texts.styleText,
         (texts) => texts.darkPalette,
         (texts) => texts.accent,
       ],
@@ -132,6 +133,7 @@ class SettingsMenu {
     AppSettings.statsPeriod,
     AppSettings.styleKind,
     AppSettings.customColors,
+    AppSettings.styleText,
     AppSettings.darkPalette,
     AppSettings.accent,
     for (final menu in all) ...[...menu.settings, ...menu.advanced],

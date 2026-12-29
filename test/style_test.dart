@@ -115,4 +115,54 @@ void main() {
     expect(themeOf(tester).colorScheme.onSurface, Palette.mocha.text);
     expect(find.textContaining('hard to read'), findsNothing);
   });
+
+  test('shows the line of an error', () {
+    void check(String text, int line, StyleErrorKind kind) => expect(
+      () => CustomStyle.parse(text),
+      throwsA(
+        isA<StyleException>()
+            .having((e) => e.line, 'line', line)
+            .having((e) => e.kind, 'kind', kind),
+      ),
+      reason: text,
+    );
+    check('[dark]\naccent "#fff"', 2, StyleErrorKind.syntax);
+    check('# Colors\n\n[blue]', 3, StyleErrorKind.unknownSection);
+    check('acent = "#fff"', 1, StyleErrorKind.unknownName);
+    check('accent = "#ffff"', 1, StyleErrorKind.wrongColor);
+  });
+
+  test('reads its own text, comments and colors of both themes', () {
+    final style = CustomStyle.of([
+      (Palette.latte, Palette.latte.mauve),
+      (Palette.mocha, Palette.mocha.mauve),
+    ]);
+    expect(CustomStyle.parse(style.source).source, style.source);
+    final both = CustomStyle.parse('accent = "#123456" # Blue\r\n');
+    for (final theme in Brightness.values) {
+      expect(both[theme], {StyleColor.accent: const Color(0xFF123456)});
+    }
+  });
+
+  testWidgets('applies the text of a style', (tester) async {
+    await openStyle(tester);
+    await tap(tester, find.text('Style Text'));
+    final field = find.byType(TextField);
+    expect(
+      tester.widget<TextField>(field).controller!.text,
+      contains('accent = "#cba6f7"'),
+    );
+    await tester.enterText(field, '[dark]\nbackground = "#000000"');
+    await tap(tester, find.text('Apply'));
+    expect(themeOf(tester).colorScheme.surface, const Color(0xFF000000));
+
+    await tester.enterText(field, '[dark]\nbackground = "black"');
+    await tap(tester, find.text('Apply'));
+    expect(find.textContaining('Line 2:'), findsOneWidget);
+    expect(themeOf(tester).colorScheme.surface, const Color(0xFF000000));
+
+    await tap(tester, find.text('Reset'));
+    expect(find.textContaining('Line 2:'), findsNothing);
+    expect(themeOf(tester).colorScheme.surface, Palette.mocha.base);
+  });
 }
