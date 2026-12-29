@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tasukami/examples.dart';
 import 'package:tasukami/held_tasks.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
@@ -50,7 +51,25 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
     final store = await ref.watch(taskStoreProvider.future);
     _actions.clear();
     _service = await TaskService.open(store, onAction: _remember);
+    if (await store.read() == null) await _addExamples();
     return _service.entries;
+  }
+
+  Future<void> _addExamples() async {
+    try {
+      final lines = await ref.read(firstTasksProvider)();
+      await _service.addAll(lines.map(TaskItem.parse));
+      _actions.clear();
+    } catch (_) {
+      // The list is simply empty without them.
+    }
+  }
+
+  /// Removes examples that have not been changed.
+  Future<String?> removeExamples() async {
+    final examples = state.value?.examples.toList() ?? const [];
+    if (examples.isEmpty) return null;
+    return _run((service) => service.removeAll(examples));
   }
 
   void _remember(TaskAction action) {

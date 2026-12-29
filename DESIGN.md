@@ -47,8 +47,13 @@ Cozy, soft and calm. Cats are an accent, not a background.
 - The user can hide cats. The paw checkbox stays.
 - Where not: edit form, dialogs, confirmations.
 - Style: flat, drawn in code by `Cat`, one color plus lines.
-- The mood has a meaning: awake (there are tasks), happy (all are done),
-  asleep (no tasks), worried (an error).
+- The mood has a meaning: awake (there are tasks), happy (all are done, or
+  all for today), asleep (no tasks), worried (an error).
+
+## First start
+
+- There is no tour. If there is no file with tasks, the list has examples that
+  teach by doing. They are never sent to a server.
 
 ## Text
 

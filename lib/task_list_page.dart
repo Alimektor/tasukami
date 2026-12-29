@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/cat.dart';
+import 'package:tasukami/examples.dart';
 import 'package:tasukami/filter_bar.dart';
 import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/held_tasks.dart';
@@ -142,8 +143,36 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
           padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: FilterBar(),
         ),
+        if (entries.examples.isNotEmpty) _buildExamples(),
         Expanded(child: _buildList(ref.watch(shownSectionsProvider))),
       ],
+    );
+  }
+
+  Widget _buildExamples() {
+    final texts = Texts.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          Text(texts.examplesHelp),
+          Wrap(
+            spacing: 8,
+            children: [
+              FilledButton.tonal(
+                onPressed: _actions.removeExamples,
+                child: Text(texts.removeExamples),
+              ),
+              TextButton(
+                onPressed: () => SyncSetupPage.open(context),
+                child: Text(texts.connectWithGit),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -153,6 +182,10 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
           ? CatMessage(
               mood: CatMood.awake,
               title: Texts.of(context).noMatchingTasks,
+              action: FilledButton(
+                onPressed: () => ref.read(filterProvider.notifier).setQuery(''),
+                child: Text(Texts.of(context).clearFilter),
+              ),
             )
           : CatMessage(
               mood: CatMood.asleep,
@@ -212,7 +245,14 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final texts = Texts.of(context);
     final left = entries.pending.length;
+    final isTodayDone = left > 0 && entries.isTodayDone();
+    final details = switch (left) {
+      _ when entries.isEmpty => null,
+      _ when isTodayDone => texts.tasksLeft(left),
+      _ => texts.tasksDone(entries.length - left, entries.length),
+    };
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 24, 16, 8),
       child: Row(
@@ -220,7 +260,7 @@ class _Header extends StatelessWidget {
           Cat(
             mood: switch (left) {
               _ when entries.isEmpty => CatMood.asleep,
-              0 => CatMood.happy,
+              _ when left == 0 || isTodayDone => CatMood.happy,
               _ => CatMood.awake,
             },
           ),
@@ -231,13 +271,13 @@ class _Header extends StatelessWidget {
               children: [
                 Text(switch (left) {
                   _ when entries.isEmpty => 'Tasukami',
-                  0 => Texts.of(context).allDone,
-                  _ => Texts.of(context).tasksLeft(left),
+                  0 => texts.allDone,
+                  _ when isTodayDone => texts.allDoneToday,
+                  _ => texts.tasksLeft(left),
                 }, style: theme.textTheme.headlineSmall),
-                if (entries.isNotEmpty)
+                if (details != null)
                   Text(
-                    Texts.of(context)
-                        .tasksDone(entries.length - left, entries.length),
+                    details,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),

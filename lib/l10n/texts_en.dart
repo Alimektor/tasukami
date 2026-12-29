@@ -571,4 +571,44 @@ class TextsEn extends Texts {
 
   @override
   String get deleteTask => 'Delete this task?';
+
+  @override
+  String get exampleSwipeRight => 'Swipe right to complete me';
+
+  @override
+  String get exampleSwipeLeft => 'Swipe left to change my text';
+
+  @override
+  String get exampleTap => 'Tap me to see all fields +tasukami @phone';
+
+  @override
+  String get exampleHold => 'Hold me to choose a due date or priority';
+
+  @override
+  String get exampleClickCheckbox => 'Click the circle to complete me';
+
+  @override
+  String get exampleClick => 'Click me to see all fields +tasukami @computer';
+
+  @override
+  String get exampleRightClick =>
+      'Right click me to choose a due date or priority';
+
+  @override
+  String get exampleAdd => 'Press the + button to add your own task';
+
+  @override
+  String get examplesHelp => 'These are examples. Try them.';
+
+  @override
+  String get removeExamples => 'Remove examples';
+
+  @override
+  String get examplesRemoved => 'Examples removed';
+
+  @override
+  String get connectWithGit => 'Connect with Git';
+
+  @override
+  String get allDoneToday => 'All done for today';
 }

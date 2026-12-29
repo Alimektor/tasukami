@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/examples.dart';
 import 'package:tasukami/main.dart';
 import 'package:tasukami/settings/setting.dart';
 import 'package:tasukami/settings_provider.dart';
+import 'package:tasukami/sync_notifier.dart';
 import 'package:tasukami/task_store_provider.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
@@ -12,6 +14,7 @@ Future<MemoryTaskStore> openApp(
   WidgetTester tester, {
   String? tasks,
   MemoryTaskStore? config,
+  bool isFirstStart = false,
 }) async {
   tester.view
     ..devicePixelRatio = 1
@@ -20,8 +23,13 @@ Future<MemoryTaskStore> openApp(
   final store = MemoryTaskStore(tasks);
   await tester.pumpWidget(
     ProviderScope(
+      key: UniqueKey(),
       overrides: [
         taskStoreProvider.overrideWith((ref) => store),
+        if (isFirstStart)
+          syncProvidersProvider.overrideWith((ref) => const [])
+        else
+          firstTasksProvider.overrideWithValue(() async => const []),
         configStoreProvider.overrideWith((ref) => config ?? MemoryTaskStore()),
       ],
       child: const TasukamiApp(),

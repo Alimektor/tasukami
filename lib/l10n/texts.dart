@@ -1115,6 +1115,84 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Delete this task?'**
   String get deleteTask;
+
+  /// No description provided for @exampleSwipeRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe right to complete me'**
+  String get exampleSwipeRight;
+
+  /// No description provided for @exampleSwipeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe left to change my text'**
+  String get exampleSwipeLeft;
+
+  /// No description provided for @exampleTap.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap me to see all fields +tasukami @phone'**
+  String get exampleTap;
+
+  /// No description provided for @exampleHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold me to choose a due date or priority'**
+  String get exampleHold;
+
+  /// No description provided for @exampleClickCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Click the circle to complete me'**
+  String get exampleClickCheckbox;
+
+  /// No description provided for @exampleClick.
+  ///
+  /// In en, this message translates to:
+  /// **'Click me to see all fields +tasukami @computer'**
+  String get exampleClick;
+
+  /// No description provided for @exampleRightClick.
+  ///
+  /// In en, this message translates to:
+  /// **'Right click me to choose a due date or priority'**
+  String get exampleRightClick;
+
+  /// No description provided for @exampleAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Press the + button to add your own task'**
+  String get exampleAdd;
+
+  /// No description provided for @examplesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'These are examples. Try them.'**
+  String get examplesHelp;
+
+  /// No description provided for @removeExamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove examples'**
+  String get removeExamples;
+
+  /// No description provided for @examplesRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Examples removed'**
+  String get examplesRemoved;
+
+  /// No description provided for @connectWithGit.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect with Git'**
+  String get connectWithGit;
+
+  /// No description provided for @allDoneToday.
+  ///
+  /// In en, this message translates to:
+  /// **'All done for today'**
+  String get allDoneToday;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

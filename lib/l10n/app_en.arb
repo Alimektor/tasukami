@@ -304,5 +304,18 @@
   "taskReturned": "Task returned",
   "taskChanged": "Task changed",
   "actionUndone": "Undone",
-  "deleteTask": "Delete this task?"
+  "deleteTask": "Delete this task?",
+  "exampleSwipeRight": "Swipe right to complete me",
+  "exampleSwipeLeft": "Swipe left to change my text",
+  "exampleTap": "Tap me to see all fields +tasukami @phone",
+  "exampleHold": "Hold me to choose a due date or priority",
+  "exampleClickCheckbox": "Click the circle to complete me",
+  "exampleClick": "Click me to see all fields +tasukami @computer",
+  "exampleRightClick": "Right click me to choose a due date or priority",
+  "exampleAdd": "Press the + button to add your own task",
+  "examplesHelp": "These are examples. Try them.",
+  "removeExamples": "Remove examples",
+  "examplesRemoved": "Examples removed",
+  "connectWithGit": "Connect with Git",
+  "allDoneToday": "All done for today"
 }

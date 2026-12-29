@@ -31,6 +31,9 @@ class SettingsNotifier extends Notifier<Settings> {
   /// Used by `KnownHosts`.
   static const knownHosts = 'known_hosts';
 
+  /// Used by `firstTasksProvider`.
+  static const hasExamples = 'has_examples';
+
   static const _sshKey = 'ssh_key';
 
   static Future<SharedPreferencesWithCache> open() =>
@@ -40,6 +43,7 @@ class SettingsNotifier extends Notifier<Settings> {
             for (final setting in SettingsMenu.allSettings) setting.key,
             _sshKey,
             knownHosts,
+            hasExamples,
           },
         ),
       );

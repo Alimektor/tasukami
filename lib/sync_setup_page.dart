@@ -82,6 +82,7 @@ class _SyncSetupPageState extends ConsumerState<SyncSetupPage> {
   }
 
   Future<void> _check() => _run(() async {
+    await _removeExamples();
     final setup = await ref.read(gitSetupProvider.future);
     final state = await setup.inspect(_address.text);
     if (!mounted) return;
@@ -106,8 +107,15 @@ class _SyncSetupPageState extends ConsumerState<SyncSetupPage> {
     );
   });
 
+  /// Examples must not be sent.
+  Future<void> _removeExamples() async {
+    final error = await ref.read(taskListProvider.notifier).removeExamples();
+    if (error != null) throw FormatException(error);
+  }
+
   /// The config goes last, so it never refers to an unfinished repository.
   Future<void> _finish(String message) async {
+    await _removeExamples();
     await ref.read(syncProvider.notifier).setEnabled(true);
     await ref.read(taskListProvider.notifier).refresh();
     if (!mounted) return;

@@ -20,15 +20,21 @@ class _FilterBarState extends ConsumerState<FilterBar> {
   SavedFiltersNotifier get _saved => ref.read(savedFiltersProvider.notifier);
 
   @override
+  void initState() {
+    super.initState();
+    // The filter can also be changed outside of this field.
+    ref.listenManual(filterProvider, (_, state) {
+      if (_query.text != state.query) _query.text = state.query;
+    });
+  }
+
+  @override
   void dispose() {
     _query.dispose();
     super.dispose();
   }
 
-  void _use(String query) {
-    _query.text = query;
-    ref.read(filterProvider.notifier).setQuery(query);
-  }
+  void _use(String query) => ref.read(filterProvider.notifier).setQuery(query);
 
   void _save(String? name) {
     final query = _query.text;

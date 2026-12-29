@@ -105,6 +105,9 @@ class TaskActions {
     hasHandle: true,
   );
 
+  Future<void> removeExamples() async =>
+      showError(await _change(_tasks.removeExamples, _texts.examplesRemoved));
+
   /// Opens the way to add tasks that is chosen in the settings.
   void addTask() {
     switch (_ref.read(settingsProvider).of(AppSettings.addTasksWith)) {
