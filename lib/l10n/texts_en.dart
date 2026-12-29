@@ -746,6 +746,15 @@ class TextsEn extends Texts {
   String get invalidName => 'A name must be one word';
 
   @override
+  String get filterOrder => 'Order of Filters';
+
+  @override
+  String get filterOrderHelp => 'To drag, hold a filter in the side menu';
+
+  @override
+  String get filterOrderDragging => 'By Dragging';
+
+  @override
   String get tagOrder => 'Order of Projects';
 
   @override

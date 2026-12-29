@@ -50,6 +50,28 @@ class SavedFiltersNotifier extends AsyncNotifier<List<SavedFilter>> {
   Future<String?> rename(SavedFilter filter, String name) =>
       _change((saved) => saved.rename(filter.name, name));
 
+  /// Moves a filter, also in the file.
+  Future<String?> move(int from, int to) {
+    final filters = state.value ?? const <SavedFilter>[];
+    final names = [for (final filter in filters) filter.name];
+    names.insert(to, names.removeAt(from));
+    return reorder(names);
+  }
+
+  /// Puts filters in the order of [names].
+  Future<String?> reorder(List<String> names) async {
+    final filters = state.value ?? const <SavedFilter>[];
+    // At once, so that a dragged filter does not jump back for a moment.
+    state = AsyncData([
+      for (final name in names)
+        ...filters.where((filter) => filter.name == name),
+      ...filters.where((filter) => !names.contains(filter.name)),
+    ]);
+    final error = await _change((saved) => saved.reorder(names));
+    if (error != null && ref.mounted) state = AsyncData(filters);
+    return error;
+  }
+
   Future<String?> remove(String name) => _change((saved) => saved.remove(name));
 
   /// Moves filters and other settings to the file for all devices.

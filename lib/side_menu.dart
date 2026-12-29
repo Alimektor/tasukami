@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/archive_page.dart';
 import 'package:tasukami/cat.dart';
 import 'package:tasukami/chosen_filter.dart';
+import 'package:tasukami/counted_filters.dart';
+import 'package:tasukami/draggable_sliver.dart';
 import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/name_dialog.dart';
@@ -52,7 +54,9 @@ class SideMenu extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Texts.of(context);
     final entries = ref.watch(taskListProvider).value ?? const <TaskEntry>[];
-    final filters = ref.watch(savedFiltersProvider).value ?? const [];
+    final filters = ref.watch(countedFiltersProvider);
+    final canDrag =
+        ref.setting(AppSettings.filterOrder) == FilterOrder.dragging;
     final pins = ref.watch(pinsProvider);
     final order = ref.setting(AppSettings.tagOrder);
     final hasCounts = ref.setting(AppSettings.showTagCounts);
@@ -99,86 +103,123 @@ class SideMenu extends ConsumerWidget {
       ];
     }
 
+    List<_TileAction> filterActions(SavedFilter filter) => [
+      pinAction(Pin.filter(filter.name)),
+      (
+        icon: Icons.search,
+        label: texts.editInSearch,
+        onTap: () {
+          ref.read(chosenPinProvider.notifier).choose(null);
+          ref.read(filterProvider.notifier).setQuery(filter.query);
+          onChosen();
+        },
+      ),
+      (
+        icon: Icons.edit_outlined,
+        label: texts.rename,
+        onTap: () => _renameFilter(context, ref, filter),
+      ),
+      (
+        icon: Icons.delete_outline,
+        label: texts.delete,
+        onTap: () => ref.read(taskActionsProvider).deleteFilter(filter),
+      ),
+    ];
+
+    Widget filterTile(BuildContext context, int index) {
+      final (:filter, :count) = filters[index];
+      return _FilterTile(
+        key: ValueKey(filter.name),
+        icon: Icons.bookmark_outline,
+        name: filter.name,
+        pin: Pin.filter(filter.name),
+        count: hasCounts ? count : null,
+        onChosen: onChosen,
+        actions: filterActions(filter),
+        isDraggable: canDrag,
+      );
+    }
+
     // Tiles need a surface when this is not in a drawer.
     return Material(
       type: MaterialType.transparency,
       child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Row(
-                spacing: 16,
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(8, 16, 8, 0),
+              sliver: SliverList.list(
                 children: [
-                  const Cat(mood: CatMood.awake, size: 40),
-                  Text(
-                    texts.filters,
-                    style: Theme.of(context).textTheme.titleLarge,
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Row(
+                      spacing: 16,
+                      children: [
+                        const Cat(mood: CatMood.awake, size: 40),
+                        Text(
+                          texts.filters,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                      ],
+                    ),
                   ),
+                  _FilterTile(
+                    icon: Icons.checklist,
+                    name: texts.allTasks,
+                    pin: null,
+                    onChosen: onChosen,
+                  ),
+                  if (filters.isNotEmpty) _Title(texts.savedFilters),
                 ],
               ),
             ),
-            _FilterTile(
-              icon: Icons.checklist,
-              name: texts.allTasks,
-              pin: null,
-              onChosen: onChosen,
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              sliver: canDrag
+                  ? DraggableSliver(
+                      itemCount: filters.length,
+                      itemBuilder: filterTile,
+                      onHold: (index) => _openActions(
+                        context,
+                        filterActions(filters[index].filter),
+                      ),
+                      onMove: ref.read(taskActionsProvider).moveFilter,
+                    )
+                  : SliverList.builder(
+                      itemCount: filters.length,
+                      itemBuilder: filterTile,
+                    ),
             ),
-            if (filters.isNotEmpty) _Title(texts.savedFilters),
-            for (final filter in filters)
-              _FilterTile(
-                icon: Icons.bookmark_outline,
-                name: filter.name,
-                pin: Pin.filter(filter.name),
-                onChosen: onChosen,
-                actions: [
-                  pinAction(Pin.filter(filter.name)),
-                  (
-                    icon: Icons.search,
-                    label: texts.editInSearch,
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+              sliver: SliverList.list(
+                children: [
+                  ...tags(
+                    texts.projects,
+                    Icons.folder_outlined,
+                    (task) => task.projects,
+                  ),
+                  ...tags(
+                    texts.contexts,
+                    Icons.alternate_email,
+                    (task) => task.contexts,
+                  ),
+                  const Divider(),
+                  const SyncRow(),
+                  ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.inventory_2_outlined),
+                    title: Text(
+                      texts.archive,
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
                     onTap: () {
-                      ref.read(chosenPinProvider.notifier).choose(null);
-                      ref.read(filterProvider.notifier).setQuery(filter.query);
                       onChosen();
+                      ArchivePage.open(context);
                     },
                   ),
-                  (
-                    icon: Icons.edit_outlined,
-                    label: texts.rename,
-                    onTap: () => _renameFilter(context, ref, filter),
-                  ),
-                  (
-                    icon: Icons.delete_outline,
-                    label: texts.delete,
-                    onTap: () =>
-                        ref.read(taskActionsProvider).deleteFilter(filter),
-                  ),
                 ],
               ),
-            ...tags(
-              texts.projects,
-              Icons.folder_outlined,
-              (task) => task.projects,
-            ),
-            ...tags(
-              texts.contexts,
-              Icons.alternate_email,
-              (task) => task.contexts,
-            ),
-            const Divider(),
-            const SyncRow(),
-            ListTile(
-              dense: true,
-              leading: const Icon(Icons.inventory_2_outlined),
-              title: Text(
-                texts.archive,
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-              onTap: () {
-                onChosen();
-                ArchivePage.open(context);
-              },
             ),
           ],
         ),
@@ -249,6 +290,28 @@ class _Title extends StatelessWidget {
 
 typedef _TileAction = ({IconData icon, String label, VoidCallback onTap});
 
+void _openActions(BuildContext context, List<_TileAction> actions) =>
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (:icon, :label, :onTap) in actions)
+              ListTile(
+                leading: Icon(icon),
+                title: Text(label),
+                onTap: () {
+                  Navigator.pop(context);
+                  onTap();
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+
 /// Shows only tasks of [pin], or all tasks without it.
 class _FilterTile extends ConsumerWidget {
   final IconData icon;
@@ -260,35 +323,19 @@ class _FilterTile extends ConsumerWidget {
   /// What can be done with a long tap.
   final List<_TileAction> actions;
 
+  /// Whether the list handles a long tap.
+  final bool isDraggable;
+
   const _FilterTile({
+    super.key,
     required this.icon,
     required this.name,
     required this.pin,
     this.count,
     required this.onChosen,
     this.actions = const [],
+    this.isDraggable = false,
   });
-
-  void _openMenu(BuildContext context) => showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    builder: (context) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final (:icon, :label, :onTap) in actions)
-            ListTile(
-              leading: Icon(icon),
-              title: Text(label),
-              onTap: () {
-                Navigator.pop(context);
-                onTap();
-              },
-            ),
-        ],
-      ),
-    ),
-  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -297,26 +344,33 @@ class _FilterTile extends ConsumerWidget {
     final isSelected =
         ref.watch(chosenFilterProvider)?.pin == pin &&
         (pin != null || ref.watch(filterProvider).query.trim().isEmpty);
-    final openMenu = actions.isEmpty ? null : () => _openMenu(context);
-    return GestureDetector(
-      onSecondaryTap: openMenu,
-      child: ListTile(
-        dense: true,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        selected: isSelected,
-        selectedColor: scheme.onSecondaryContainer,
-        selectedTileColor: scheme.secondaryContainer,
-        leading: Icon(icon),
-        title: Text(name, style: Theme.of(context).textTheme.bodyLarge),
-        trailing: count == null
-            ? null
-            : Text('$count', style: Theme.of(context).textTheme.labelLarge),
-        onTap: () {
-          ref.read(chosenPinProvider.notifier).choose(pin);
-          if (pin == null) ref.read(filterProvider.notifier).setQuery('');
-          onChosen();
-        },
-        onLongPress: openMenu,
+    final openMenu = actions.isEmpty
+        ? null
+        : () => _openActions(context, actions);
+    return Semantics(
+      onLongPress: isDraggable ? openMenu : null,
+      child: GestureDetector(
+        onSecondaryTap: openMenu,
+        child: ListTile(
+          dense: true,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          selected: isSelected,
+          selectedColor: scheme.onSecondaryContainer,
+          selectedTileColor: scheme.secondaryContainer,
+          leading: Icon(icon),
+          title: Text(name, style: Theme.of(context).textTheme.bodyLarge),
+          trailing: count == null
+              ? null
+              : Text('$count', style: Theme.of(context).textTheme.labelLarge),
+          onTap: () {
+            ref.read(chosenPinProvider.notifier).choose(pin);
+            if (pin == null) ref.read(filterProvider.notifier).setQuery('');
+            onChosen();
+          },
+          onLongPress: isDraggable ? null : openMenu,
+        ),
       ),
     );
   }

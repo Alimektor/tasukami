@@ -378,6 +378,9 @@
     }
   },
   "invalidName": "A name must be one word",
+  "filterOrder": "Order of Filters",
+  "filterOrderHelp": "To drag, hold a filter in the side menu",
+  "filterOrderDragging": "By Dragging",
   "tagOrder": "Order of Projects",
   "tagOrderHelp": "Also of contexts",
   "tagOrderAlphabetical": "Alphabetical",

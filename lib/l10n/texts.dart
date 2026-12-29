@@ -1428,6 +1428,24 @@ abstract class Texts {
   /// **'A name must be one word'**
   String get invalidName;
 
+  /// No description provided for @filterOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Order of Filters'**
+  String get filterOrder;
+
+  /// No description provided for @filterOrderHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'To drag, hold a filter in the side menu'**
+  String get filterOrderHelp;
+
+  /// No description provided for @filterOrderDragging.
+  ///
+  /// In en, this message translates to:
+  /// **'By Dragging'**
+  String get filterOrderDragging;
+
   /// No description provided for @tagOrder.
   ///
   /// In en, this message translates to:

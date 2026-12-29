@@ -281,21 +281,32 @@ class TaskActions {
   }
 
   void unpin(Pin pin) {
+    final before = _ref.read(pinsProvider);
     final pins = _ref.read(pinsProvider.notifier)..remove(pin);
     _messenger.show(
       _texts.unpinned(pin.name),
-      onUndo: () async => pins.add(pin),
+      onUndo: () async {
+        if (pins.add(pin)) pins.reorder(before);
+      },
     );
   }
 
+  Future<void> moveFilter(int from, int to) async =>
+      showError(await _ref.read(savedFiltersProvider.notifier).move(from, to));
+
   Future<void> deleteFilter(SavedFilter filter) async {
     final saved = _ref.read(savedFiltersProvider.notifier);
+    final filters =
+        _ref.read(savedFiltersProvider).value ?? const <SavedFilter>[];
+    final names = [for (final other in filters) other.name];
     final error = await saved.remove(filter.name);
     if (error != null) return showError(error);
     _messenger.show(
       _texts.filterDeleted(filter.name),
-      onUndo: () async =>
-          showError(await saved.save(filter.name, filter.query)),
+      onUndo: () async => showError(
+        await saved.save(filter.name, filter.query) ??
+            await saved.reorder(names),
+      ),
     );
   }
 

@@ -57,6 +57,10 @@ class PinsNotifier extends Notifier<List<Pin>> {
       if (other != pin) other,
   ]);
 
+  /// Puts [pins] in this order. Others are after them.
+  void reorder(List<Pin> pins) =>
+      _set({...pins.where(state.contains), ...state}.toList());
+
   /// Is called when something pinned is renamed.
   void rename(Pin pin, Pin renamed) {
     if (state.contains(pin)) {

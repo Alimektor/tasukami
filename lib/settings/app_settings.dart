@@ -16,6 +16,8 @@ enum AddTasksWith { quickPanel, taskForm }
 enum TextLines { three, one, all }
 
 /// The order of projects and contexts.
+enum FilterOrder { dragging, alphabetical, mostTasks }
+
 enum TagOrder { alphabetical, mostTasks }
 
 /// Where completed tasks are shown.
@@ -246,6 +248,18 @@ abstract final class AppSettings {
       OverdueTasks.sectionWithButton: (texts) => texts.overdueSectionWithButton,
       OverdueTasks.section: (texts) => texts.overdueSection,
       OverdueTasks.byDate: (texts) => texts.overdueByDate,
+    },
+  );
+
+  static final filterOrder = ChoiceSetting(
+    'filter_order',
+    FilterOrder.dragging,
+    title: (texts) => texts.filterOrder,
+    help: (texts) => texts.filterOrderHelp,
+    labels: {
+      FilterOrder.dragging: (texts) => texts.filterOrderDragging,
+      FilterOrder.alphabetical: (texts) => texts.tagOrderAlphabetical,
+      FilterOrder.mostTasks: (texts) => texts.tagOrderMostTasks,
     },
   );
 

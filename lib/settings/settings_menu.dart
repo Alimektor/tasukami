@@ -102,6 +102,7 @@ class SettingsMenu {
       ],
       advanced: [
         AppSettings.tabLabels,
+        AppSettings.filterOrder,
         AppSettings.tagOrder,
         AppSettings.showTagCounts,
         AppSettings.completionEffect,
