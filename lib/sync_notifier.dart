@@ -102,6 +102,13 @@ class SyncNotifier extends Notifier<SyncInfo> {
   @override
   SyncInfo build() {
     ref.onDispose(() => _timer?.cancel());
+    // Waiting changes are not sent if the user has just turned that off.
+    ref.listen(
+      settingsProvider.select((settings) => settings.of(AppSettings.syncMode)),
+      (_, mode) {
+        if (mode != SyncMode.automatically) _timer?.cancel();
+      },
+    );
     return _initial;
   }
 

@@ -98,6 +98,20 @@ void main() {
     expect(sync.count, 3);
   });
 
+  testWidgets('does not send waiting changes in another mode', (tester) async {
+    for (final mode in [SyncMode.manually, SyncMode.whenOpened]) {
+      sync.count = 0;
+      await openApp(tester, tasks: 'A\n', sync: sync);
+      await changeSetting(tester, AppSettings.syncMode, SyncMode.automatically);
+      final count = sync.count;
+      await tester.tap(find.byType(PawCheckbox));
+      await tester.pumpAndSettle();
+      await changeSetting(tester, AppSettings.syncMode, mode);
+      await tester.pump(const Duration(hours: 2));
+      expect(sync.count, count, reason: '$mode');
+    }
+  });
+
   testWidgets('does nothing by itself if it is manual', (tester) async {
     await openApp(tester, tasks: 'A\n', sync: sync);
     await changeSetting(tester, AppSettings.syncMode, SyncMode.manually);
