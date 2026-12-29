@@ -5,6 +5,7 @@ import 'package:tasukami/cat.dart';
 import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/name_dialog.dart';
+import 'package:tasukami/pins_provider.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/sync_row.dart';
@@ -51,8 +52,24 @@ class SideMenu extends ConsumerWidget {
     final texts = Texts.of(context);
     final entries = ref.watch(taskListProvider).value ?? const <TaskEntry>[];
     final filters = ref.watch(savedFiltersProvider).value ?? const [];
+    final pins = ref.watch(pinsProvider);
     final order = ref.setting(AppSettings.tagOrder);
     final hasCounts = ref.setting(AppSettings.showTagCounts);
+
+    _TileAction pinAction(Pin pin) {
+      final actions = ref.read(taskActionsProvider);
+      return pins.contains(pin)
+          ? (
+              icon: Icons.push_pin,
+              label: texts.unpin,
+              onTap: () => actions.unpin(pin),
+            )
+          : (
+              icon: Icons.push_pin_outlined,
+              label: texts.pin,
+              onTap: () => actions.pin(pin),
+            );
+    }
 
     List<Widget> tags(
       String title,
@@ -70,6 +87,7 @@ class SideMenu extends ConsumerWidget {
             count: hasCounts ? count : null,
             onChosen: onChosen,
             actions: [
+              pinAction(Pin(tag)),
               (
                 icon: Icons.edit_outlined,
                 label: texts.rename,
@@ -111,6 +129,7 @@ class SideMenu extends ConsumerWidget {
               query: filter.query,
               onChosen: onChosen,
               actions: [
+                pinAction(Pin.filter(filter.name)),
                 (
                   icon: Icons.edit_outlined,
                   label: texts.rename,
@@ -164,7 +183,15 @@ class SideMenu extends ConsumerWidget {
         action: texts.rename,
         warning: (name) =>
             name != filter.name && saved.has(name) ? texts.filterExists : null,
-        onSave: (name) => saved.rename(filter, name),
+        onSave: (name) async {
+          final error = await saved.rename(filter, name);
+          if (error == null) {
+            ref
+                .read(pinsProvider.notifier)
+                .rename(Pin.filter(filter.name), Pin.filter(name));
+          }
+          return error;
+        },
       ),
     );
   }

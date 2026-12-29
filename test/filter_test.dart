@@ -165,4 +165,33 @@ void main() {
     await openMenu(tester);
     expect(row('Home'), findsOneWidget);
   });
+
+  testWidgets('pins filters and projects', (tester) async {
+    await open(tester, saved: "[filters]\nShop = '@shop'\n");
+    await openMenu(tester);
+    await choose(tester, row('Shop'), 'Pin above the list');
+    await choose(tester, row('home'), 'Pin above the list');
+    await choose(tester, row('Shop'), 'Rename');
+    await tester.enterText(find.byType(TextFormField), 'Market');
+    await tester.tap(find.widgetWithText(FilledButton, 'Rename'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(410, 450));
+    await tester.pumpAndSettle();
+
+    final pin = find.widgetWithText(FilterChip, 'Market');
+    expect(find.widgetWithText(FilterChip, 'home'), findsOneWidget);
+    await tester.tap(pin);
+    await tester.pumpAndSettle();
+    expectTasks(['Buy milk']);
+    await tester.tap(pin);
+    await tester.pumpAndSettle();
+    expectTasks(['Buy milk', 'Read']);
+
+    await tester.longPress(pin);
+    await tester.pumpAndSettle();
+    expect(pin, findsNothing);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(pin, findsOneWidget);
+  });
 }

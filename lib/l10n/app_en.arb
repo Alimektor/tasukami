@@ -484,5 +484,23 @@
   "queryNone": "Without a date or a project. Also: no context, no priority.",
   "queryWildcard": "Names that start in this way",
   "queryText": "Words in the text. Quotes are for words with a meaning.",
-  "queryDone": "Completed tasks, or all of them"
+  "queryDone": "Completed tasks, or all of them",
+  "pin": "Pin above the list",
+  "unpin": "Unpin",
+  "unpinned": "\"{name}\" is unpinned",
+  "@unpinned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tooManyPins": "Only {count} filters can be pinned",
+  "@tooManyPins": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

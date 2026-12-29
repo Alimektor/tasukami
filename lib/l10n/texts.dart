@@ -1733,6 +1733,30 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Completed tasks, or all of them'**
   String get queryDone;
+
+  /// No description provided for @pin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin above the list'**
+  String get pin;
+
+  /// No description provided for @unpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get unpin;
+
+  /// No description provided for @unpinned.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" is unpinned'**
+  String unpinned(String name);
+
+  /// No description provided for @tooManyPins.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {count} filters can be pinned'**
+  String tooManyPins(int count);
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

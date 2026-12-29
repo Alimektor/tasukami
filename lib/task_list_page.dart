@@ -9,6 +9,7 @@ import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/held_tasks.dart';
 import 'package:tasukami/home_page.dart';
 import 'package:tasukami/leaving.dart';
+import 'package:tasukami/pins_row.dart';
 import 'package:tasukami/section_header.dart';
 import 'package:tasukami/selection.dart';
 import 'package:tasukami/selection_bar.dart';
@@ -148,6 +149,7 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
                   ],
                 ),
         ),
+        if (!isSelecting) const PinsRow(),
         if (entries.examples.isNotEmpty) _buildExamples(),
         Expanded(
           child: RefreshIndicator(

@@ -958,4 +958,20 @@ class TextsEn extends Texts {
 
   @override
   String get queryDone => 'Completed tasks, or all of them';
+
+  @override
+  String get pin => 'Pin above the list';
+
+  @override
+  String get unpin => 'Unpin';
+
+  @override
+  String unpinned(String name) {
+    return '\"$name\" is unpinned';
+  }
+
+  @override
+  String tooManyPins(int count) {
+    return 'Only $count filters can be pinned';
+  }
 }

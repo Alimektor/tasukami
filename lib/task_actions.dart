@@ -5,6 +5,7 @@ import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/messenger.dart';
 import 'package:tasukami/quick_panel.dart';
+import 'package:tasukami/pins_provider.dart';
 import 'package:tasukami/selection.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
@@ -242,11 +243,28 @@ class TaskActions {
       () => _tasks.renameTag(tag, name),
       _texts.tagRenamed(tag.substring(1)),
     );
+    if (error == null) {
+      _ref.read(pinsProvider.notifier).rename(Pin(tag), Pin(name));
+    }
     final filter = _ref.read(filterProvider);
     if (error == null && filter.query.trim() == conditionOf(tag)) {
       _ref.read(filterProvider.notifier).setQuery(conditionOf(name));
     }
     return error;
+  }
+
+  void pin(Pin pin) {
+    if (!_ref.read(pinsProvider.notifier).add(pin)) {
+      showError(_texts.tooManyPins(PinsNotifier.max));
+    }
+  }
+
+  void unpin(Pin pin) {
+    final pins = _ref.read(pinsProvider.notifier)..remove(pin);
+    _messenger.show(
+      _texts.unpinned(pin.name),
+      onUndo: () async => pins.add(pin),
+    );
   }
 
   Future<void> deleteFilter(SavedFilter filter) async {
