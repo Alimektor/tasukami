@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/app_theme.dart';
+import 'package:tasukami/celebration.dart';
 import 'package:tasukami/home_page.dart';
 import 'package:tasukami/messenger.dart';
 import 'package:tasukami/settings/app_settings.dart';
@@ -36,7 +37,7 @@ class TasukamiApp extends ConsumerWidget {
       localizationsDelegates: Texts.localizationsDelegates,
       supportedLocales: Texts.supportedLocales,
       builder: _withTextSize,
-      home: const HomePage(),
+      home: const Celebration(child: HomePage()),
     );
   }
 

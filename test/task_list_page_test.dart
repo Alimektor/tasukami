@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tasukami/cat.dart';
 import 'package:tasukami/paw_checkbox.dart';
@@ -119,7 +120,7 @@ void main() {
 
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
-    expect(store.text, 'Read\nBuy milk\n');
+    expect(store.text, 'Buy milk\nRead\n');
   });
 
   testWidgets('reports a change by another program', (tester) async {
@@ -184,7 +185,7 @@ void main() {
     await tester.tap(find.byType(PawCheckbox));
     await tester.tap(find.byType(PawCheckbox));
     await tester.pumpAndSettle();
-    expect(find.byType(SnackBar), findsNothing);
+    expect(find.text('Task completed'), findsOneWidget);
     expect(tester.widget<PawCheckbox>(find.byType(PawCheckbox)).value, isTrue);
   });
 
@@ -308,5 +309,129 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(store.text, 'Old +home\nBuy food +home @pet-shop est:1:00\n');
+  });
+
+  testWidgets('a completed task moves after a moment', (tester) async {
+    final store = await open(tester, 'Buy milk\nRead\n');
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    final before = top('Buy milk');
+
+    await tester.tap(find.byType(PawCheckbox).first);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(store.text, startsWith('x '), reason: 'it is saved at once');
+    expect(top('Buy milk'), before);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(top('Buy milk'), greaterThan(top('Read')));
+
+    await changeSetting(
+      tester,
+      AppSettings.completionEffect,
+      CompletionEffectKind.none,
+    );
+    await tester.tap(find.byType(PawCheckbox).first);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Read'), findsOneWidget);
+    expect(find.textContaining('Done · 2'), findsOneWidget);
+  });
+
+  testWidgets('celebrates', (tester) async {
+    await open(tester, 'Buy milk\n');
+    await changeSetting(
+      tester,
+      AppSettings.completionEffect,
+      CompletionEffectKind.celebration,
+    );
+    await tester.tap(find.byType(PawCheckbox));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(Cat), findsNWidgets(2));
+    await tester.pumpAndSettle();
+    expect(find.byType(Cat), findsOneWidget);
+  });
+
+  testWidgets('swipes complete a task and edit its text', (tester) async {
+    final store = await open(tester, 'Buy milk +home\n');
+    await tester.drag(find.text('Buy milk'), const Offset(200, 0));
+    await tester.pumpAndSettle();
+    expect(store.text, startsWith('x '));
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(store.text, 'Buy milk +home\n');
+
+    await tester.drag(find.text('Buy milk'), const Offset(-200, 0));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(panel).controller!.text, 'Buy milk +home');
+    await tester.enterText(panel, 'Buy bread');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(store.text, 'Buy bread\n');
+    expect(find.text('Task changed'), findsOneWidget);
+  });
+
+  testWidgets('a long tap and a right click open a menu', (tester) async {
+    final store = await open(tester, 'Buy milk\n');
+    await tester.longPress(find.text('Buy milk'));
+    await tester.pumpAndSettle();
+    await tap(tester, find.widgetWithText(ChoiceChip, 'A'));
+    expect(store.text, '(A) Buy milk\n');
+
+    await tester.tap(find.text('Buy milk'), buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Delete'));
+    expect(store.text, isEmpty);
+  });
+
+  testWidgets('gestures are changed in the settings', (tester) async {
+    final store = await open(tester, 'Buy milk\nRead\n');
+    await changeSetting(tester, AppSettings.swipeRight, TaskGesture.delete);
+    await changeSetting(tester, AppSettings.swipeLeft, TaskGesture.nothing);
+    await tester.drag(find.text('Buy milk'), const Offset(-200, 0));
+    await tester.pumpAndSettle();
+    expect(panel, findsNothing);
+    await tester.drag(find.text('Buy milk'), const Offset(200, 0));
+    await tester.pumpAndSettle();
+    expect(store.text, 'Read\n');
+  });
+
+  testWidgets('swipes do not start at the edge', (tester) async {
+    final store = await open(tester, 'Buy milk\n');
+    tester.view.systemGestureInsets = const FakeViewPadding(
+      left: 30,
+      right: 30,
+    );
+    await tester.pumpAndSettle();
+    final y = tester.getCenter(find.text('Buy milk')).dy;
+    await tester.dragFrom(Offset(20, y), const Offset(250, 0));
+    await tester.pumpAndSettle();
+    expect(store.text, 'Buy milk\n');
+    await tester.dragFrom(Offset(60, y), const Offset(250, 0));
+    await tester.pumpAndSettle();
+    expect(store.text, startsWith('x '));
+  });
+
+  testWidgets('deleting asks if messages are turned off', (tester) async {
+    final store = await open(tester, 'Buy milk\n');
+    await changeSetting(tester, AppSettings.undoMessages, false);
+    await tester.tap(find.text('Buy milk'));
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Delete'));
+    expect(find.text('Delete this task?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+    expect(store.text, isEmpty);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('does not undo if the task was changed', (tester) async {
+    final store = await open(tester, 'Buy milk\n');
+    await tester.tap(find.byType(PawCheckbox));
+    await tester.pumpAndSettle();
+    store.text = 'Buy bread\n';
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(store.text, 'Buy bread\n');
+    expect(find.textContaining('changed or removed'), findsOneWidget);
   });
 }

@@ -7,21 +7,16 @@ import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/paw_checkbox.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
+import 'package:tasukami/task_actions.dart';
+import 'package:tasukami/task_gestures.dart';
 import 'package:tasukami/task_text.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 /// Shows one task of the list.
 class TaskTile extends ConsumerWidget {
   final TaskEntry entry;
-  final VoidCallback onToggle;
-  final VoidCallback onEdit;
 
-  const TaskTile({
-    super.key,
-    required this.entry,
-    required this.onToggle,
-    required this.onEdit,
-  });
+  const TaskTile(this.entry, {super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -39,66 +34,70 @@ class TaskTile extends ConsumerWidget {
         ? _detailedRows(context, entry)
         : _compactDetails(context, entry);
 
-    return Card(
-      child: InkWell(
-        onTap: onEdit,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
-          child: Row(
-            crossAxisAlignment: isDetailed
-                ? CrossAxisAlignment.start
-                : CrossAxisAlignment.center,
-            children: [
-              PawCheckbox(
-                value: isCompleted,
-                onChanged: onToggle,
-                color: hasPriority ? color : scheme.outline,
-                label: Texts.of(context).doneLabel(title),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 4,
-                  children: [
-                    // Next to the checkbox, which is higher.
-                    if (isDetailed) const SizedBox(height: 4),
-                    TaskText(
-                      title,
-                      maxLines: switch (ref.setting(AppSettings.textLines)) {
-                        TextLines.three => 3,
-                        TextLines.one => 1,
-                        TextLines.all => null,
-                      },
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: isCompleted ? scheme.onSurfaceVariant : null,
-                        decoration: isCompleted
-                            ? TextDecoration.lineThrough
-                            : null,
-                      ),
-                    ),
-                    if (isDetailed)
-                      ...details
-                    else if (details.isNotEmpty)
-                      Wrap(spacing: 8, runSpacing: 4, children: details),
-                  ],
+    final actions = ref.read(taskActionsProvider);
+    return TaskGestures(
+      entry: entry,
+      child: Card(
+        child: InkWell(
+          onTap: () => actions.openForm(entry),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
+            child: Row(
+              crossAxisAlignment: isDetailed
+                  ? CrossAxisAlignment.start
+                  : CrossAxisAlignment.center,
+              children: [
+                PawCheckbox(
+                  value: isCompleted,
+                  onChanged: () => actions.toggle(entry),
+                  color: hasPriority ? color : scheme.outline,
+                  label: Texts.of(context).doneLabel(title),
                 ),
-              ),
-              if (hasPriority && !isCompleted)
-                Padding(
-                  padding: EdgeInsets.only(left: 8, top: isDetailed ? 8 : 0),
-                  child: Row(
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 4,
                     children: [
-                      Icon(Icons.flag, size: 16, color: color),
-                      Text(
-                        task.priority.code,
-                        style: theme.textTheme.labelLarge,
+                      // Next to the checkbox, which is higher.
+                      if (isDetailed) const SizedBox(height: 4),
+                      TaskText(
+                        title,
+                        maxLines: switch (ref.setting(AppSettings.textLines)) {
+                          TextLines.three => 3,
+                          TextLines.one => 1,
+                          TextLines.all => null,
+                        },
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: isCompleted ? scheme.onSurfaceVariant : null,
+                          decoration: isCompleted
+                              ? TextDecoration.lineThrough
+                              : null,
+                        ),
                       ),
+                      if (isDetailed)
+                        ...details
+                      else if (details.isNotEmpty)
+                        Wrap(spacing: 8, runSpacing: 4, children: details),
                     ],
                   ),
                 ),
-            ],
+                if (hasPriority && !isCompleted)
+                  Padding(
+                    padding: EdgeInsets.only(left: 8, top: isDetailed ? 8 : 0),
+                    child: Row(
+                      spacing: 4,
+                      children: [
+                        Icon(Icons.flag, size: 16, color: color),
+                        Text(
+                          task.priority.code,
+                          style: theme.textTheme.labelLarge,
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

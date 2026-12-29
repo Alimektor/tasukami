@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/celebration.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/messenger.dart';
 import 'package:tasukami/quick_panel.dart';
@@ -7,6 +8,7 @@ import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/task_form.dart';
 import 'package:tasukami/task_list_provider.dart';
+import 'package:tasukami/task_menu.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 final taskActionsProvider = Provider<TaskActions>(TaskActions.new);
@@ -29,17 +31,88 @@ class TaskActions {
     if (message != null) _messenger.show(message);
   }
 
-  Future<void> toggle(TaskEntry entry) async =>
-      showError(await _tasks.toggle(entry));
+  /// Shows a message with "Undo" if [change] has changed something.
+  ///
+  /// Returns the error without showing it.
+  Future<String?> _change(
+    Future<String?> Function() change,
+    String message,
+  ) async {
+    final before = _tasks.lastAction;
+    final error = await change();
+    final action = _tasks.lastAction;
+    if (error != null || action == null || identical(action, before)) {
+      return error;
+    }
+    if (_ref.read(settingsProvider).of(AppSettings.undoMessages)) {
+      _messenger.show(message, onUndo: () => undo(action));
+    }
+    return null;
+  }
+
+  Future<void> undo(TaskAction action) async =>
+      showError(await _tasks.undo(action));
+
+  Future<void> undoLast() async {
+    final action = _tasks.lastAction;
+    if (action == null) return;
+    final error = await _tasks.undo(action);
+    _messenger.show(error ?? _texts.actionUndone);
+  }
+
+  void perform(TaskGesture gesture, TaskEntry entry) {
+    switch (gesture) {
+      case TaskGesture.complete:
+        toggle(entry);
+      case TaskGesture.editText:
+        editText(entry);
+      case TaskGesture.openForm:
+        openForm(entry);
+      case TaskGesture.openMenu:
+        openMenu(entry);
+      case TaskGesture.delete:
+        delete(entry);
+      case TaskGesture.nothing:
+        break;
+    }
+  }
+
+  Future<void> toggle(TaskEntry entry) async {
+    final isCompleted = entry.task.completion == Completion.completed;
+    final before = _tasks.lastAction;
+    final error = await _change(
+      () => _tasks.toggle(entry),
+      isCompleted ? _texts.taskReturned : _texts.taskCompleted,
+    );
+    showError(error);
+    if (!isCompleted && !identical(before, _tasks.lastAction)) {
+      _ref.read(completionEffectProvider.notifier).play();
+    }
+  }
+
+  Future<String?> _add(String line) =>
+      _change(() => _tasks.add(line), _texts.taskAdded);
+
+  Future<String?> _edit(TaskEntry entry, String line) =>
+      _change(() => _tasks.edit(entry, line), _texts.taskChanged);
+
+  void openMenu(TaskEntry entry) => _showSheet(
+    (context) => TaskMenu(
+      task: entry.task,
+      onChanged: (task) async => showError(await _edit(entry, '$task')),
+      onDelete: () => delete(entry),
+    ),
+    hasHandle: true,
+  );
 
   /// Opens the way to add tasks that is chosen in the settings.
   void addTask() {
     switch (_ref.read(settingsProvider).of(AppSettings.addTasksWith)) {
       case AddTasksWith.quickPanel:
-        _showSheet((context) => QuickPanel(onSave: _tasks.add));
+        _showSheet((context) => QuickPanel(onSave: _add));
       case AddTasksWith.taskForm:
         _showSheet(
-          (context) => TaskForm(onSave: (task) => _tasks.add('$task')),
+          (context) => TaskForm(onSave: (task) => _add('$task')),
           hasHandle: true,
         );
     }
@@ -48,28 +121,47 @@ class TaskActions {
   void openForm(TaskEntry entry) => _showSheet(
     (context) => TaskForm(
       task: entry.task,
-      onSave: (task) => _tasks.edit(entry, '$task'),
-      onDelete: () => delete(entry),
+      onSave: (task) => _edit(entry, '$task'),
+      onDelete: () => _delete(entry),
     ),
     hasHandle: true,
   );
 
   void editText(TaskEntry entry) => _showSheet(
-    (context) => QuickPanel(
-      line: entry.line,
-      onSave: (line) => _tasks.edit(entry, line),
-    ),
+    (context) =>
+        QuickPanel(line: entry.line, onSave: (line) => _edit(entry, line)),
   );
 
-  Future<String?> delete(TaskEntry entry) async {
-    final error = await _tasks.remove(entry);
-    if (error == null) {
-      _messenger.show(
-        _texts.taskDeleted,
-        onUndo: () async => showError(await _tasks.add(entry.line)),
-      );
+  Future<void> delete(TaskEntry entry) async => showError(await _delete(entry));
+
+  /// Asks first if the task can not be returned with a message.
+  Future<String?> _delete(TaskEntry entry) async {
+    final texts = _texts;
+    final hasUndo = _ref.read(settingsProvider).of(AppSettings.undoMessages);
+    if (!hasUndo && !await _confirm(texts.deleteTask, texts.delete)) {
+      return null;
     }
-    return error;
+    return _change(() => _tasks.remove(entry), texts.taskDeleted);
+  }
+
+  Future<bool> _confirm(String question, String action) async {
+    final isConfirmed = await showDialog<bool>(
+      context: _context,
+      builder: (context) => AlertDialog(
+        title: Text(question),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(Texts.of(context).cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(action),
+          ),
+        ],
+      ),
+    );
+    return isConfirmed ?? false;
   }
 
   void _showSheet(WidgetBuilder builder, {bool hasHandle = false}) =>

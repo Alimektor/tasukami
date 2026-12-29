@@ -34,13 +34,22 @@ class SettingsMenu {
       icon: Icons.checklist,
       title: (texts) => texts.tasks,
       settings: [AppSettings.taskLayout, AppSettings.addTasksWith],
-      advanced: [AppSettings.textLines],
+      advanced: [AppSettings.textLines, AppSettings.undoMessages],
+    ),
+    SettingsMenu(
+      icon: Icons.swipe_outlined,
+      title: (texts) => texts.gestures,
+      settings: [
+        AppSettings.swipeRight,
+        AppSettings.swipeLeft,
+        AppSettings.longTap,
+      ],
     ),
     SettingsMenu(
       icon: Icons.palette_outlined,
       title: (texts) => texts.appearance,
       settings: [AppSettings.theme, AppSettings.textSize, AppSettings.showCat],
-      advanced: [AppSettings.tabLabels],
+      advanced: [AppSettings.tabLabels, AppSettings.completionEffect],
     ),
     SettingsMenu(
       icon: Icons.sync,

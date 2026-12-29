@@ -3,6 +3,10 @@ import 'package:tasukami_core/tasukami_core.dart';
 /// A titled part of the list.
 typedef TaskSection = ({String title, List<TaskEntry> entries});
 
+abstract final class TaskSections {
+  static const done = 'Done';
+}
+
 /// Splits [entries] by due date. Empty sections are skipped.
 List<TaskSection> sectionsOf(Iterable<TaskEntry> entries, {DateTime? now}) {
   final moment = now ?? DateTime.now();
@@ -25,7 +29,7 @@ List<TaskSection> sectionsOf(Iterable<TaskEntry> entries, {DateTime? now}) {
     (title: 'Upcoming', entries: where((due) => due != null && due != today)),
     (title: 'Anytime', entries: where((due) => due == null)),
     (
-      title: 'Done',
+      title: TaskSections.done,
       entries: entries.completed.sortedByCompletionDate(ascending: false),
     ),
   ].where((section) => section.entries.isNotEmpty).toList();

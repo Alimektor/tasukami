@@ -4,10 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/cat.dart';
 import 'package:tasukami/filter_bar.dart';
 import 'package:tasukami/filter_provider.dart';
+import 'package:tasukami/held_tasks.dart';
 import 'package:tasukami/home_page.dart';
+import 'package:tasukami/leaving.dart';
 import 'package:tasukami/sync_notifier.dart';
 import 'package:tasukami/sync_setup_page.dart';
 import 'package:tasukami/task_actions.dart';
+import 'package:tasukami/task_gestures.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami/task_sections.dart';
 import 'package:tasukami/task_tile.dart';
@@ -68,42 +71,37 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
   Widget build(BuildContext context) {
     final tasks = ref.watch(taskListProvider);
     return Scaffold(
-      floatingActionButton: tasks.hasValue
-          ? FloatingActionButton(
-              tooltip: Texts.of(context).newTask,
-              onPressed: _actions.addTask,
-              child: const Icon(Icons.add),
-            )
-          : null,
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: switch (tasks) {
-              AsyncValue(hasValue: true, :final value) => _buildTasks(value!),
-              AsyncValue(isLoading: true) => CatMessage(
-                mood: CatMood.asleep,
-                title: Texts.of(context).loadingTasks,
-              ),
-              AsyncValue(:final error) => CatMessage(
-                mood: CatMood.worried,
-                title: Texts.of(context).loadingFailed,
-                text: messageOf(error!),
-                action: Wrap(
-                  spacing: 8,
-                  children: [
-                    TextButton(
-                      onPressed: _openSettings,
-                      child: Text(Texts.of(context).settings),
-                    ),
-                    FilledButton(
-                      onPressed: _refresh,
-                      child: Text(Texts.of(context).tryAgain),
-                    ),
-                  ],
+      body: EdgeGuard(
+        child: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: switch (tasks) {
+                AsyncValue(hasValue: true, :final value) => _buildTasks(value!),
+                AsyncValue(isLoading: true) => CatMessage(
+                  mood: CatMood.asleep,
+                  title: Texts.of(context).loadingTasks,
                 ),
-              ),
-            },
+                AsyncValue(:final error) => CatMessage(
+                  mood: CatMood.worried,
+                  title: Texts.of(context).loadingFailed,
+                  text: messageOf(error!),
+                  action: Wrap(
+                    spacing: 8,
+                    children: [
+                      TextButton(
+                        onPressed: _openSettings,
+                        child: Text(Texts.of(context).settings),
+                      ),
+                      FilledButton(
+                        onPressed: _refresh,
+                        child: Text(Texts.of(context).tryAgain),
+                      ),
+                    ],
+                  ),
+                ),
+              },
+            ),
           ),
         ),
       ),
@@ -144,7 +142,7 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
           padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: FilterBar(),
         ),
-        Expanded(child: _buildList(ref.watch(sectionsProvider))),
+        Expanded(child: _buildList(ref.watch(shownSectionsProvider))),
       ],
     );
   }
@@ -164,11 +162,12 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
     }
     final titleStyle = Theme.of(context).textTheme.titleSmall
         ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
+    final leaving = ref.watch(heldTasksProvider)?.leaving ?? const {};
     return CustomScrollView(
       slivers: [
         for (final (:title, :entries) in sections) ...[
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
             sliver: SliverToBoxAdapter(
               child: Semantics(
                 header: true,
@@ -181,16 +180,17 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
           ),
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            sliver: SliverList.separated(
+            sliver: SliverList.builder(
               itemCount: entries.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
                 final entry = entries[index];
-                return TaskTile(
+                return Leaving(
                   key: ValueKey(entry),
-                  entry: entry,
-                  onToggle: () => _actions.toggle(entry),
-                  onEdit: () => _actions.openForm(entry),
+                  isLeaving: leaving.contains(entry),
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: TaskTile(entry),
+                  ),
                 );
               },
             ),

@@ -977,6 +977,144 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Task Form'**
   String get taskForm;
+
+  /// No description provided for @gestures.
+  ///
+  /// In en, this message translates to:
+  /// **'Gestures'**
+  String get gestures;
+
+  /// No description provided for @swipeRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe Right'**
+  String get swipeRight;
+
+  /// No description provided for @swipeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe Left'**
+  String get swipeLeft;
+
+  /// No description provided for @longTap.
+  ///
+  /// In en, this message translates to:
+  /// **'Long Tap'**
+  String get longTap;
+
+  /// No description provided for @longTapHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Also a right click'**
+  String get longTapHelp;
+
+  /// No description provided for @gestureComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get gestureComplete;
+
+  /// No description provided for @gestureEditText.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Text'**
+  String get gestureEditText;
+
+  /// No description provided for @gestureOpenForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Task Form'**
+  String get gestureOpenForm;
+
+  /// No description provided for @gestureOpenMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Menu'**
+  String get gestureOpenMenu;
+
+  /// No description provided for @gestureDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get gestureDelete;
+
+  /// No description provided for @gestureNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing'**
+  String get gestureNothing;
+
+  /// No description provided for @undoMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo Messages'**
+  String get undoMessages;
+
+  /// No description provided for @undoMessagesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Without them, deleting asks for a confirmation'**
+  String get undoMessagesHelp;
+
+  /// No description provided for @completionEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion Effect'**
+  String get completionEffect;
+
+  /// No description provided for @completionCalm.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm'**
+  String get completionCalm;
+
+  /// No description provided for @completionCelebration.
+  ///
+  /// In en, this message translates to:
+  /// **'Celebration'**
+  String get completionCelebration;
+
+  /// No description provided for @completionNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get completionNone;
+
+  /// No description provided for @taskAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Task added'**
+  String get taskAdded;
+
+  /// No description provided for @taskCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Task completed'**
+  String get taskCompleted;
+
+  /// No description provided for @taskReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Task returned'**
+  String get taskReturned;
+
+  /// No description provided for @taskChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Task changed'**
+  String get taskChanged;
+
+  /// No description provided for @actionUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Undone'**
+  String get actionUndone;
+
+  /// No description provided for @deleteTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this task?'**
+  String get deleteTask;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

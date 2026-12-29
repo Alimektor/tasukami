@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/settings/setting.dart';
 
 enum TaskLayout { compact, detailed }
@@ -7,6 +8,31 @@ enum AddTasksWith { quickPanel, taskForm }
 
 /// How many lines a text of a task takes.
 enum TextLines { three, one, all }
+
+/// An action of a gesture on a task.
+enum TaskGesture {
+  complete(Icons.pets),
+  editText(Icons.edit_outlined),
+  openForm(Icons.tune),
+  openMenu(Icons.more_horiz),
+  delete(Icons.delete_outline),
+  nothing(Icons.block);
+
+  final IconData icon;
+
+  const TaskGesture(this.icon);
+
+  String label(Texts texts) => switch (this) {
+    complete => texts.gestureComplete,
+    editText => texts.gestureEditText,
+    openForm => texts.gestureOpenForm,
+    openMenu => texts.gestureOpenMenu,
+    delete => texts.gestureDelete,
+    nothing => texts.gestureNothing,
+  };
+}
+
+enum CompletionEffectKind { calm, celebration, none }
 
 enum TextSize { normal, large }
 
@@ -82,5 +108,55 @@ abstract final class AppSettings {
       TabLabels.all: (texts) => texts.tabLabelsAll,
       TabLabels.none: (texts) => texts.tabLabelsNone,
     },
+  );
+
+  static final undoMessages = SwitchSetting(
+    'undo_messages',
+    true,
+    title: (texts) => texts.undoMessages,
+    help: (texts) => texts.undoMessagesHelp,
+  );
+
+  static final completionEffect = ChoiceSetting(
+    'completion_effect',
+    CompletionEffectKind.calm,
+    title: (texts) => texts.completionEffect,
+    labels: {
+      CompletionEffectKind.calm: (texts) => texts.completionCalm,
+      CompletionEffectKind.celebration: (texts) => texts.completionCelebration,
+      CompletionEffectKind.none: (texts) => texts.completionNone,
+    },
+  );
+
+  static final swipeRight = _gesture(
+    'swipe_right',
+    TaskGesture.complete,
+    title: (texts) => texts.swipeRight,
+  );
+
+  static final swipeLeft = _gesture(
+    'swipe_left',
+    TaskGesture.editText,
+    title: (texts) => texts.swipeLeft,
+  );
+
+  static final longTap = _gesture(
+    'long_tap',
+    TaskGesture.openMenu,
+    title: (texts) => texts.longTap,
+    help: (texts) => texts.longTapHelp,
+  );
+
+  static ChoiceSetting<TaskGesture> _gesture(
+    String key,
+    TaskGesture value, {
+    required Label title,
+    Label? help,
+  }) => ChoiceSetting(
+    key,
+    value,
+    title: title,
+    help: help,
+    labels: {for (final gesture in TaskGesture.values) gesture: gesture.label},
   );
 }

@@ -1,4 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tasukami/held_tasks.dart';
+import 'package:tasukami/settings/app_settings.dart';
+import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/task_store_provider.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
@@ -36,14 +39,33 @@ final tagsProvider = Provider<({List<String> projects, List<String> contexts})>(
 /// failed, or `null` otherwise. Call them only when tasks are loaded, except
 /// for [refresh].
 class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
+  static const _maxActions = 50;
+
   final Set<TaskEntry> _toggled = {};
+  final List<TaskAction> _actions = [];
   late TaskService _service;
 
   @override
   Future<List<TaskEntry>> build() async {
     final store = await ref.watch(taskStoreProvider.future);
-    _service = await TaskService.open(store);
+    _actions.clear();
+    _service = await TaskService.open(store, onAction: _remember);
     return _service.entries;
+  }
+
+  void _remember(TaskAction action) {
+    _actions.add(action);
+    if (_actions.length > _maxActions) _actions.removeAt(0);
+  }
+
+  /// The last change, which can be given to [undo].
+  TaskAction? get lastAction => _actions.lastOrNull;
+
+  /// Reverts [action]. Tasks that were changed since then stay as they are, and
+  /// there is a message about it.
+  Future<String?> undo(TaskAction action) async {
+    if (!_actions.remove(action)) return null;
+    return _run((service) => service.undo(action));
   }
 
   /// Reads tasks again, because another program could change them.
@@ -83,14 +105,23 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
     if (!_toggled.add(entry)) return null;
     final isCompleted = entry.task.completion == Completion.completed;
     try {
-      return await _run(
-        (service) =>
-            isCompleted ? service.uncomplete(entry) : service.complete(entry),
-      );
+      if (isCompleted) {
+        return await _run((service) => service.uncomplete(entry));
+      }
+      return await _run((service) async {
+        final completed = await service.complete(entry);
+        if (_hasEffect && ref.mounted) {
+          ref.read(heldTasksProvider.notifier).hold(entry, completed);
+        }
+      }, keepsHeld: true);
     } finally {
       _toggled.remove(entry);
     }
   }
+
+  bool get _hasEffect =>
+      ref.read(settingsProvider).of(AppSettings.completionEffect) !=
+      CompletionEffectKind.none;
 
   /// Synchronizes tasks using [provider]. Other changes wait until it ends.
   Future<String?> sync(SyncProvider provider) => _run((service) async {
@@ -103,8 +134,9 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
   });
 
   Future<String?> _run(
-    Future<void> Function(TaskService service) action,
-  ) async {
+    Future<void> Function(TaskService service) action, {
+    bool keepsHeld = false,
+  }) async {
     String? message;
     try {
       await action(_service);
@@ -119,7 +151,10 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
         }
       }
     }
-    if (ref.mounted) state = AsyncData(_service.entries);
+    if (ref.mounted) {
+      if (!keepsHeld) ref.read(heldTasksProvider.notifier).release();
+      state = AsyncData(_service.entries);
+    }
     return message;
   }
 }

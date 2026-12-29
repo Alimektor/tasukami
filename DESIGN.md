@@ -28,6 +28,18 @@ Cozy, soft and calm. Cats are an accent, not a background.
 - Settings are described in `lib/settings/app_settings.dart`, and menus in
   `lib/settings/settings_menu.dart`. Rare ones go to `advanced`.
 
+## Tasks
+
+- New tasks are added with the round button, in the quick panel or the form.
+- A task has two layouts: compact (one or two rows of details) and detailed
+  (a row for each kind). A long text takes up to three lines.
+- What gestures do is chosen in the settings. Everything can also be done
+  without them.
+- After every change there is a message with "Undo".
+- A completed task stays in its place for a second. The paw is filled, the
+  phone vibrates. Paws over the screen are only for those who turn them on.
+- Without animations in the system there are none here.
+
 ## Cats
 
 - Where: header, empty list, loading, errors, application icon.

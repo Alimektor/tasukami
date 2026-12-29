@@ -501,4 +501,74 @@ class TextsEn extends Texts {
 
   @override
   String get taskForm => 'Task Form';
+
+  @override
+  String get gestures => 'Gestures';
+
+  @override
+  String get swipeRight => 'Swipe Right';
+
+  @override
+  String get swipeLeft => 'Swipe Left';
+
+  @override
+  String get longTap => 'Long Tap';
+
+  @override
+  String get longTapHelp => 'Also a right click';
+
+  @override
+  String get gestureComplete => 'Complete';
+
+  @override
+  String get gestureEditText => 'Edit Text';
+
+  @override
+  String get gestureOpenForm => 'Open Task Form';
+
+  @override
+  String get gestureOpenMenu => 'Open Menu';
+
+  @override
+  String get gestureDelete => 'Delete';
+
+  @override
+  String get gestureNothing => 'Nothing';
+
+  @override
+  String get undoMessages => 'Undo Messages';
+
+  @override
+  String get undoMessagesHelp =>
+      'Without them, deleting asks for a confirmation';
+
+  @override
+  String get completionEffect => 'Completion Effect';
+
+  @override
+  String get completionCalm => 'Calm';
+
+  @override
+  String get completionCelebration => 'Celebration';
+
+  @override
+  String get completionNone => 'None';
+
+  @override
+  String get taskAdded => 'Task added';
+
+  @override
+  String get taskCompleted => 'Task completed';
+
+  @override
+  String get taskReturned => 'Task returned';
+
+  @override
+  String get taskChanged => 'Task changed';
+
+  @override
+  String get actionUndone => 'Undone';
+
+  @override
+  String get deleteTask => 'Delete this task?';
 }

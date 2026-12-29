@@ -4,7 +4,9 @@ import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_page.dart';
 import 'package:tasukami/settings_provider.dart';
+import 'package:tasukami/task_actions.dart';
 import 'package:tasukami/task_list_page.dart';
+import 'package:tasukami/task_list_provider.dart';
 
 /// Tabs of the application, in their order.
 enum HomeTab { tasks, settings }
@@ -45,6 +47,15 @@ class HomePage extends ConsumerWidget {
               },
           ],
         ),
+        // Here and not in the page, so that messages are above it.
+        floatingActionButton:
+            tab == HomeTab.tasks && ref.watch(taskListProvider).hasValue
+            ? FloatingActionButton(
+                tooltip: Texts.of(context).newTask,
+                onPressed: ref.read(taskActionsProvider).addTask,
+                child: const Icon(Icons.add),
+              )
+            : null,
         bottomNavigationBar: NavigationBar(
           selectedIndex: tab.index,
           onDestinationSelected: (index) => tabs.open(HomeTab.values[index]),
