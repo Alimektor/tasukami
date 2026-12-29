@@ -21,6 +21,12 @@ Tasks can be in your own Git repository, as in `tasu sync`, and both use the sam
 - An HTTPS address works with a token, which is kept in the secure storage of the system.
 - Addresses that start with `http://` or `git://` are rejected, because they are not encrypted.
 
+## Build
+
+`mise run build` builds the application for the current OS, and `mise run build android` for Android.
+
+If a build is broken, run `mise run clean`. It removes `build` with all ready builds and caches of this project, but not the settings in `android`, so there is no need to delete that directory.
+
 ## Release for Android
 
 A release is signed with a key that is outside of the repository. Without it, `mise run build android` signs with the debug key: such a build works, but cannot be published.

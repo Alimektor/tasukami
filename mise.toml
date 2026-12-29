@@ -52,3 +52,14 @@ case "${os}" in
     ios) flutter build ios --release --no-codesign ;;
 esac
 '''
+
+[tasks.clean]
+description = "Remove build results and caches of this project"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+
+flutter clean
+rm -rf android/.gradle
+flutter pub get
+'''
