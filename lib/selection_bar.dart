@@ -24,6 +24,12 @@ class SelectionBar extends ConsumerWidget {
     }) => IconButton(
       tooltip: tooltip,
       onPressed: needsTasks && count == 0 ? null : action,
+      // Narrower than usual, or there is no space for the number on a phone.
+      style: IconButton.styleFrom(
+        minimumSize: const Size(40, 48),
+        padding: EdgeInsets.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
       icon: Icon(icon),
     );
 
@@ -45,6 +51,8 @@ class SelectionBar extends ConsumerWidget {
               excludeSemantics: true,
               child: Text(
                 '$count',
+                maxLines: 1,
+                textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),

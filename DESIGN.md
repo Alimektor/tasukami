@@ -39,7 +39,7 @@ Cozy, soft and calm. Cats are an accent, not a background.
   future repetitions. A new task is for the chosen day.
 - In the chart, time that fits is Teal, and time above the limit is Red with a
   label. Mauve and Red are too similar in the dark theme.
-- While tasks are being selected, actions replace the search field.
+- A long tap starts selecting tasks. Then actions replace the search field.
 - Settings are described in `lib/settings/app_settings.dart`, and menus in
   `lib/settings/settings_menu.dart`. Rare ones go to `advanced`.
 

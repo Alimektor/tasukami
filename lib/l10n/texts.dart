@@ -987,7 +987,7 @@ abstract class Texts {
   /// No description provided for @longTapHelp.
   ///
   /// In en, this message translates to:
-  /// **'Also a right click'**
+  /// **'A right click always opens the menu'**
   String get longTapHelp;
 
   /// No description provided for @gestureComplete.
@@ -1119,7 +1119,7 @@ abstract class Texts {
   /// No description provided for @exampleHold.
   ///
   /// In en, this message translates to:
-  /// **'Hold me to choose a due date or priority'**
+  /// **'Hold me to select several tasks and change them at once'**
   String get exampleHold;
 
   /// No description provided for @exampleClickCheckbox.

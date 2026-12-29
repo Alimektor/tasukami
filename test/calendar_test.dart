@@ -154,7 +154,6 @@ void main() {
 
     await tester.longPress(find.text('New').hitTestable());
     await tester.pumpAndSettle();
-    await tap(tester, find.text('Select'));
     await tap(tester, find.byTooltip('Delete').hitTestable());
     expect(store.text, isNot(contains('New')));
   });

@@ -395,9 +395,9 @@ void main() {
     expect(find.text('Task changed'), findsOneWidget);
   });
 
-  testWidgets('a long tap and a right click open a menu', (tester) async {
+  testWidgets('a right click opens a menu', (tester) async {
     final store = await open(tester, 'Buy milk\n');
-    await tester.longPress(find.text('Buy milk'));
+    await tester.tap(find.text('Buy milk'), buttons: kSecondaryButton);
     await tester.pumpAndSettle();
     await tap(tester, find.widgetWithText(ChoiceChip, 'A'));
     expect(store.text, '(A) Buy milk\n');

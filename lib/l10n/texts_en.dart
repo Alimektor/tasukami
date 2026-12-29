@@ -504,7 +504,7 @@ class TextsEn extends Texts {
   String get longTap => 'Long Tap';
 
   @override
-  String get longTapHelp => 'Also a right click';
+  String get longTapHelp => 'A right click always opens the menu';
 
   @override
   String get gestureComplete => 'Complete';
@@ -571,7 +571,8 @@ class TextsEn extends Texts {
   String get exampleTap => 'Tap me to see all fields +tasukami @phone';
 
   @override
-  String get exampleHold => 'Hold me to choose a due date or priority';
+  String get exampleHold =>
+      'Hold me to select several tasks and change them at once';
 
   @override
   String get exampleClickCheckbox => 'Click the circle to complete me';

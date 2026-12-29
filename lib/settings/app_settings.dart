@@ -484,7 +484,7 @@ abstract final class AppSettings {
 
   static final longTap = _gesture(
     'long_tap',
-    TaskGesture.openMenu,
+    TaskGesture.select,
     title: (texts) => texts.longTap,
     help: (texts) => texts.longTapHelp,
   );

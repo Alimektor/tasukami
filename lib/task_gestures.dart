@@ -10,7 +10,7 @@ import 'package:tasukami/task_actions.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 /// Adds swipes, a long tap and a right click to a task. What they do is chosen
-/// in the settings.
+/// in the settings, but a right click always opens the menu.
 class TaskGestures extends ConsumerWidget {
   final TaskEntry entry;
   final Widget child;
@@ -32,16 +32,19 @@ class TaskGestures extends ConsumerWidget {
     return Semantics(
       // A swipe is difficult with a screen reader.
       customSemanticsActions: {
-        for (final gesture in {right, left, long})
+        for (final gesture in {right, left, long, TaskGesture.openMenu})
           if (gesture != TaskGesture.nothing)
             CustomSemanticsAction(label: gesture.label(texts)): () =>
                 perform(gesture),
       },
       child: GestureDetector(
-        onLongPress: long == TaskGesture.nothing ? null : () => perform(long),
-        onSecondaryTap: long == TaskGesture.nothing
+        onLongPress: long == TaskGesture.nothing
             ? null
-            : () => perform(long),
+            : () {
+                Feedback.forLongPress(context);
+                perform(long);
+              },
+        onSecondaryTap: () => perform(TaskGesture.openMenu),
         child: Dismissible(
           key: ValueKey(entry),
           direction: switch ((right, left)) {

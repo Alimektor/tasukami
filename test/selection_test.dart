@@ -1,3 +1,5 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,7 +22,6 @@ void main() {
     store = await openApp(tester, tasks: lines);
     await tester.longPress(find.text('Buy'));
     await tester.pumpAndSettle();
-    await tap(tester, find.text('Select'));
   }
 
   Set<String>? selected(WidgetTester tester) =>
@@ -48,6 +49,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(selected(tester), isNull);
     expect(store.text, lines);
+  });
+
+  testWidgets('has space for the number on a narrow phone', (tester) async {
+    store = await openApp(
+      tester,
+      tasks: [for (var i = 0; i < 25; i++) 'Task $i\n'].join(),
+    );
+    tester.view.physicalSize = const Size(360, 700);
+    await tester.pumpAndSettle();
+    await tester.longPress(find.text('Task 1'));
+    await tester.pumpAndSettle();
+    await tap(tester, find.byTooltip('Select all'));
+    final number = tester.renderObject<RenderParagraph>(find.text('25'));
+    expect(number.didExceedMaxLines, isFalse);
+    expect(number.size.width, greaterThanOrEqualTo(32));
+  });
+
+  testWidgets('a right click opens the menu', (tester) async {
+    store = await openApp(tester, tasks: lines);
+    await tester.tap(find.text('Buy'), buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    expect(selected(tester), isNull);
+    await tap(tester, find.text('Select'));
+    expect(selected(tester), {'Buy'});
   });
 
   testWidgets('changes all tasks with one undo', (tester) async {

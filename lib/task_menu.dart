@@ -3,7 +3,7 @@ import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/task_choices.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
-/// Quick changes of a task, opened with a long tap. Any choice is saved at once.
+/// Quick changes of a task, opened with a right click. Any choice is saved at once.
 class TaskMenu extends StatelessWidget {
   final TaskItem task;
   final void Function(TaskItem task) onChanged;
