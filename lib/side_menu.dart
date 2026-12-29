@@ -8,6 +8,7 @@ import 'package:tasukami/name_dialog.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/sync_row.dart';
+import 'package:tasukami/tag_filter.dart';
 import 'package:tasukami/task_actions.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami_core/tasukami_core.dart';
@@ -65,7 +66,7 @@ class SideMenu extends ConsumerWidget {
           _FilterTile(
             icon: icon,
             name: tag.substring(1),
-            query: tag,
+            query: conditionOf(tag),
             count: hasCounts ? count : null,
             onChosen: onChosen,
             actions: [

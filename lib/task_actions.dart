@@ -10,6 +10,7 @@ import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/sync_notifier.dart';
 import 'package:tasukami/sync_setup_page.dart';
+import 'package:tasukami/tag_filter.dart';
 import 'package:tasukami/tags_sheet.dart';
 import 'package:tasukami/task_choices.dart';
 import 'package:tasukami/task_edit.dart';
@@ -242,8 +243,8 @@ class TaskActions {
       _texts.tagRenamed(tag.substring(1)),
     );
     final filter = _ref.read(filterProvider);
-    if (error == null && filter.query.trim() == tag) {
-      _ref.read(filterProvider.notifier).setQuery(name);
+    if (error == null && filter.query.trim() == conditionOf(tag)) {
+      _ref.read(filterProvider.notifier).setQuery(conditionOf(name));
     }
     return error;
   }
