@@ -2231,6 +2231,96 @@ abstract class Texts {
   /// In en, this message translates to:
   /// **'Accent Color'**
   String get accent;
+
+  /// No description provided for @customColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Colors'**
+  String get customColors;
+
+  /// No description provided for @lightTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Light theme'**
+  String get lightTheme;
+
+  /// No description provided for @darkTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark theme'**
+  String get darkTheme;
+
+  /// No description provided for @backgroundColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get backgroundColor;
+
+  /// No description provided for @textColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get textColor;
+
+  /// No description provided for @hardToRead.
+  ///
+  /// In en, this message translates to:
+  /// **'The text is hard to read on this background.'**
+  String get hardToRead;
+
+  /// No description provided for @previewTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed the cat'**
+  String get previewTask;
+
+  /// No description provided for @previewButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Button'**
+  String get previewButton;
+
+  /// No description provided for @colorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get colorCode;
+
+  /// No description provided for @colorCodeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For example, #cba6f7'**
+  String get colorCodeHelp;
+
+  /// No description provided for @hue.
+  ///
+  /// In en, this message translates to:
+  /// **'Hue'**
+  String get hue;
+
+  /// No description provided for @saturation.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturation'**
+  String get saturation;
+
+  /// No description provided for @brightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get brightness;
+
+  /// No description provided for @choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get choose;
+
+  /// No description provided for @reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get reset;
 }
 
 class _TextsDelegate extends LocalizationsDelegate<Texts> {

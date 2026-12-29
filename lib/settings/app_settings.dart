@@ -5,6 +5,7 @@ import 'package:tasukami/period.dart';
 import 'package:tasukami/repetitions.dart';
 import 'package:tasukami/settings/setting.dart';
 import 'package:tasukami/stats/stats.dart';
+import 'package:tasukami/style/custom_style.dart';
 import 'package:tasukami/task_sections.dart';
 
 enum TaskLayout { compact, detailed }
@@ -57,6 +58,9 @@ enum TaskGesture {
 }
 
 enum CompletionEffectKind { calm, celebration, none }
+
+/// Where colors of the application come from.
+enum StyleKind { catppuccin, colors }
 
 enum DarkPalette {
   mocha(Palette.mocha),
@@ -364,6 +368,23 @@ abstract final class AppSettings {
       WorkloadTasks.completed: (texts) => texts.workloadTasksCompleted,
       WorkloadTasks.everything: (texts) => texts.workloadTasksEverything,
     },
+  );
+
+  static final styleKind = ChoiceSetting(
+    'style_kind',
+    StyleKind.catppuccin,
+    title: (texts) => texts.customStyle,
+    labels: {
+      StyleKind.catppuccin: (_) => 'Catppuccin',
+      StyleKind.colors: (texts) => texts.customColors,
+    },
+  );
+
+  /// The text of a `CustomStyle`.
+  static final customColors = TextSetting(
+    'custom_colors',
+    title: (texts) => texts.customColors,
+    isValid: CustomStyle.isValid,
   );
 
   static final darkPalette = ChoiceSetting(

@@ -639,5 +639,20 @@
   "workloadTasksEverything": "Everything Left",
   "customStyle": "Custom Style",
   "darkPalette": "Palette of the Dark Theme",
-  "accent": "Accent Color"
+  "accent": "Accent Color",
+  "customColors": "Custom Colors",
+  "lightTheme": "Light theme",
+  "darkTheme": "Dark theme",
+  "backgroundColor": "Background",
+  "textColor": "Text",
+  "hardToRead": "The text is hard to read on this background.",
+  "previewTask": "Feed the cat",
+  "previewButton": "Button",
+  "colorCode": "Color",
+  "colorCodeHelp": "For example, #cba6f7",
+  "hue": "Hue",
+  "saturation": "Saturation",
+  "brightness": "Brightness",
+  "choose": "Choose",
+  "reset": "Reset"
 }

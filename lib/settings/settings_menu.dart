@@ -94,6 +94,7 @@ class SettingsMenu {
       content: const StyleTile(),
       keywords: [
         (texts) => texts.customStyle,
+        (texts) => texts.customColors,
         (texts) => texts.darkPalette,
         (texts) => texts.accent,
       ],
@@ -129,6 +130,8 @@ class SettingsMenu {
     AppSettings.sorting,
     AppSettings.calendarPeriod,
     AppSettings.statsPeriod,
+    AppSettings.styleKind,
+    AppSettings.customColors,
     AppSettings.darkPalette,
     AppSettings.accent,
     for (final menu in all) ...[...menu.settings, ...menu.advanced],

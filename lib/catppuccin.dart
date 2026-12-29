@@ -54,6 +54,46 @@ class Palette {
     required this.crust,
   });
 
+  Palette copyWith({
+    Color? pink,
+    Color? red,
+    Color? teal,
+    Color? text,
+    Color? subtext1,
+    Color? overlay0,
+    Color? surface2,
+    Color? surface1,
+    Color? surface0,
+    Color? base,
+    Color? mantle,
+    Color? crust,
+  }) => Palette(
+    brightness: brightness,
+    rosewater: rosewater,
+    flamingo: flamingo,
+    pink: pink ?? this.pink,
+    mauve: mauve,
+    red: red ?? this.red,
+    maroon: maroon,
+    peach: peach,
+    yellow: yellow,
+    green: green,
+    teal: teal ?? this.teal,
+    sky: sky,
+    sapphire: sapphire,
+    blue: blue,
+    lavender: lavender,
+    text: text ?? this.text,
+    subtext1: subtext1 ?? this.subtext1,
+    overlay0: overlay0 ?? this.overlay0,
+    surface2: surface2 ?? this.surface2,
+    surface1: surface1 ?? this.surface1,
+    surface0: surface0 ?? this.surface0,
+    base: base ?? this.base,
+    mantle: mantle ?? this.mantle,
+    crust: crust ?? this.crust,
+  );
+
   /// Light Catppuccin palette.
   static const latte = Palette(
     brightness: Brightness.light,

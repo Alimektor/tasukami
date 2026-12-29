@@ -48,6 +48,8 @@ class SettingTile extends ConsumerWidget {
             if (chosen != null) await settings.set(setting, chosen);
           },
         );
+      case TextSetting():
+        return const SizedBox.shrink();
       case final TimeSetting setting:
         final value = ref.setting(setting);
         return ListTile(

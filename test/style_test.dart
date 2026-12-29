@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/app_theme.dart';
 import 'package:tasukami/catppuccin.dart';
 import 'package:tasukami/settings/app_settings.dart';
+import 'package:tasukami/style/custom_style.dart';
 import 'package:tasukami/style/style_page.dart';
 
 import 'support.dart';
@@ -48,6 +49,7 @@ void main() {
 
   Future<void> tap(WidgetTester tester, Finder finder) async {
     await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
     await tester.tap(finder);
     await tester.pumpAndSettle();
   }
@@ -72,5 +74,45 @@ void main() {
       themeOf(tester, isDark: false).colorScheme.surface,
       Palette.latte.base,
     );
+  });
+
+  test('makes other colors from the background and the text', () {
+    final style = CustomStyle.parse(
+      '[dark]\nbackground = "#000"\ntext = "#ffffff"\n',
+    );
+    final (palette, accent) = style.applyTo(Palette.mocha);
+    expect(accent, isNull);
+    final scheme = AppTheme.of(palette).colorScheme;
+    expect(scheme.surface, const Color(0xFF000000));
+    expect(scheme.surfaceContainer, isNot(Palette.mocha.surface0));
+    expect(
+      AppTheme.contrast(scheme.onSurfaceVariant, scheme.surfaceContainer),
+      greaterThan(AppTheme.minContrast),
+    );
+    expect(style.applyTo(Palette.latte).$1.base, Palette.latte.base);
+  });
+
+  test('reads colors', () {
+    expect(parseColor(' #CBA6F7 '), const Color(0xFFCBA6F7));
+    expect(parseColor('abc'), const Color(0xFFAABBCC));
+    for (final wrong in ['', '#', '#12345', '#gggggg', 'red']) {
+      expect(parseColor(wrong), isNull, reason: wrong);
+    }
+  });
+
+  testWidgets('uses custom colors after saving', (tester) async {
+    await openStyle(tester);
+    await tap(tester, find.text('Custom Colors'));
+    await tap(tester, find.text('Text').last);
+    await tester.enterText(find.byType(TextField), '#333333');
+    await tap(tester, find.text('Choose'));
+    // On the dark background.
+    await tester.ensureVisible(find.textContaining('hard to read'));
+    expect(themeOf(tester).colorScheme.onSurface, Palette.mocha.text);
+    await tap(tester, find.text('Save'));
+    expect(themeOf(tester).colorScheme.onSurface, const Color(0xFF333333));
+    await tap(tester, find.text('Reset'));
+    expect(themeOf(tester).colorScheme.onSurface, Palette.mocha.text);
+    expect(find.textContaining('hard to read'), findsNothing);
   });
 }

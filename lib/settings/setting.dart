@@ -121,3 +121,20 @@ final class DurationSetting extends Setting<Duration> {
   @override
   String labelOf(Duration value, Texts texts) => durationLabel(texts, value);
 }
+
+/// Text that has its own page, so it is not shown in menus.
+final class TextSetting extends Setting<String> {
+  final bool Function(String text) isValid;
+
+  const TextSetting(String key, {required super.title, required this.isValid})
+    : super(key, '');
+
+  @override
+  String? decode(String text) => isValid(text) ? text : null;
+
+  @override
+  String encode(String value) => value;
+
+  @override
+  String labelOf(String value, Texts texts) => value;
+}

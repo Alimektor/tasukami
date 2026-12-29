@@ -1267,4 +1267,49 @@ class TextsEn extends Texts {
 
   @override
   String get accent => 'Accent Color';
+
+  @override
+  String get customColors => 'Custom Colors';
+
+  @override
+  String get lightTheme => 'Light theme';
+
+  @override
+  String get darkTheme => 'Dark theme';
+
+  @override
+  String get backgroundColor => 'Background';
+
+  @override
+  String get textColor => 'Text';
+
+  @override
+  String get hardToRead => 'The text is hard to read on this background.';
+
+  @override
+  String get previewTask => 'Feed the cat';
+
+  @override
+  String get previewButton => 'Button';
+
+  @override
+  String get colorCode => 'Color';
+
+  @override
+  String get colorCodeHelp => 'For example, #cba6f7';
+
+  @override
+  String get hue => 'Hue';
+
+  @override
+  String get saturation => 'Saturation';
+
+  @override
+  String get brightness => 'Brightness';
+
+  @override
+  String get choose => 'Choose';
+
+  @override
+  String get reset => 'Reset';
 }
