@@ -67,3 +67,7 @@ The first build also compiles Git libraries with memory pages of 16 KB by `tool/
 Colors are from [Catppuccin](https://catppuccin.com/palette): Mocha in the dark theme and Latte in the light one. The rules are in [DESIGN.md](DESIGN.md).
 
 The icon is drawn from the same cat as in the application: `tool/make_icons.sh`.
+
+## License
+
+[AGPL-3.0-or-later](LICENSE). Licenses of libraries are in **Settings → About → Licenses**.

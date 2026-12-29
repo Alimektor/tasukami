@@ -35,3 +35,8 @@ flutter:
   generate: true
   assets:
     - PRIVACY.md
+  # Libraries inside git2dart_binaries, which has only its own license.
+  licenses:
+    - licenses/libgit2.txt
+    - licenses/libssh2.txt
+    - licenses/openssl.txt
