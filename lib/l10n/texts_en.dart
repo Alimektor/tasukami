@@ -985,6 +985,9 @@ class TextsEn extends Texts {
   String get queryPriority => 'One priority, or a range';
 
   @override
+  String get queryImportant => 'Priorities from A to D';
+
+  @override
   String get queryDue =>
       'Also \"due after:\" and \"due:\", with a date like 2026-12-31';
 
@@ -996,8 +999,15 @@ class TextsEn extends Texts {
       'Due on any day of it, from Monday for a week. Also: this year.';
 
   @override
+  String get queryField => 'Any value of this field, or one of them: rec:1w';
+
+  @override
+  String get queryRepetitions =>
+      'Repeats every day or week. Also: monthly, yearly, and business for every business day.';
+
+  @override
   String get queryNone =>
-      'Without a date or a project. Also: no context, no priority.';
+      'Without a date or a project. Also: no context, no time, no est, no pri.';
 
   @override
   String get queryWildcard => 'Names that start in this way';

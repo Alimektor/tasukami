@@ -1782,6 +1782,12 @@ abstract class Texts {
   /// **'One priority, or a range'**
   String get queryPriority;
 
+  /// No description provided for @queryImportant.
+  ///
+  /// In en, this message translates to:
+  /// **'Priorities from A to D'**
+  String get queryImportant;
+
   /// No description provided for @queryDue.
   ///
   /// In en, this message translates to:
@@ -1800,10 +1806,22 @@ abstract class Texts {
   /// **'Due on any day of it, from Monday for a week. Also: this year.'**
   String get queryPeriods;
 
+  /// No description provided for @queryField.
+  ///
+  /// In en, this message translates to:
+  /// **'Any value of this field, or one of them: rec:1w'**
+  String get queryField;
+
+  /// No description provided for @queryRepetitions.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeats every day or week. Also: monthly, yearly, and business for every business day.'**
+  String get queryRepetitions;
+
   /// No description provided for @queryNone.
   ///
   /// In en, this message translates to:
-  /// **'Without a date or a project. Also: no context, no priority.'**
+  /// **'Without a date or a project. Also: no context, no time, no est, no pri.'**
   String get queryNone;
 
   /// No description provided for @queryWildcard.
