@@ -171,7 +171,7 @@ abstract class Texts {
   /// No description provided for @filterHint.
   ///
   /// In en, this message translates to:
-  /// **'Smart Filter'**
+  /// **'Smart filter: (today | overdue) & @home'**
   String get filterHint;
 
   /// No description provided for @saveFilter.

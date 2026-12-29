@@ -339,9 +339,7 @@ void main() {
     tester,
   ) async {
     await open(tester, 'Buy milk\n');
-    final field = tester.getRect(
-      find.widgetWithText(TextField, 'Smart Filter'),
-    );
+    final field = tester.getRect(find.byKey(const ValueKey('filter')));
     expect((field.left, field.right), (16, 404));
     for (final tooltip in ['Open filters', 'Filter', 'Sort']) {
       final button = tester.getRect(find.byTooltip(tooltip));

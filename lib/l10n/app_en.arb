@@ -13,7 +13,7 @@
   "today": "Today",
   "tomorrow": "Tomorrow",
   "yesterday": "Yesterday",
-  "filterHint": "Smart Filter",
+  "filterHint": "Smart filter: (today | overdue) & @home",
   "saveFilter": "Save filter",
   "clearFilter": "Clear filter",
   "loadingTasks": "Loading tasks",
