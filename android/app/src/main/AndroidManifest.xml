@@ -6,7 +6,7 @@
     <!-- Shows reminders on time. The user allows it in the settings. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <application
-        android:label="tasukami"
+        android:label="Tasukami"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
