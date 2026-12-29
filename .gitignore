@@ -120,3 +120,6 @@ coverage/
 
 # Firebase
 firebase-debug.log
+
+# Instructions for AI agents on this computer
+/AGENTS.md
