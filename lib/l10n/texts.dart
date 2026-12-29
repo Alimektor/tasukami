@@ -1584,6 +1584,18 @@ abstract class Texts {
   /// **'Every Hour'**
   String get syncIntervalHour;
 
+  /// No description provided for @commitMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Commit Message'**
+  String get commitMessage;
+
+  /// No description provided for @commitMessageHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For new commits from this application'**
+  String get commitMessageHelp;
+
   /// No description provided for @openFiltersError.
   ///
   /// In en, this message translates to:

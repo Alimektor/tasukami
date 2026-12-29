@@ -418,6 +418,8 @@
   "syncIntervalFiveMinutes": "Every 5 Minutes",
   "syncIntervalFifteenMinutes": "Every 15 Minutes",
   "syncIntervalHour": "Every Hour",
+  "commitMessage": "Commit Message",
+  "commitMessageHelp": "For new commits from this application",
   "openFiltersError": "Open filters. Synchronization has failed.",
   "gestureSelect": "Select",
   "closeSelection": "Close selection",

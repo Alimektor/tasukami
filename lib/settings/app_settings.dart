@@ -251,6 +251,14 @@ abstract final class AppSettings {
     },
   );
 
+  static final commitMessage = LineSetting(
+    'commit_message',
+    'Sync update',
+    prefix: 'chore(tasukami): ',
+    title: (texts) => texts.commitMessage,
+    help: (texts) => texts.commitMessageHelp,
+  );
+
   static final showFilterButton = SwitchSetting(
     'show_filter_button',
     true,

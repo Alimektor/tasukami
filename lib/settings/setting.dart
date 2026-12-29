@@ -122,6 +122,32 @@ final class DurationSetting extends Setting<Duration> {
   String labelOf(Duration value, Texts texts) => durationLabel(texts, value);
 }
 
+/// One line of text after a [prefix] that does not change. An empty text means
+/// [defaultValue].
+final class LineSetting extends Setting<String> {
+  static final _control = RegExp(r'[\x00-\x1F\x7F]');
+
+  final String prefix;
+
+  const LineSetting(
+    super.key,
+    super.defaultValue, {
+    required super.title,
+    super.help,
+    this.prefix = '',
+  });
+
+  @override
+  String? decode(String text) =>
+      text.trim().isEmpty || text.contains(_control) ? null : text.trim();
+
+  @override
+  String encode(String value) => value.trim();
+
+  @override
+  String labelOf(String value, Texts texts) => '$prefix$value';
+}
+
 /// Text that has its own page, so it is not shown in menus.
 final class TextSetting extends Setting<String> {
   final bool Function(String text) isValid;

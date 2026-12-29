@@ -82,10 +82,16 @@ final syncProvidersProvider = FutureProvider<List<SyncProvider>>((ref) async {
   final environment = await ref.watch(environmentProvider.future);
   final files = await ref.watch(filesProvider.future);
   final backend = ref.watch(gitBackendProvider);
+  final setting = AppSettings.commitMessage;
+  final message = '${setting.prefix}${ref.watchSetting(setting)}';
   return [
     for (final id in TasukamiConfig.load(environment).syncProviders)
       switch (id) {
-        'git' => GitSyncProvider([files.todo, files.done], backend: backend),
+        'git' => GitSyncProvider(
+          [files.todo, files.done],
+          message: message,
+          backend: backend,
+        ),
         _ => throw ConfigException(
           'Unknown synchronization provider "$id" in the config',
         ),

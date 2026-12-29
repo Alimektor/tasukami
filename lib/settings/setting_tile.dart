@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/duration_dialog.dart';
 import 'package:tasukami/l10n/texts.dart';
+import 'package:tasukami/settings/line_dialog.dart';
 import 'package:tasukami/settings/setting.dart';
 import 'package:tasukami/settings_provider.dart';
 
@@ -46,6 +47,21 @@ class SettingTile extends ConsumerWidget {
               max: setting.max,
             );
             if (chosen != null) await settings.set(setting, chosen);
+          },
+        );
+      case final LineSetting setting:
+        final value = ref.setting(setting);
+        return ListTile(
+          title: title,
+          subtitle: Text([setting.labelOf(value, texts), ?help].join('\n')),
+          onTap: () async {
+            final settings = ref.read(settingsProvider.notifier);
+            final text = await LineDialog.show(
+              context,
+              setting: setting,
+              value: value,
+            );
+            if (text != null) await settings.set(setting, text);
           },
         );
       case TextSetting():

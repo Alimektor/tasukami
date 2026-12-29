@@ -834,6 +834,12 @@ class TextsEn extends Texts {
   String get syncIntervalHour => 'Every Hour';
 
   @override
+  String get commitMessage => 'Commit Message';
+
+  @override
+  String get commitMessageHelp => 'For new commits from this application';
+
+  @override
   String get openFiltersError => 'Open filters. Synchronization has failed.';
 
   @override

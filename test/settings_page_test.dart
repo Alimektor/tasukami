@@ -12,8 +12,10 @@ import 'package:tasukami/main.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings/settings_menu.dart';
 import 'package:tasukami/settings_provider.dart';
+import 'package:tasukami/sync_notifier.dart';
 import 'package:tasukami/task_store_provider.dart';
 import 'package:tasukami/version.dart';
+import 'package:tasukami_git/tasukami_git.dart';
 
 void main() {
   late Directory home;
@@ -117,6 +119,54 @@ void main() {
     expect(height(), greaterThan(before));
   });
 
+  testWidgets('changes the message of commits', (tester) async {
+    File(
+      p.join(home.path, '.config', 'tasukami', 'config.toml'),
+    ).writeAsStringSync("todo_file = '~/a.txt'\n[sync]\nproviders = ['git']\n");
+    await open(tester);
+    Future<String> message() async {
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(TasukamiApp)),
+      );
+      final providers = await tester.runAsync(
+        () => container.read(syncProvidersProvider.future),
+      );
+      return (providers!.single as GitSyncProvider).message;
+    }
+
+    expect(await message(), 'chore(tasukami): Sync update');
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await settle(tester);
+    await tap(tester, 'Synchronization');
+    final tile = find.widgetWithText(ListTile, 'Commit Message');
+    Future<void> change(String text) async {
+      await tester.dragUntilVisible(
+        tile,
+        find.byType(ListView).last,
+        const Offset(0, -100),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(tile);
+      await settle(tester);
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextField),
+        ),
+        text,
+      );
+      await tester.pump();
+      await tap(tester, 'Save');
+    }
+
+    await change(' Обновил задачи ');
+    expect(find.textContaining('chore(tasukami): Обновил задачи\n'), findsOne);
+    expect(await message(), 'chore(tasukami): Обновил задачи');
+    expect(preferences.getString('commit_message'), 'Обновил задачи');
+    await change('  ');
+    expect(await message(), 'chore(tasukami): Sync update');
+  });
+
   testWidgets('the back gesture returns to tasks', (tester) async {
     await open(tester);
     await tester.tap(find.byIcon(Icons.settings_outlined));
@@ -131,7 +181,8 @@ void main() {
     final keys = [for (final setting in SettingsMenu.allSettings) setting.key];
     expect(keys.toSet(), hasLength(keys.length));
     for (final key in keys) {
-      await preferences.setString(key, 'wrong');
+      // One line is right for some of them.
+      await preferences.setString(key, 'wrong\nvalue');
     }
     final container = ProviderContainer(
       overrides: [preferencesProvider.overrideWithValue(preferences)],
