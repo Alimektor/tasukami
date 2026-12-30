@@ -4,7 +4,6 @@ import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/held_tasks.dart';
 import 'package:tasukami/home_tab.dart';
 import 'package:tasukami/task_list_provider.dart';
-import 'package:tasukami/task_sections.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 /// Selected tasks. [previous] is the selection before "Select All".
@@ -25,7 +24,7 @@ final shownTasksProvider = Provider<List<TaskEntry>>((ref) {
   final isDoneOpen = ref.watch(isDoneOpenProvider);
   return {
     for (final (:title, :entries) in ref.watch(shownSectionsProvider))
-      if (title.kind != SectionKind.done || isDoneOpen) ...entries,
+      if (title.kind != TaskGroupKind.done || isDoneOpen) ...entries,
   }.toList();
 });
 

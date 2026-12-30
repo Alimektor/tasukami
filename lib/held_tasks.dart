@@ -3,19 +3,18 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/settings_provider.dart';
-import 'package:tasukami/task_sections.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 /// The list as it was before tasks were completed, so that they stay in their
 /// places for a moment. [leaving] are tasks that are disappearing from there.
-typedef HeldTasks = ({List<TaskSection> sections, Set<TaskEntry> leaving});
+typedef HeldTasks = ({List<TaskGroup> sections, Set<TaskEntry> leaving});
 
 final heldTasksProvider = NotifierProvider<HeldTasksNotifier, HeldTasks?>(
   HeldTasksNotifier.new,
 );
 
 /// Sections to show now.
-final shownSectionsProvider = Provider<List<TaskSection>>(
+final shownSectionsProvider = Provider<List<TaskGroup>>(
   (ref) =>
       ref.watch(heldTasksProvider)?.sections ?? ref.watch(sectionsProvider),
 );
@@ -37,7 +36,7 @@ class HeldTasksNotifier extends Notifier<HeldTasks?> {
   /// Keeps [completed] in the place of [entry]. Must be called before the list
   /// is changed.
   void hold(TaskEntry entry, TaskEntry completed) {
-    final List<TaskSection> sections =
+    final List<TaskGroup> sections =
         state?.sections ?? ref.read(sectionsProvider);
     state = (
       sections: [
@@ -64,7 +63,7 @@ class HeldTasksNotifier extends Notifier<HeldTasks?> {
       sections: held.sections,
       leaving: {
         for (final (:title, :entries) in held.sections)
-          if (title.kind != SectionKind.done) ...entries.completed,
+          if (title.kind != TaskGroupKind.done) ...entries.completed,
       },
     );
     _timer = Timer(leaveTime, release);

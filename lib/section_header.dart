@@ -6,14 +6,14 @@ import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/task_actions.dart';
 import 'package:tasukami/task_list_provider.dart';
-import 'package:tasukami/task_sections.dart';
+import 'package:tasukami/today_tasks.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
-String sectionLabel(BuildContext context, SectionTitle title) {
+String sectionLabel(BuildContext context, TaskGroupTitle title) {
   final texts = Texts.of(context);
   return switch (title) {
     (kind: _, value: final TaskDate date) => dateLabel(context, date),
-    (kind: SectionKind.hour, value: final int hour) => TimeOfDay(
+    (kind: TaskGroupKind.hour, value: final int hour) => TimeOfDay(
       hour: hour,
       minute: 0,
     ).format(context),
@@ -21,12 +21,12 @@ String sectionLabel(BuildContext context, SectionTitle title) {
       priority.code,
     ),
     (kind: _, value: final String tag) => tag.substring(1),
-    (kind: SectionKind.overdue, value: _) => texts.overdue,
-    (kind: SectionKind.noTime, value: _) => texts.noTime,
-    (kind: SectionKind.noPriority, value: _) => texts.noPriority,
-    (kind: SectionKind.noProject, value: _) => texts.noProject,
-    (kind: SectionKind.noContext, value: _) => texts.noContext,
-    (kind: SectionKind.done, value: _) => texts.done,
+    (kind: TaskGroupKind.overdue, value: _) => texts.overdue,
+    (kind: TaskGroupKind.noTime, value: _) => texts.noTime,
+    (kind: TaskGroupKind.noPriority, value: _) => texts.noPriority,
+    (kind: TaskGroupKind.noProject, value: _) => texts.noProject,
+    (kind: TaskGroupKind.noContext, value: _) => texts.noContext,
+    (kind: TaskGroupKind.done, value: _) => texts.done,
     _ => texts.noDate,
   };
 }
@@ -34,7 +34,7 @@ String sectionLabel(BuildContext context, SectionTitle title) {
 /// The title of a section with its number of tasks and a button. A line above it
 /// separates the section from the previous one.
 class SectionHeader extends ConsumerWidget {
-  final TaskSection section;
+  final TaskGroup section;
 
   /// Whether tasks are visible, or `null` if they always are.
   final bool? isOpen;
@@ -47,7 +47,7 @@ class SectionHeader extends ConsumerWidget {
     final theme = Theme.of(context);
     final entries = section.entries;
     final hasMove =
-        section.title.kind == SectionKind.overdue &&
+        section.title.kind == TaskGroupKind.overdue &&
         ref.setting(AppSettings.overdueTasks) ==
             OverdueTasks.sectionWithButton &&
         entries.dueBeforeToday().isNotEmpty;
@@ -62,7 +62,7 @@ class SectionHeader extends ConsumerWidget {
         ),
         style: theme.textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.w700,
-          color: section.title.kind == SectionKind.overdue
+          color: section.title.kind == TaskGroupKind.overdue
               ? theme.colorScheme.error
               : theme.colorScheme.primary,
         ),
@@ -103,7 +103,7 @@ class SectionHeader extends ConsumerWidget {
               child: Text(texts.moveToToday),
             ),
           // With a filter, there can be other completed tasks.
-          if (section.title.kind == SectionKind.done)
+          if (section.title.kind == TaskGroupKind.done)
             TextButton(
               onPressed: () => ref
                   .read(taskActionsProvider)

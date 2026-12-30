@@ -3,7 +3,6 @@ import 'package:tasukami/chosen_filter.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/task_list_provider.dart';
-import 'package:tasukami/task_sections.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 /// What the user typed in the search field, and the filter that is used now.
@@ -112,8 +111,8 @@ final visibleTasksProvider = Provider<List<TaskEntry>>((ref) {
 /// [visibleTasksProvider] in the chosen order.
 ///
 /// Completed tasks can be hidden, but not from a filter that asks for them.
-final sectionsProvider = Provider<List<TaskSection>>((ref) {
-  final sections = sectionsOf(
+final sectionsProvider = Provider<List<TaskGroup>>((ref) {
+  final sections = groupTasks(
     ref.watch(visibleTasksProvider),
     sorting: ref.watch(sortingProvider),
     hasOverdue:
@@ -126,7 +125,7 @@ final sectionsProvider = Provider<List<TaskSection>>((ref) {
       ref.watch(_asksForDoneProvider);
   return [
     for (final section in sections)
-      if (hasDone || section.title.kind != SectionKind.done) section,
+      if (hasDone || section.title.kind != TaskGroupKind.done) section,
   ];
 });
 

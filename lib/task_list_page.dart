@@ -29,8 +29,8 @@ import 'package:tasukami/sync_setup_page.dart';
 import 'package:tasukami/task_actions.dart';
 import 'package:tasukami/task_gestures.dart';
 import 'package:tasukami/task_list_provider.dart';
-import 'package:tasukami/task_sections.dart';
 import 'package:tasukami/task_tile.dart';
+import 'package:tasukami/today_tasks.dart';
 import 'package:tasukami/wide_window.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
@@ -200,7 +200,7 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
     );
   }
 
-  Widget _buildList(List<TaskSection> sections) {
+  Widget _buildList(List<TaskGroup> sections) {
     if (sections.isEmpty) {
       final texts = Texts.of(context);
       final entries = ref.watch(taskListProvider).value ?? const [];
@@ -242,9 +242,9 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(24, 0, 16, 0),
             sliver: SliverToBoxAdapter(
-              child: section.title.kind == SectionKind.all
+              child: section.title.kind == TaskGroupKind.all
                   ? const SizedBox(height: 16)
-                  : section.title.kind == SectionKind.done
+                  : section.title.kind == TaskGroupKind.done
                   ? SectionHeader(
                       section,
                       isOpen: isDoneOpen,
@@ -256,7 +256,7 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             sliver: SliverList.builder(
-              itemCount: section.title.kind == SectionKind.done && !isDoneOpen
+              itemCount: section.title.kind == TaskGroupKind.done && !isDoneOpen
                   ? 0
                   : section.entries.length,
               itemBuilder: (context, index) {

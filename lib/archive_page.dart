@@ -10,7 +10,6 @@ import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/task_actions.dart';
 import 'package:tasukami/task_list_provider.dart';
-import 'package:tasukami/task_sections.dart';
 import 'package:tasukami/task_text.dart';
 import 'package:tasukami/task_tile.dart';
 import 'package:tasukami_core/tasukami_core.dart';
@@ -71,7 +70,7 @@ class ArchivePage extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(24, 0, 16, 0),
               sliver: SliverToBoxAdapter(
                 child: SectionHeader((
-                  title: (kind: SectionKind.done, value: null),
+                  title: (kind: TaskGroupKind.done, value: null),
                   entries: done,
                 )),
               ),
