@@ -53,7 +53,7 @@ A release is signed with a key that is outside of the repository. Without it, `m
     tasukamiKeyPassword=...
     ```
 
-3. Raise the version in `pubspec.yaml` and `lib/version.dart`. The number after `+` must grow with every upload.
+3. Raise the version with `mise run upbuild`, `upminor` or `upmajor` and commit it. It changes `pubspec.yaml` and `lib/version.dart`. The number after `+` grows every time, as Google Play requires.
 4. Build `build/app/outputs/bundle/release/app-release.aab`:
 
     ```bash

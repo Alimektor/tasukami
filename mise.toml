@@ -53,6 +53,63 @@ case "${os}" in
 esac
 '''
 
+[tasks.bump]
+description = "Raise the version in pubspec.yaml and lib/version.dart"
+hide = true
+usage = '''
+arg "<part>" help="Part of the version" {
+  choices "major" "minor" "patch"
+}
+'''
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+
+fail() {
+    echo "bump: ${1}" >&2
+    exit 1
+}
+
+# "sed -i" works differently on macOS and Linux.
+replace() {
+    local content
+    content="$(sed "${1}" "${2}")"
+    printf '%s\n' "${content}" > "${2}"
+}
+
+old="$(sed -n 's/^version: *//p' pubspec.yaml)"
+if [[ ! "${old}" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)\+([0-9]+)$ ]]; then
+    fail "expected a version like 1.2.3+4 in pubspec.yaml, found '${old}'"
+fi
+major="${BASH_REMATCH[1]}" minor="${BASH_REMATCH[2]}" patch="${BASH_REMATCH[3]}"
+build="${BASH_REMATCH[4]}"
+grep -qxF "const String version = '${old%+*}';" lib/version.dart ||
+    fail "lib/version.dart must have ${old%+*}, as pubspec.yaml"
+
+case "${usage_part?}" in
+    major) new="$((major + 1)).0.0" ;;
+    minor) new="${major}.$((minor + 1)).0" ;;
+    patch) new="${major}.${minor}.$((patch + 1))" ;;
+esac
+
+# Google Play accepts only a larger number of the build, so it never starts again.
+replace "s/^version:.*/version: ${new}+$((build + 1))/" pubspec.yaml
+replace "s/^const String version = .*/const String version = '${new}';/" lib/version.dart
+echo "${old} -> ${new}+$((build + 1)). Commit pubspec.yaml and lib/version.dart."
+'''
+
+[tasks.upbuild]
+description = "Raise the patch version: 0.1.0+1 -> 0.1.1+2"
+run = [{ task = "bump", args = ["patch"] }]
+
+[tasks.upminor]
+description = "Raise the minor version: 0.1.0+1 -> 0.2.0+2"
+run = [{ task = "bump", args = ["minor"] }]
+
+[tasks.upmajor]
+description = "Raise the major version: 0.1.0+1 -> 1.0.0+2"
+run = [{ task = "bump", args = ["major"] }]
+
 [tasks.clean]
 description = "Remove build results and caches of this project"
 run = '''
