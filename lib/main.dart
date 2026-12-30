@@ -71,21 +71,27 @@ class TasukamiApp extends ConsumerWidget {
       themeMode: ref.setting(AppSettings.theme),
       localizationsDelegates: Texts.localizationsDelegates,
       supportedLocales: Texts.supportedLocales,
-      builder: _withTextSize,
+      builder: _withSettings,
       home: const Celebration(child: HomePage()),
     );
   }
 
-  static Widget _withTextSize(BuildContext context, Widget? child) => Consumer(
+  /// Applies settings that all pages, dialogs and pickers take from [MediaQuery].
+  static Widget _withSettings(BuildContext context, Widget? child) => Consumer(
     builder: (context, ref, _) {
+      final media = MediaQuery.of(context);
       final textSize = ref.setting(AppSettings.textSize);
-      if (textSize == TextSize.normal) return child!;
       // In addition to the size from the system.
       const size = 16.0;
-      final scale = MediaQuery.textScalerOf(context).scale(size) / size;
+      final scale = media.textScaler.scale(size) / size;
       return MediaQuery(
-        data: MediaQuery.of(context)
-            .copyWith(textScaler: TextScaler.linear(scale * textSize.scale)),
+        data: media.copyWith(
+          alwaysUse24HourFormat:
+              ref.setting(AppSettings.timeFormat) == TimeFormat.twentyFourHours,
+          textScaler: textSize == TextSize.normal
+              ? null
+              : TextScaler.linear(scale * textSize.scale),
+        ),
         child: child!,
       );
     },

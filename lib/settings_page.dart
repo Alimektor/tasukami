@@ -97,7 +97,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               title: Text(title),
               subtitle: setting == null
                   ? null
-                  : Text(setting.labelOf(settings.of(setting), texts)),
+                  : Text(switch (settings.of(setting)) {
+                      final TimeOfDay time => time.format(context),
+                      final value => setting.labelOf(value, texts),
+                    }),
               onTap: () =>
                   SettingsMenuPage.open(context, menu, highlighted: setting),
             ),

@@ -13,6 +13,7 @@ import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/task_actions.dart';
 import 'package:tasukami/task_gestures.dart';
 import 'package:tasukami/task_text.dart';
+import 'package:tasukami/time_label.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 /// Shows one task of the list.
@@ -178,7 +179,7 @@ Iterable<TaskField> _otherFields(TaskItem task) => task.fields.where(
       field != task.start &&
       field != task.rec &&
       field != task.est &&
-      (field != task.time || task.due == null),
+      field != task.time,
 );
 
 Color? _dueColor(BuildContext context, TaskEntry entry) =>
@@ -187,13 +188,19 @@ Color? _dueColor(BuildContext context, TaskEntry entry) =>
 /// Everything in one or two rows.
 List<Widget> _compactDetails(BuildContext context, TaskEntry entry) {
   final task = entry.task;
+  final time = task.time;
   return [
     if (task.due case final due?)
       TaskDetail(
         icon: Icons.event,
-        text: [dateLabel(context, due.date), ?task.time?.value].join(' '),
+        text: [
+          dateLabel(context, due.date),
+          if (time != null) timeLabel(context, time),
+        ].join(' '),
         color: _dueColor(context, entry),
-      ),
+      )
+    else if (time != null)
+      TaskDetail(icon: Icons.schedule, text: timeLabel(context, time)),
     if (task.rec case final rec?)
       TaskDetail(icon: Icons.repeat, text: rec.value),
     if (task.est case final est?)
@@ -239,11 +246,13 @@ List<Widget> _detailedRows(BuildContext context, TaskEntry entry) {
           if (time != null)
             TaskDetail(
               icon: Icons.schedule,
-              text: time.value,
+              text: timeLabel(context, time),
               color: _dueColor(context, entry),
             ),
         ],
-      ),
+      )
+    else if (time != null)
+      TaskDetail(icon: Icons.schedule, text: timeLabel(context, time)),
     if (task.est case final est?)
       TaskDetail(
         icon: Icons.timer_outlined,

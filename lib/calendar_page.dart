@@ -16,6 +16,7 @@ import 'package:tasukami/task_actions.dart';
 import 'package:tasukami/task_gestures.dart';
 import 'package:tasukami/task_text.dart';
 import 'package:tasukami/task_tile.dart';
+import 'package:tasukami/time_label.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 /// Shows a calendar and the schedule of the chosen day.
@@ -194,7 +195,7 @@ class _RepetitionTile extends ConsumerWidget {
             semanticLabel: Texts.of(context).futureRepetition,
           ),
           title: TaskText(text.isEmpty ? entry.line : text, maxLines: 3),
-          subtitle: time == null ? null : Text(time.value),
+          subtitle: time == null ? null : Text(timeLabel(context, time)),
           onTap: () => ref.read(taskActionsProvider).openForm(entry),
         ),
       ),

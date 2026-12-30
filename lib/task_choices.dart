@@ -5,6 +5,7 @@ import 'package:tasukami/duration_dialog.dart';
 import 'package:tasukami/duration_label.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/task_edit.dart';
+import 'package:tasukami/time_label.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 /// Returns a changed task.
@@ -98,7 +99,7 @@ class DateChoices extends StatelessWidget {
       if (!isStart)
         InputChip(
           avatar: time == null ? const Icon(Icons.schedule) : null,
-          label: Text(time?.value ?? texts.time),
+          label: Text(time == null ? texts.time : timeLabel(context, time)),
           selected: time != null,
           onPressed: () => _pickTime(context, time),
           deleteButtonTooltipMessage: texts.remove,

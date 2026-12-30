@@ -99,6 +99,9 @@ enum DarkPalette {
   const DarkPalette(this.palette);
 }
 
+/// How time is shown and chosen. In TODO.txt it is always "HH:mm".
+enum TimeFormat { twelveHours, twentyFourHours }
+
 /// The size of all texts, compared with the one in the system.
 enum TextSize {
   small(0.9),
@@ -167,6 +170,16 @@ abstract final class AppSettings {
       TextSize.normal: (texts) => texts.textSizeDefault,
       TextSize.large: (texts) => texts.textSizeLarge,
       TextSize.extraLarge: (texts) => texts.textSizeExtraLarge,
+    },
+  );
+
+  static final timeFormat = ChoiceSetting(
+    'time_format',
+    TimeFormat.twelveHours,
+    title: (texts) => texts.timeFormat,
+    labels: {
+      TimeFormat.twelveHours: (texts) => texts.timeFormatTwelve,
+      TimeFormat.twentyFourHours: (texts) => texts.timeFormatTwentyFour,
     },
   );
 

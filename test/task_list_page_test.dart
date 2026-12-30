@@ -205,6 +205,11 @@ void main() {
     );
     // Without sections, dates are only in the task.
     await changeSetting(tester, AppSettings.sorting, TaskSorting.file);
+    await changeSetting(
+      tester,
+      AppSettings.timeFormat,
+      TimeFormat.twentyFourHours,
+    );
     Finder part(String text) => find.textContaining(text);
     for (final text in ['2099 18:00', '+1m', '1 h 30 min', '@bank']) {
       expect(part(text), findsOneWidget, reason: text);

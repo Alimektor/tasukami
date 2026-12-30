@@ -92,7 +92,12 @@ class SettingsMenu {
     SettingsMenu(
       icon: Icons.palette_outlined,
       title: (texts) => texts.appearance,
-      settings: [AppSettings.theme, AppSettings.textSize, AppSettings.showCat],
+      settings: [
+        AppSettings.theme,
+        AppSettings.textSize,
+        AppSettings.timeFormat,
+        AppSettings.showCat,
+      ],
       content: const StyleTile(),
       keywords: [
         (texts) => texts.customStyle,

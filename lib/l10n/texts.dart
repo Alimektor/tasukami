@@ -666,6 +666,24 @@ abstract class Texts {
   /// **'Dark'**
   String get themeDark;
 
+  /// No description provided for @timeFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Format'**
+  String get timeFormat;
+
+  /// No description provided for @timeFormatTwelve.
+  ///
+  /// In en, this message translates to:
+  /// **'12-hour format'**
+  String get timeFormatTwelve;
+
+  /// No description provided for @timeFormatTwentyFour.
+  ///
+  /// In en, this message translates to:
+  /// **'24-hour format'**
+  String get timeFormatTwentyFour;
+
   /// No description provided for @textSize.
   ///
   /// In en, this message translates to:

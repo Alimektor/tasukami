@@ -340,6 +340,15 @@ class TextsEn extends Texts {
   String get themeDark => 'Dark';
 
   @override
+  String get timeFormat => 'Time Format';
+
+  @override
+  String get timeFormatTwelve => '12-hour format';
+
+  @override
+  String get timeFormatTwentyFour => '24-hour format';
+
+  @override
   String get textSize => 'Font Size';
 
   @override
