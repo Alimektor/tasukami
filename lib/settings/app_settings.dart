@@ -319,6 +319,13 @@ abstract final class AppSettings {
     help: (texts) => texts.showFilterButtonHelp,
   );
 
+  static final rememberFilter = SwitchSetting(
+    'remember_filter',
+    true,
+    title: (texts) => texts.rememberFilter,
+    help: (texts) => texts.rememberFilterHelp,
+  );
+
   static final undoMessages = SwitchSetting(
     'undo_messages',
     true,

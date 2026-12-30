@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/saved_filters_provider.dart';
+import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/tag_filter.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
@@ -21,14 +22,22 @@ final chosenPinProvider = NotifierProvider<ChosenPinNotifier, Pin?>(
 );
 
 class ChosenPinNotifier extends Notifier<Pin?> {
-  @override
-  Pin? build() => null;
+  static const _last = LastFilterPart(SettingsNotifier.lastPin);
 
-  void choose(Pin? pin) => state = pin;
+  @override
+  Pin? build() {
+    final id = _last.restore(ref);
+    return id == null || id.length < 2 ? null : Pin(id);
+  }
+
+  void choose(Pin? pin) {
+    state = pin;
+    _last.save(ref, pin?.id);
+  }
 
   /// Is called when something is renamed.
   void rename(Pin pin, Pin renamed) {
-    if (state == pin) state = renamed;
+    if (state == pin) choose(renamed);
   }
 }
 

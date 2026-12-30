@@ -492,6 +492,8 @@
   "editInQuery": "Edit it in Query",
   "invertFilter": "Invert",
   "invertFilterHelp": "Show tasks without the selected ones",
+  "rememberFilter": "Remember Last Filter",
+  "rememberFilterHelp": "The list opens with the filter that was used last",
   "showFilterButton": "Show Filter Button",
   "showFilterButtonHelp": "A long tap on the sort button also opens the filter",
   "queryDates": "Due today or overdue. Also: tomorrow, yesterday.",

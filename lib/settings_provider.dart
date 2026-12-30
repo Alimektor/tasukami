@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings/setting.dart';
 import 'package:tasukami/settings/settings_menu.dart';
 
@@ -37,6 +38,12 @@ class SettingsNotifier extends Notifier<Settings> {
   /// Used by `pinsProvider`.
   static const pins = 'pins';
 
+  /// Used by `chosenPinProvider`.
+  static const lastPin = 'last_pin';
+
+  /// Used by `filterProvider`.
+  static const lastQuery = 'last_query';
+
   /// Used by `remindersProvider`.
   static const hasAskedNotifications = 'has_asked_notifications';
 
@@ -51,6 +58,8 @@ class SettingsNotifier extends Notifier<Settings> {
             knownHosts,
             hasExamples,
             pins,
+            lastPin,
+            lastQuery,
             hasAskedNotifications,
           },
         ),
@@ -69,6 +78,30 @@ class SettingsNotifier extends Notifier<Settings> {
     final text = setting.encode(value);
     state = Settings({...state._values, setting.key: text});
     await ref.read(preferencesProvider)?.setString(setting.key, text);
+  }
+}
+
+/// A part of the last filter, which is stored under [key].
+///
+/// It is always written, so that `AppSettings.rememberFilter` can be turned on
+/// at any time, but is read only if the setting is on.
+extension type const LastFilterPart(String key) {
+  String? restore(Ref ref) {
+    final preferences = ref.watch(preferencesProvider);
+    // Is needed only at the start: a change of the setting keeps the filter.
+    if (ref.read(settingsProvider).of(AppSettings.rememberFilter)) {
+      return preferences?.getString(key);
+    }
+    // Otherwise an old filter could return after the setting is turned on.
+    preferences?.remove(key);
+    return null;
+  }
+
+  void save(Ref ref, String? text) {
+    final preferences = ref.read(preferencesProvider);
+    text == null || text.isEmpty
+        ? preferences?.remove(key)
+        : preferences?.setString(key, text);
   }
 }
 

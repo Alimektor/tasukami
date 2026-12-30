@@ -981,6 +981,13 @@ class TextsEn extends Texts {
   String get invertFilterHelp => 'Show tasks without the selected ones';
 
   @override
+  String get rememberFilter => 'Remember Last Filter';
+
+  @override
+  String get rememberFilterHelp =>
+      'The list opens with the filter that was used last';
+
+  @override
   String get showFilterButton => 'Show Filter Button';
 
   @override

@@ -18,17 +18,31 @@ final filterProvider = NotifierProvider<FilterNotifier, FilterState>(
 );
 
 class FilterNotifier extends Notifier<FilterState> {
-  @override
-  FilterState build() => (query: '', filter: null, error: null);
+  static const _empty = (query: '', filter: null, error: null);
+  static const _last = LastFilterPart(SettingsNotifier.lastQuery);
 
+  @override
+  FilterState build() {
+    final query = _last.restore(ref);
+    if (query == null) return _empty;
+    try {
+      return (query: query, filter: TaskFilter.parse(query), error: null);
+    } on FormatException {
+      return _empty; // The syntax of filters has changed after an update.
+    }
+  }
+
+  /// Only a valid [query] is remembered, because others are not used.
   void setQuery(String query) {
     if (query.trim().isEmpty) {
       state = (query: query, filter: null, error: null);
+      _last.save(ref, null);
       return;
     }
     try {
       final filter = TaskFilter.parse(query);
       state = (query: query, filter: filter, error: null);
+      _last.save(ref, query);
     } on FormatException catch (error) {
       state = (query: query, filter: state.filter, error: error.message);
     }

@@ -1776,6 +1776,18 @@ abstract class Texts {
   /// **'Show tasks without the selected ones'**
   String get invertFilterHelp;
 
+  /// No description provided for @rememberFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember Last Filter'**
+  String get rememberFilter;
+
+  /// No description provided for @rememberFilterHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The list opens with the filter that was used last'**
+  String get rememberFilterHelp;
+
   /// No description provided for @showFilterButton.
   ///
   /// In en, this message translates to:

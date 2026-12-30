@@ -41,6 +41,7 @@ class SettingsMenu {
         AppSettings.doneTasks,
         AppSettings.autoArchive,
         AppSettings.futureTasks,
+        AppSettings.rememberFilter,
       ],
       advanced: [
         AppSettings.textLines,
