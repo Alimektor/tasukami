@@ -18,9 +18,8 @@ final pinnedFiltersProvider = Provider<List<PinnedFilter>>((ref) {
     for (final pin in ref.watch(pinsProvider))
       if (!pin.isFilter)
         (pin: pin, query: conditionOf(pin.id))
-      else
-        for (final filter in saved)
-          if (filter.name == pin.name) (pin: pin, query: filter.query),
+      else if (saved.of(pin) case final filter?)
+        (pin: Pin.filter(filter.name), query: filter.query),
   ];
 });
 
@@ -41,31 +40,33 @@ class PinsNotifier extends Notifier<List<Pin>> {
   bool add(Pin pin) {
     // Pins of deleted filters do not take a place.
     final saved = ref.read(savedFiltersProvider).value ?? const [];
-    final names = {for (final filter in saved) filter.name};
-    final used = {
+    final used = [
       for (final other in state)
-        if (!other.isFilter || names.contains(other.name)) other,
-    };
-    if (used.contains(pin)) return true;
+        if (!other.isFilter || saved.of(other) != null) other,
+    ];
+    if (used.any(pin.isSame)) return true;
     if (used.length >= max) return false;
-    _set([...state.where(used.contains), pin]);
+    _set([...used, pin]);
     return true;
   }
 
   void remove(Pin pin) => _set([
     for (final other in state)
-      if (other != pin) other,
+      if (!other.isSame(pin)) other,
   ]);
 
   /// Puts [pins] in this order. Others are after them.
-  void reorder(List<Pin> pins) =>
-      _set({...pins.where(state.contains), ...state}.toList());
+  void reorder(List<Pin> pins) => _set([
+    ...pins.where((pin) => state.any(pin.isSame)),
+    ...state.where((other) => !pins.any(other.isSame)),
+  ]);
 
   /// Is called when something pinned is renamed.
   void rename(Pin pin, Pin renamed) {
-    if (state.contains(pin)) {
+    if (state.any(pin.isSame)) {
       _set(
-        {for (final other in state) other == pin ? renamed : other}.toList(),
+        {for (final other in state) other.isSame(pin) ? renamed : other}
+            .toList(),
       );
     }
   }

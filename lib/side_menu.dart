@@ -63,7 +63,7 @@ class SideMenu extends ConsumerWidget {
 
     _TileAction pinAction(Pin pin) {
       final actions = ref.read(taskActionsProvider);
-      return pins.contains(pin)
+      return pins.any(pin.isSame)
           ? (
               icon: Icons.push_pin,
               label: texts.unpin,

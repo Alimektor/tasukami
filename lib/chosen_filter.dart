@@ -13,6 +13,17 @@ extension type const Pin(String id) {
   bool get isFilter => id.startsWith(':');
 
   String get name => id.substring(1);
+
+  /// Whether both are the same. Case of names of saved filters is ignored, as in
+  /// [SavedFilters].
+  bool isSame(Pin other) =>
+      isFilter ? id.toLowerCase() == other.id.toLowerCase() : id == other.id;
+}
+
+extension PinnedFilters on Iterable<SavedFilter> {
+  /// The filter of [pin], or `null` if it was deleted.
+  SavedFilter? of(Pin pin) =>
+      where((filter) => Pin.filter(filter.name).isSame(pin)).firstOrNull;
 }
 
 /// What the user has chosen in the side menu or above the list. The text in the
@@ -37,7 +48,7 @@ class ChosenPinNotifier extends Notifier<Pin?> {
 
   /// Is called when something is renamed.
   void rename(Pin pin, Pin renamed) {
-    if (state == pin) choose(renamed);
+    if (state?.isSame(pin) ?? false) choose(renamed);
   }
 }
 
@@ -47,16 +58,18 @@ typedef ChosenFilter = ({Pin pin, TaskFilter? filter, String? error});
 
 /// Is `null` if nothing is chosen, or if the saved filter was deleted.
 final chosenFilterProvider = Provider<ChosenFilter?>((ref) {
-  final pin = ref.watch(chosenPinProvider);
+  var pin = ref.watch(chosenPinProvider);
   if (pin == null) return null;
-  final String? query;
+  final String query;
   if (pin.isFilter) {
     final saved = ref.watch(savedFiltersProvider).value ?? const [];
-    query = saved.where((e) => e.name == pin.name).firstOrNull?.query;
+    final filter = saved.of(pin);
+    if (filter == null) return null;
+    pin = Pin.filter(filter.name);
+    query = filter.query;
   } else {
     query = conditionOf(pin.id);
   }
-  if (query == null) return null;
   try {
     return (pin: pin, filter: TaskFilter.parse(query), error: null);
   } on FormatException catch (error) {
