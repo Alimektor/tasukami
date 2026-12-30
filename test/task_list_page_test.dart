@@ -447,6 +447,47 @@ void main() {
     expect(store.text, '(D) Buy milk\n(E) Read\n');
   });
 
+  testWidgets('any priority can be chosen', (tester) async {
+    final store = await open(tester, 'Buy milk\n');
+    Future<void> openForm() async {
+      await tester.tap(find.text('Buy milk'));
+      await tester.pumpAndSettle();
+    }
+
+    Finder chip(String label) => find.widgetWithText(ChoiceChip, label);
+    Finder inDialog(Finder finder) =>
+        find.descendant(of: find.byType(AlertDialog), matching: finder);
+    // An estimate has the same button below.
+    Future<void> openOther() => tap(tester, chip('Other').first);
+
+    await openForm();
+    await openOther();
+    expect(inDialog(find.byType(ChoiceChip)), findsNWidgets(22));
+    expect(inDialog(chip('D')), findsNothing);
+    await tap(tester, inDialog(find.text('Cancel')));
+    await openOther();
+    await tap(tester, inDialog(chip('Z')));
+    await tap(tester, find.text('Save'));
+    expect(store.text, '(Z) Buy milk\n');
+
+    await openForm();
+    expect(tester.widget<ChoiceChip>(chip('Z')).selected, isTrue);
+    await tap(tester, chip('Z'));
+    await tap(tester, inDialog(chip('F')));
+    expect(chip('Z'), findsNothing);
+    await tap(tester, chip('None').first);
+    await tap(tester, find.text('Save'));
+    expect(store.text, 'Buy milk\n');
+
+    // The menu saves a choice at once.
+    await tester.tap(find.text('Buy milk'), buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    await openOther();
+    await tap(tester, inDialog(chip('E')));
+    expect(store.text, '(E) Buy milk\n');
+    expect(find.byType(ChoiceChip), findsNothing);
+  });
+
   testWidgets('gestures are changed in the settings', (tester) async {
     final store = await open(tester, 'Buy milk\nRead\n');
     await changeSetting(tester, AppSettings.swipeRight, TaskGesture.delete);

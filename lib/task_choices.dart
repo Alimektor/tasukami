@@ -111,6 +111,7 @@ class DateChoices extends StatelessWidget {
   }
 }
 
+/// Chooses a priority: one of the usual ones, or another letter in a dialog.
 class PriorityChoices extends StatelessWidget {
   final TaskItem task;
   final ChangeTask onChange;
@@ -121,34 +122,113 @@ class PriorityChoices extends StatelessWidget {
     required this.onChange,
   });
 
+  /// Priorities with their own colors.
+  static const _usual = [Priority.A, Priority.B, Priority.C, Priority.D];
+
+  void _set(Priority priority) =>
+      onChange((task) => task.copyWith(priority: priority));
+
+  Future<void> _pick(BuildContext context) async {
+    final picked = await showDialog<Priority>(
+      context: context,
+      builder: (context) => _PriorityDialog(
+        priorities: [
+          for (final priority in Priority.values)
+            if (priority != Priority.noPriority && !_usual.contains(priority))
+              priority,
+        ],
+        current: task.priority,
+      ),
+    );
+    if (picked != null) _set(picked);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final colors = PriorityColors.of(context);
+    final texts = Texts.of(context);
+    final current = task.priority;
+    final isOther = current != Priority.noPriority && !_usual.contains(current);
     return _Chips([
-      for (final priority in {
-        Priority.noPriority,
-        Priority.A,
-        Priority.B,
-        Priority.C,
-        Priority.D,
-        // Another program can use other letters.
-        task.priority,
-      })
+      ChoiceChip(
+        showCheckmark: false,
+        label: Text(texts.none),
+        selected: current == Priority.noPriority,
+        onSelected: (_) => _set(Priority.noPriority),
+      ),
+      for (final priority in _usual)
+        _PriorityChip(
+          priority,
+          isSelected: priority == current,
+          onSelected: () => _set(priority),
+        ),
+      if (isOther)
+        _PriorityChip(
+          current,
+          isSelected: true,
+          onSelected: () => _pick(context),
+        )
+      else
         ChoiceChip(
-          showCheckmark: false,
-          avatar: priority == Priority.noPriority
-              ? null
-              : Icon(Icons.flag, color: colors.colorOf(priority)),
-          label: Text(
-            priority == Priority.noPriority
-                ? Texts.of(context).none
-                : priority.code,
-          ),
-          selected: task.priority == priority,
-          onSelected: (_) =>
-              onChange((task) => task.copyWith(priority: priority)),
+          label: Text(texts.other),
+          selected: false,
+          onSelected: (_) => _pick(context),
         ),
     ]);
+  }
+}
+
+class _PriorityChip extends StatelessWidget {
+  final Priority priority;
+  final bool isSelected;
+  final VoidCallback onSelected;
+
+  const _PriorityChip(
+    this.priority, {
+    required this.isSelected,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) => ChoiceChip(
+    showCheckmark: false,
+    avatar: Icon(
+      Icons.flag,
+      color: PriorityColors.of(context).colorOf(priority),
+    ),
+    label: Text(priority.code),
+    selected: isSelected,
+    onSelected: (_) => onSelected(),
+  );
+}
+
+/// Closes with the chosen priority.
+class _PriorityDialog extends StatelessWidget {
+  final List<Priority> priorities;
+  final Priority current;
+
+  const _PriorityDialog({required this.priorities, required this.current});
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    return AlertDialog(
+      scrollable: true,
+      title: Text(texts.priority),
+      content: _Chips([
+        for (final priority in priorities)
+          _PriorityChip(
+            priority,
+            isSelected: priority == current,
+            onSelected: () => Navigator.pop(context, priority),
+          ),
+      ]),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(texts.cancel),
+        ),
+      ],
+    );
   }
 }
 

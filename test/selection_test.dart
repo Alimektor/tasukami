@@ -94,6 +94,16 @@ void main() {
     }
   });
 
+  testWidgets('sets any priority to all tasks', (tester) async {
+    await start(tester);
+    await tap(tester, find.text('Read'));
+    await tap(tester, find.byTooltip('Priority'));
+    await tap(tester, find.text('Other'));
+    await tap(tester, find.widgetWithText(ChoiceChip, 'F'));
+    expect(store.text, startsWith('(F) Buy @shop\n(F) Read +home\n'));
+    expect(selected(tester), isNull);
+  });
+
   testWidgets('changes projects and contexts', (tester) async {
     await start(tester);
     await tap(tester, find.text('Read'));
