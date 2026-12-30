@@ -1,5 +1,13 @@
 # Changelog #
 
+## 0.1.1 ##
+
+- Any priority from A to Z can be chosen for a task.
+- Dates in filters are the same as in new tasks: `due:sat`, `due before:fri`, `due:+1w`.
+- A filter stays pinned and chosen if it is saved with the same name in another case.
+- Errors of files are explained: `Cannot access TODO.txt: Permission denied`.
+- New filters do not separate a comment in `config.toml` from its table.
+
 ## 0.1.0 ##
 
 First release.
