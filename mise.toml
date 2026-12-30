@@ -95,7 +95,7 @@ esac
 # Google Play accepts only a larger number of the build, so it never starts again.
 replace "s/^version:.*/version: ${new}+$((build + 1))/" pubspec.yaml
 replace "s/^const String version = .*/const String version = '${new}';/" lib/version.dart
-echo "${old} -> ${new}+$((build + 1)). Commit pubspec.yaml and lib/version.dart."
+echo "${old} -> ${new}+$((build + 1)). Describe ${new} in CHANGELOG.md."
 '''
 
 [tasks.upbuild]
@@ -109,6 +109,35 @@ run = [{ task = "bump", args = ["minor"] }]
 [tasks.upmajor]
 description = "Raise the major version: 0.1.0+1 -> 1.0.0+2"
 run = [{ task = "bump", args = ["major"] }]
+
+[tasks.tag]
+description = "Create the tag of the version and push it"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+
+fail() {
+    echo "tag: ${1}" >&2
+    exit 1
+}
+
+# Tags do not have the number of the build.
+version="$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)"
+tag="v${version}"
+
+[[ -z "$(git status --porcelain)" ]] || fail "commit the changes first"
+grep -qxF "## ${version} ##" CHANGELOG.md || fail "describe ${version} in CHANGELOG.md"
+git fetch --quiet --tags origin main
+[[ "$(git rev-parse HEAD)" == "$(git rev-parse origin/main)" ]] ||
+    fail "HEAD must be the same as origin/main"
+if git rev-parse --quiet --verify "refs/tags/${tag}" >/dev/null; then
+    fail "tag ${tag} already exists"
+fi
+
+git tag "${tag}"
+git push origin "refs/tags/${tag}" ||
+    fail "the tag is not pushed: git push origin ${tag}"
+'''
 
 [tasks.clean]
 description = "Remove build results and caches of this project"

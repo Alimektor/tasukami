@@ -32,6 +32,12 @@ Tasks can be in your own Git repository, as in `tasu sync`, and both use the sam
 
 If a build is broken, run `mise run clean`. It removes `build` with all ready builds and caches of this project, but not the settings in `android`, so there is no need to delete that directory.
 
+## Versions
+
+1. `mise run upbuild`, `upminor` or `upmajor` raises the version in `pubspec.yaml` and `lib/version.dart`. The number after `+` grows every time, as Google Play requires.
+2. Describe the version in [CHANGELOG.md](CHANGELOG.md), commit and push.
+3. `mise run tag` creates a tag such as `v0.1.0` and pushes it.
+
 ## Release for Android
 
 A release is signed with a key that is outside of the repository. Without it, `mise run build android` signs with the debug key: such a build works, but cannot be published.
@@ -53,7 +59,7 @@ A release is signed with a key that is outside of the repository. Without it, `m
     tasukamiKeyPassword=...
     ```
 
-3. Raise the version with `mise run upbuild`, `upminor` or `upmajor` and commit it. It changes `pubspec.yaml` and `lib/version.dart`. The number after `+` grows every time, as Google Play requires.
+3. Raise the version, see [Versions](#versions).
 4. Build `build/app/outputs/bundle/release/app-release.aab`:
 
     ```bash
