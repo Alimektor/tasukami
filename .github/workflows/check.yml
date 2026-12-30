@@ -1,9 +1,12 @@
 name: Check
 
+# Only by hand while the repository is private: one run takes about 30 minutes of
+# the limit. When it is public, add:
+#
+#   push:
+#     branches: [main]
+#   pull_request:
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:
