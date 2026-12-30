@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +30,9 @@ void main() {
           'GIT_${role}_EMAIL': 'test@example.com',
         },
       },
+      // On Windows, the encoding of the system is used by default.
+      stdoutEncoding: utf8,
+      stderrEncoding: utf8,
     );
     if (result.exitCode != 0) fail('git $arguments: ${result.stderr}');
     return '${result.stdout}'.trim();
