@@ -57,7 +57,7 @@ final gitSetupProvider = FutureProvider<GitSetup>((ref) async {
 /// Whether there is a repository near tasks, even if it is not used now.
 final hasRepositoryProvider = FutureProvider.autoDispose<bool>((ref) async {
   final files = await ref.watch(filesProvider.future);
-  return _repositoryOf(files).exists();
+  return repositoryOf(files).exists();
 }, retry: neverRetry);
 
 /// The last commits of the repository with tasks, the newest first. They are
@@ -75,7 +75,8 @@ final lastCommitsProvider = FutureProvider.autoDispose<List<GitCommit>>((
   return root == null ? const [] : Libgit2Backend.lastCommits(root, 5);
 }, retry: neverRetry);
 
-Directory _repositoryOf(TaskFiles files) =>
+/// The repository near tasks. It may not exist.
+Directory repositoryOf(TaskFiles files) =>
     Directory(p.join(p.dirname(files.todo), '.git'));
 
 /// Providers from the "sync" table of the config, in their order. There are
@@ -260,75 +261,21 @@ class SyncNotifier extends Notifier<SyncInfo> {
     ref.invalidate(hasRepositoryProvider);
   }
 
-  /// Whether tasks may be only on this device. It is also `true` if that is
-  /// unknown, for example if the repository is damaged.
-  Future<bool> hasUnsentTasks() async {
-    try {
-      final files = await ref.read(filesProvider.future);
-      final git = ref.read(gitBackendProvider);
-      final root = p.dirname(files.todo);
-      if (!await _repositoryOf(files).exists()) return true;
-      final names = [
-        for (final path in [files.todo, files.done])
-          p.relative(path, from: root),
-      ];
-      return await git.hasChanges(root, names) ||
-          await git.headOf(root) != await git.upstreamOf(root);
-    } catch (_) {
-      return true;
-    }
-  }
-
-  /// Removes the local repository, so another one can be connected. Nothing is
-  /// sent. With [deletesTasks], also empties files with tasks and removes their
-  /// copies.
+  /// Runs [action], which changes the repository. Synchronization does not start
+  /// until it ends, and its state is forgotten.
   ///
-  /// It does not open the repository, so it works even if that is damaged.
-  Future<void> disconnect({required bool deletesTasks}) async {
-    if (!ref.read(isPrivateDirectoryProvider)) {
-      throw StateError('The repository belongs to the user');
-    }
+  /// Throws a [SyncException] if synchronization is running.
+  Future<void> suspendFor(Future<void> Function() action) async {
     if (state.isRunning) {
       throw const SyncException('Wait until synchronization ends');
     }
     _timer?.cancel();
     state = (isRunning: true, syncedAt: null, isOffline: false, error: null);
     try {
-      final files = await ref.read(filesProvider.future);
-      // The config goes first, so it never refers to a missing repository.
-      await setEnabled(false);
-      final repository = _repositoryOf(files);
-      if (await repository.exists()) await repository.delete(recursive: true);
-      if (deletesTasks) {
-        await _deleteTasks(files);
-        // Actions with deleted tasks cannot be undone.
-        ref.invalidate(taskStoreProvider);
-        ref.invalidate(archiveStoreProvider);
-      }
+      await action();
     } finally {
       state = _initial;
       ref.invalidate(hasRepositoryProvider);
-    }
-  }
-
-  /// Files stay, but empty: without them, examples would be added again.
-  static Future<void> _deleteTasks(TaskFiles files) async {
-    for (final path in [files.todo, files.done]) {
-      final store = FileTaskStore.fromPath(path);
-      final text = await store.read();
-      if (text != null && !await store.replace(text, '')) {
-        throw const SyncException('Tasks are being changed. Try again');
-      }
-      final copy = RegExp(
-        '^${RegExp.escape(p.basename(path))}(\\.\\d+)?\\.bak\$',
-      );
-      final directory = Directory(p.dirname(path));
-      if (!await directory.exists()) continue;
-      await for (final other in directory.list(followLinks: false)) {
-        if (other is File && copy.hasMatch(p.basename(other.path))) {
-          await other.delete();
-        }
-      }
     }
   }
 }

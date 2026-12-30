@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
+import 'package:tasukami/local_repository.dart';
 import 'package:tasukami/sync_notifier.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami/task_store_provider.dart';
@@ -22,8 +23,8 @@ class DisconnectButton extends ConsumerWidget {
   }) async {
     final messenger = ScaffoldMessenger.of(context);
     final texts = Texts.of(context);
-    final sync = ref.read(syncProvider.notifier);
-    final hasUnsent = await sync.hasUnsentTasks();
+    final repository = ref.read(localRepositoryProvider);
+    final hasUnsent = await repository.hasUnsentTasks();
     if (!context.mounted) return;
     final deletesTasks = await showDialog<bool>(
       context: context,
@@ -35,7 +36,7 @@ class DisconnectButton extends ConsumerWidget {
     if (deletesTasks == null) return;
     String message;
     try {
-      await sync.disconnect(deletesTasks: deletesTasks);
+      await repository.disconnect(deletesTasks: deletesTasks);
       message = hasRepository ? texts.disconnected : texts.allTasksDeleted;
     } catch (error) {
       message = messageOf(error);
