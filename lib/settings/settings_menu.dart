@@ -141,19 +141,6 @@ class SettingsMenu {
       ],
     ),
   ];
-
-  /// Everything that is stored, also what is changed outside of menus.
-  static Iterable<Setting<Object?>> get allSettings => [
-    AppSettings.sorting,
-    AppSettings.calendarPeriod,
-    AppSettings.statsPeriod,
-    AppSettings.styleKind,
-    AppSettings.customColors,
-    AppSettings.styleText,
-    AppSettings.darkPalette,
-    AppSettings.accent,
-    for (final menu in all) ...[...menu.settings, ...menu.advanced],
-  ];
 }
 
 /// Something found in [SettingsMenu.all]. The [setting] is `null` if it is the

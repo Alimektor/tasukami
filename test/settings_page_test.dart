@@ -205,7 +205,7 @@ void main() {
   });
 
   test('all settings are stored and have different names', () async {
-    final keys = [for (final setting in SettingsMenu.allSettings) setting.key];
+    final keys = [for (final setting in AppSettings.all) setting.key];
     expect(keys.toSet(), hasLength(keys.length));
     for (final key in keys) {
       // One line is right for some of them.
@@ -216,7 +216,17 @@ void main() {
     );
     addTearDown(container.dispose);
     final settings = container.read(settingsProvider);
-    expect(SettingsMenu.allSettings.where(settings.isChanged), isEmpty);
+    expect(AppSettings.all.where(settings.isChanged), isEmpty);
+  });
+
+  test('no setting is forgotten in the list of stored ones', () {
+    final source = File('lib/settings/app_settings.dart').readAsStringSync();
+    final declared = RegExp(r'^  static final \w+ =', multiLine: true);
+    expect(AppSettings.all, hasLength(declared.allMatches(source).length));
+    for (final menu in SettingsMenu.all) {
+      expect(AppSettings.all, containsAll(menu.settings));
+      expect(AppSettings.all, containsAll(menu.advanced));
+    }
   });
 
   test('the version is the same as in pubspec.yaml', () {

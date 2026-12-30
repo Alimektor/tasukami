@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings/setting.dart';
-import 'package:tasukami/settings/settings_menu.dart';
 
 /// Where values of settings are stored. Without it, for example in tests, they
 /// are forgotten when the application is closed.
@@ -53,7 +52,7 @@ class SettingsNotifier extends Notifier<Settings> {
       SharedPreferencesWithCache.create(
         cacheOptions: SharedPreferencesWithCacheOptions(
           allowList: {
-            for (final setting in SettingsMenu.allSettings) setting.key,
+            for (final setting in AppSettings.all) setting.key,
             _sshKey,
             knownHosts,
             hasExamples,
@@ -69,7 +68,7 @@ class SettingsNotifier extends Notifier<Settings> {
   Settings build() {
     final preferences = ref.watch(preferencesProvider);
     return Settings({
-      for (final setting in SettingsMenu.allSettings)
+      for (final setting in AppSettings.all)
         setting.key: ?preferences?.getString(setting.key),
     });
   }
