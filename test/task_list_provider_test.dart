@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tasukami/filter_provider.dart';
@@ -86,5 +88,23 @@ void main() {
     await container.read(taskListProvider.future);
     expect(count, 2);
     expect(linesOf(container), ['Read']);
+  });
+
+  test('explains errors of files', () {
+    final path = '${Directory.systemTemp.path}/missing/TODO.txt';
+    String messageOfReading() {
+      try {
+        return File(path).readAsStringSync();
+      } catch (error) {
+        return messageOf(error);
+      }
+    }
+
+    expect(messageOfReading(), startsWith('Cannot access $path: '));
+    expect(messageOfReading(), isNot(contains('Exception')));
+    expect(
+      messageOf(const FileSystemException('Failed to decode', 'TODO.txt')),
+      'Cannot access TODO.txt: Failed to decode',
+    );
   });
 }
