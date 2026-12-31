@@ -2,6 +2,14 @@
 
 > A task manager for Android, iOS and computers that keeps tasks in a `TODO.txt` file.
 
+## New Tasks
+
+The round button opens a panel with one field in the TODO.txt format and buttons for dates, a priority and other parts of a task. In `due:` and `t:`, words such as `tomorrow`, `sat` and `+3d` become dates. **Settings → Tasks → Add Tasks With** replaces the panel with a form.
+
+Every line in the panel is a task, so a whole list can be pasted at once. Then the buttons for dates, a priority, repetition and an estimate change all of its lines.
+
+After a due date is chosen with a button, the application asks for time. **Skip** leaves only the date.
+
 ## Filters
 
 The field above the list searches tasks and filters them, similar to Todoist: `(today | overdue) & @work & !+home`. All conditions are described in [tasukami_core](https://pub.dev/packages/tasukami_core). Completed tasks are shown only if the filter contains `done` or `all`.
@@ -13,8 +21,6 @@ A saved filter, project or context from the side menu stays chosen above the lis
 Saved filters are shared with `tasu` on desktop: they are in the `[filters]` table of `config.toml`. **Settings → Synchronization → Share Settings** moves them to `tasukami.toml` next to tasks, which is synchronized, so they are the same on all devices.
 
 ## Several Tasks
-
-Paste a list into the panel for new tasks: every line in the TODO.txt format becomes a task. Buttons of the panel then change all of them.
 
 Hold a task to select it, then tap others. On a computer, use `Ctrl` and a click, or `Shift` and a click for a range. Selected tasks can be completed and deleted, and their date, time, priority, estimate, projects and contexts can be changed at once, with one **Undo**.
 
