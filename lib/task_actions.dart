@@ -133,6 +133,9 @@ class TaskActions {
       _texts.tasksChanged(entries.length),
     );
     showError(error);
+    if (error == null && entries.any((e) => change(e.task).time != null)) {
+      unawaited(_ref.read(remindersProvider.notifier).ask());
+    }
   }
 
   /// Completes selected tasks. If all of them are completed, returns them.
@@ -158,6 +161,9 @@ class TaskActions {
   void changeSelectedDates() => _chooseForSelected(
     (onChange) => DateChoices(task: TaskItem.parse(''), onChange: onChange),
   );
+
+  void changeSelectedTimes() =>
+      _chooseForSelected((onChange) => TimeChoices(onChange: onChange));
 
   void changeSelectedPriorities() => _chooseForSelected(
     (onChange) => PriorityChoices(task: TaskItem.parse(''), onChange: onChange),

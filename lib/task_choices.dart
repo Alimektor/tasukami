@@ -22,6 +22,18 @@ class _Chips extends StatelessWidget {
       Wrap(spacing: 8, runSpacing: 8, children: children);
 }
 
+Future<TimeField?> _askForTime(BuildContext context, TimeField? time) async {
+  final picked = await showTimePicker(
+    context: context,
+    initialTime: time == null
+        ? const TimeOfDay(hour: 9, minute: 0)
+        : TimeOfDay(hour: time.hour, minute: time.minute),
+  );
+  return picked == null
+      ? null
+      : TimeField(hour: picked.hour, minute: picked.minute);
+}
+
 /// Chooses a date, and also time if it is the due one.
 class DateChoices extends StatelessWidget {
   final TaskItem task;
@@ -57,15 +69,8 @@ class DateChoices extends StatelessWidget {
   }
 
   Future<void> _pickTime(BuildContext context, TimeField? time) async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: time == null
-          ? const TimeOfDay(hour: 9, minute: 0)
-          : TimeOfDay(hour: time.hour, minute: time.minute),
-    );
-    if (picked == null) return;
-    final field = TimeField(hour: picked.hour, minute: picked.minute);
-    onChange((task) => task.withTime(field));
+    final picked = await _askForTime(context, time);
+    if (picked != null) onChange((task) => task.withTime(picked));
   }
 
   @override
@@ -107,6 +112,38 @@ class DateChoices extends StatelessWidget {
               ? null
               : () => onChange((task) => task.withTime(null)),
         ),
+    ]);
+  }
+}
+
+/// Chooses only time of the due date, for several tasks with different dates.
+class TimeChoices extends StatelessWidget {
+  final ChangeTask onChange;
+
+  const TimeChoices({super.key, required this.onChange});
+
+  static final _usual = [
+    for (final hour in [9, 12, 15, 18]) TimeField(hour: hour, minute: 0),
+  ];
+
+  void _set(TimeField? time) => onChange((task) => task.withTime(time));
+
+  Future<void> _pick(BuildContext context) async {
+    final picked = await _askForTime(context, null);
+    if (picked != null) _set(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = Texts.of(context);
+    return _Chips([
+      ActionChip(label: Text(texts.noTime), onPressed: () => _set(null)),
+      for (final time in _usual)
+        ActionChip(
+          label: Text(timeLabel(context, time)),
+          onPressed: () => _set(time),
+        ),
+      ActionChip(label: Text(texts.other), onPressed: () => _pick(context)),
     ]);
   }
 }

@@ -555,7 +555,7 @@ class TextsEn extends Texts {
 
   @override
   String get keepSelectionHelp =>
-      'Tasks stay selected after you change their date, priority, estimate, projects or contexts';
+      'Tasks stay selected after you change their date, time, priority, estimate, projects or contexts';
 
   @override
   String get completionEffect => 'Completion Effect';

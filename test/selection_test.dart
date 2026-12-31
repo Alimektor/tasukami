@@ -99,6 +99,30 @@ void main() {
     }
   });
 
+  testWidgets('changes only time of all tasks', (tester) async {
+    final today = TaskDate(DateTime.now());
+    store = await openApp(tester, tasks: 'Buy due:2099-01-02\nRead\n');
+    await tester.longPress(find.text('Buy'));
+    await tester.pumpAndSettle();
+    await tap(tester, find.byTooltip('Select all'));
+    await tap(tester, find.byTooltip('Time'));
+    await tap(tester, find.widgetWithText(ActionChip, '6:00 PM'));
+    expect(
+      store.text,
+      'Buy due:2099-01-02 time:18:00\nRead due:$today time:18:00\n',
+    );
+    expect(selected(tester), {'Buy', 'Read'});
+
+    await tap(tester, find.byTooltip('Time'));
+    await tap(tester, find.widgetWithText(ActionChip, 'Other'));
+    await tap(tester, find.text('OK'));
+    expect(store.text, contains('Buy due:2099-01-02 time:09:00\n'));
+
+    await tap(tester, find.byTooltip('Time'));
+    await tap(tester, find.widgetWithText(ActionChip, 'No time'));
+    expect(store.text, 'Buy due:2099-01-02\nRead due:$today\n');
+  });
+
   testWidgets('continues with the same tasks', (tester) async {
     await start(tester);
     await tap(tester, find.text('Read'));

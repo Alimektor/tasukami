@@ -1083,7 +1083,7 @@ abstract class Texts {
   /// No description provided for @keepSelectionHelp.
   ///
   /// In en, this message translates to:
-  /// **'Tasks stay selected after you change their date, priority, estimate, projects or contexts'**
+  /// **'Tasks stay selected after you change their date, time, priority, estimate, projects or contexts'**
   String get keepSelectionHelp;
 
   /// No description provided for @completionEffect.

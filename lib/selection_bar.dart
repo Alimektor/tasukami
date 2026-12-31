@@ -9,7 +9,7 @@ import 'package:tasukami/task_actions.dart';
 
 /// Is shown instead of the search field while tasks are being selected.
 class SelectionBar extends StatelessWidget {
-  static const _buttons = 8;
+  static const _buttons = 9;
 
   /// The space that the number of tasks always has.
   static const _numberWidth = 40.0;
@@ -85,6 +85,7 @@ class _Bar extends ConsumerWidget {
           ),
           button(Icons.pets, texts.gestureComplete, actions.completeSelected),
           button(Icons.event, texts.dueDate, actions.changeSelectedDates),
+          button(Icons.schedule, texts.time, actions.changeSelectedTimes),
           button(
             Icons.flag_outlined,
             texts.priority,
