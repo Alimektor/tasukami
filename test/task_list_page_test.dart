@@ -345,6 +345,17 @@ void main() {
     expect(store.text, isNull);
   });
 
+  testWidgets('reads time in the 12-hour format', (tester) async {
+    final store = await open(tester);
+    await add(tester, 'Buy time:25:00');
+    expect(find.textContaining('"25:00" is not a time'), findsOneWidget);
+    expect(store.text, isNull);
+    await tester.enterText(panel, 'Buy time:6pm');
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Add'));
+    expect(store.text, 'Buy time:18:00\n');
+  });
+
   testWidgets('adds a task with the form', (tester) async {
     final store = await open(tester, 'Old +home\n');
     await changeSetting(

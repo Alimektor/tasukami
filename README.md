@@ -4,7 +4,7 @@
 
 ## New Tasks
 
-The round button opens a panel with one field in the TODO.txt format and buttons for dates, a priority and other parts of a task. In `due:` and `t:`, words such as `tomorrow`, `sat` and `+3d` become dates. **Settings → Tasks → Add Tasks With** replaces the panel with a form.
+The round button opens a panel with one field in the TODO.txt format and buttons for dates, a priority and other parts of a task. In `due:` and `t:`, words such as `tomorrow`, `sat` and `+3d` become dates, and `time:6pm` becomes `time:18:00`. **Settings → Tasks → Add Tasks With** replaces the panel with a form.
 
 Every line in the panel is a task, so a whole list can be pasted at once. Then the buttons for dates, a priority, repetition and an estimate change all of its lines.
 

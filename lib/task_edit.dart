@@ -81,7 +81,8 @@ List<String> linesOf(String text) => [
     if (line.trim() case final line when line.isNotEmpty) line,
 ];
 
-/// Replaces a word that has just been typed in `due:` or `t:` with a date.
+/// Replaces a word that has just been typed in `due:`, `t:` or `time:` with a
+/// usual date or time.
 ///
 /// The word is before a space at [cursor]. Returns `null` if there is nothing
 /// to replace.
@@ -93,16 +94,18 @@ List<String> linesOf(String text) => [
   if (cursor < 1 || cursor > text.length || text[cursor - 1] != ' ') {
     return null;
   }
-  final match = RegExp(r'(?:^|\s)(?:due|t):(\S+)$')
+  final match = RegExp(r'(?:^|\s)(due|t|time):(\S+)$')
       .firstMatch(text.substring(0, cursor - 1));
   if (match == null) return null;
-  final word = match[1]!;
-  final date = parseDateWord(word, today: today)?.toString();
-  if (date == null || date == word) return null;
+  final word = match[2]!;
+  final value = match[1] == 'time'
+      ? parseTimeWord(word)?.value
+      : parseDateWord(word, today: today)?.toString();
+  if (value == null || value == word) return null;
   final start = cursor - 1 - word.length;
   return (
-    text: text.replaceRange(start, cursor - 1, date),
-    cursor: start + date.length + 1,
+    text: text.replaceRange(start, cursor - 1, value),
+    cursor: start + value.length + 1,
   );
 }
 

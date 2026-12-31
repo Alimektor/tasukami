@@ -43,7 +43,7 @@ void main() {
     expect('${TaskItem.parse('').withText('Buy +home')}', 'Buy +home');
   });
 
-  test('replaces a word with a date after a space', () {
+  test('replaces a word with a date or time after a space', () {
     ({String text, int cursor})? replace(String text, [int? cursor]) =>
         replaceDateWord(text, cursor ?? text.length, today: today);
 
@@ -55,7 +55,14 @@ void main() {
       text: 'Call t:2026-01-03 mom',
       cursor: 18,
     ));
+    expect(replace('Call time:6:30pm mom', 17), (
+      text: 'Call time:18:30 mom',
+      cursor: 16,
+    ));
     for (final text in [
+      'time:6pm',
+      'time:25:00 ',
+      'time:18:00 ',
       'due:tomorrow',
       'due:never ',
       'Read "Tomorrow Never Dies" tomorrow ',
