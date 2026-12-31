@@ -234,10 +234,9 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
     final old = entries.toList();
     final completed = await service.completeAll(old);
     if (!_hasEffect || !ref.mounted) return;
-    final held = ref.read(heldTasksProvider.notifier);
-    for (final (index, entry) in old.indexed) {
-      held.hold(entry, completed[index]);
-    }
+    ref
+        .read(heldTasksProvider.notifier)
+        .hold(Map.fromIterables(old, completed));
   }
 
   bool get _hasEffect =>

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tasukami/app_theme.dart';
 import 'package:tasukami/cat.dart';
 import 'package:tasukami/paw_checkbox.dart';
+import 'package:tasukami/section_header.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/task_text.dart';
@@ -627,5 +628,34 @@ void main() {
   testWidgets('says that other tasks start later', (tester) async {
     await open(tester, 'Read t:2099-01-01\n');
     expect(find.text('Nothing to do now'), findsOneWidget);
+  });
+
+  testWidgets('creates only visible sections', (tester) async {
+    final today = TaskDate(DateTime.now());
+    await open(
+      tester,
+      [for (var i = 0; i < 300; i++) 'Task $i due:${today.addDays(i)}\n']
+          .join(),
+    );
+    int headers() =>
+        find.byType(SectionHeader, skipOffstage: false).evaluate().length;
+    expect(headers(), inInclusiveRange(5, 20));
+
+    await tester.tap(find.byType(PawCheckbox).first);
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+    expect(find.text('Task 0'), findsNothing);
+    expect(find.text('Task 1'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Task 299'),
+      5000,
+      scrollable: find
+          .descendant(
+            of: find.byType(RefreshIndicator),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+      maxScrolls: 100,
+    );
+    expect(headers(), inInclusiveRange(5, 20));
   });
 }

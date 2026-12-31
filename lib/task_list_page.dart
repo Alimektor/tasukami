@@ -236,49 +236,64 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
     }
     final isDoneOpen = ref.watch(isDoneOpenProvider);
     final leaving = ref.watch(heldTasksProvider)?.leaving ?? const {};
+    // All sections are in one list, because it creates only visible rows. There
+    // can be hundreds of sections, one for every date.
+    final rows = <_Row>[
+      for (final section in sections) ...[
+        (section: section, entry: null),
+        if (section.title.kind != TaskGroupKind.done || isDoneOpen)
+          for (final entry in section.entries) (section: section, entry: entry),
+      ],
+    ];
+    late final places = {
+      for (final (index, row) in rows.indexed) _keyOf(row): index,
+    };
     return CustomScrollView(
       slivers: [
-        for (final section in sections) ...[
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 16, 0),
-            sliver: SliverToBoxAdapter(
-              child: section.title.kind == TaskGroupKind.all
-                  ? const SizedBox(height: 16)
-                  : section.title.kind == TaskGroupKind.done
-                  ? SectionHeader(
-                      section,
-                      isOpen: isDoneOpen,
-                      onToggle: ref.read(isDoneOpenProvider.notifier).toggle,
-                    )
-                  : SectionHeader(section),
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            sliver: SliverList.builder(
-              itemCount: section.title.kind == TaskGroupKind.done && !isDoneOpen
-                  ? 0
-                  : section.entries.length,
-              itemBuilder: (context, index) {
-                final entry = section.entries[index];
-                return Leaving(
-                  key: ValueKey(entry),
-                  isLeaving: leaving.contains(entry),
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: TaskTile(entry),
+        SliverList.builder(
+          itemCount: rows.length,
+          // Rows keep their state when others appear or disappear above them.
+          findChildIndexCallback: (key) => places[key],
+          itemBuilder: (context, index) {
+            final row = rows[index];
+            final (:section, :entry) = row;
+            if (entry == null) {
+              return Padding(
+                key: _keyOf(row),
+                padding: const EdgeInsets.fromLTRB(24, 0, 16, 0),
+                child: switch (section.title.kind) {
+                  TaskGroupKind.all => const SizedBox(height: 16),
+                  TaskGroupKind.done => SectionHeader(
+                    section,
+                    isOpen: isDoneOpen,
+                    onToggle: ref.read(isDoneOpenProvider.notifier).toggle,
                   ),
-                );
-              },
-            ),
-          ),
-        ],
+                  _ => SectionHeader(section),
+                },
+              );
+            }
+            return Leaving(
+              key: _keyOf(row),
+              isLeaving: leaving.contains(entry),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: TaskTile(entry),
+              ),
+            );
+          },
+        ),
         // The last task must not be under the button.
         const SliverPadding(padding: EdgeInsets.only(bottom: 88)),
       ],
     );
   }
 }
+
+/// A task of the list, or the title of its [section] without an [entry].
+typedef _Row = ({TaskGroup section, TaskEntry? entry});
+
+/// A task with several projects is in several sections.
+Key _keyOf(_Row row) => ValueKey((row.section.title, row.entry));
 
 class _MenuButton extends ConsumerWidget {
   const _MenuButton();

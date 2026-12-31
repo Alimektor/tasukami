@@ -33,9 +33,10 @@ class HeldTasksNotifier extends Notifier<HeldTasks?> {
     return null;
   }
 
-  /// Keeps [completed] in the place of [entry]. Must be called before the list
-  /// is changed.
-  void hold(TaskEntry entry, TaskEntry completed) {
+  /// Keeps completed tasks in the places of those that they were before.
+  /// [completed] has the old ones as keys. Must be called before the list is
+  /// changed.
+  void hold(Map<TaskEntry, TaskEntry> completed) {
     final List<TaskGroup> sections =
         state?.sections ?? ref.read(sectionsProvider);
     state = (
@@ -44,8 +45,7 @@ class HeldTasksNotifier extends Notifier<HeldTasks?> {
           (
             title: section.title,
             entries: [
-              for (final other in section.entries)
-                other == entry ? completed : other,
+              for (final entry in section.entries) completed[entry] ?? entry,
             ],
           ),
       ],
