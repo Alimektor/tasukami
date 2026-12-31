@@ -36,6 +36,9 @@ case "${os}" in
     macos)
         # Only for ARM Macs: a universal application also has code for Intel and
         # is twice as large.
+        # Xcode sometimes replaces the code inside of the previous application and
+        # does not sign the whole one again, so it is built from an empty place.
+        rm -rf build/macos/Build/Products/Release/Tasukami.app
         FLUTTER_XCODE_ARCHS="$(uname -m)" flutter build macos --release
         ;;
     linux) flutter build linux --release ;;
