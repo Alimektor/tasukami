@@ -1,6 +1,6 @@
 # Tasukami / タスク神
 
-> A TODO.txt-compliant task manager with a plugin system for extending functionality.
+> A task manager for Android, iOS and computers that keeps tasks in a `TODO.txt` file.
 
 ## Filters
 
@@ -12,9 +12,15 @@ A saved filter, project or context from the side menu stays chosen above the lis
 
 Saved filters are shared with `tasu` on desktop: they are in the `[filters]` table of `config.toml`. **Settings → Synchronization → Share Settings** moves them to `tasukami.toml` next to tasks, which is synchronized, so they are the same on all devices.
 
+## Several Tasks
+
+Hold a task to select it, then tap others. On a computer, use `Ctrl` and a click, or `Shift` and a click for a range. Selected tasks can be completed and deleted, and their date, time, priority, estimate, projects and contexts can be changed at once, with one **Undo**.
+
+Tasks stay selected after a change. **Settings → Tasks → Advanced → Keep Selection** turns this off.
+
 ## Settings
 
-The theme is a setting of this application. Files are in `config.toml`, so `tasu` uses them too. Comments and other settings are kept.
+The look, gestures, reminders and other settings of the screens belong only to this application. Paths to files, saved filters and synchronization are in `config.toml`, so `tasu` uses them too. Comments and other settings there are kept.
 
 ## Synchronization
 
