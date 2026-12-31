@@ -51,6 +51,8 @@ Cozy, soft and calm. Cats are an accent, not a background.
 ## Tasks
 
 - New tasks are added with the round button, in the quick panel or the form.
+- A choice of a due date opens the choice of time. Its button is "Skip", not
+  "Cancel", because the date is set anyway.
 - A task has two layouts: compact (one or two rows of details) and detailed
   (a row for each kind). A long text takes up to three lines.
 - A section has a line above and a bold title in the main color, Red for

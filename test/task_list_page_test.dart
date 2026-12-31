@@ -110,6 +110,7 @@ void main() {
     await tester.tap(find.text('Buy milk'));
     await tester.pumpAndSettle();
     await tap(tester, find.widgetWithText(ChoiceChip, 'Tomorrow').first);
+    await tap(tester, find.text('Skip'));
     await tap(tester, find.widgetWithText(ChoiceChip, 'B'));
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
@@ -273,6 +274,7 @@ void main() {
 
     await tap(tester, find.byTooltip('Due date'));
     await tap(tester, find.widgetWithText(ChoiceChip, 'Today'));
+    await tap(tester, find.text('OK'));
     await tap(tester, find.byTooltip('Priority'));
     await tap(tester, find.widgetWithText(ChoiceChip, 'A'));
     await tap(tester, find.byTooltip('Repeat'));
@@ -280,7 +282,7 @@ void main() {
     await tap(tester, find.text('From the due date'));
     await tap(tester, find.byTooltip('Estimate'));
     await tap(tester, find.widgetWithText(ChoiceChip, '30 min'));
-    expect(text(), '(A) Buy due:$today rec:+1w est:0:30');
+    expect(text(), '(A) Buy due:$today time:09:00 rec:+1w est:0:30');
 
     await tap(tester, find.byTooltip('Project'));
     expect(text(), endsWith(' +'));
@@ -290,7 +292,7 @@ void main() {
     await tap(tester, find.text('Add'));
     expect(
       store.text,
-      'Old +home @shop\n(A) Buy due:$today rec:+1w est:0:30 +home\n',
+      'Old +home @shop\n(A) Buy due:$today time:09:00 rec:+1w est:0:30 +home\n',
     );
   });
 

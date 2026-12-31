@@ -31,6 +31,9 @@ class TextsEn extends Texts {
   String get add => 'Add';
 
   @override
+  String get skip => 'Skip';
+
+  @override
   String get remove => 'Remove';
 
   @override

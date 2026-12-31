@@ -22,9 +22,14 @@ class _Chips extends StatelessWidget {
       Wrap(spacing: 8, runSpacing: 8, children: children);
 }
 
-Future<TimeField?> _askForTime(BuildContext context, TimeField? time) async {
+Future<TimeField?> _askForTime(
+  BuildContext context,
+  TimeField? time, {
+  String? cancelText,
+}) async {
   final picked = await showTimePicker(
     context: context,
+    cancelText: cancelText,
     initialTime: time == null
         ? const TimeOfDay(hour: 9, minute: 0)
         : TimeOfDay(hour: time.hour, minute: time.minute),
@@ -35,6 +40,9 @@ Future<TimeField?> _askForTime(BuildContext context, TimeField? time) async {
 }
 
 /// Chooses a date, and also time if it is the due one.
+///
+/// Asks for time after every choice of a due date. If the user skips it, only
+/// the date changes.
 class DateChoices extends StatelessWidget {
   final TaskItem task;
   final ChangeTask onChange;
@@ -49,10 +57,26 @@ class DateChoices extends StatelessWidget {
     this.isStart = false,
   });
 
-  void _set(TaskDate? date) => onChange((task) {
-    if (!isStart) return task.withDueDate(date);
-    return date == null ? task.withField('t', null) : task.withStart(date);
-  });
+  Future<void> _set(BuildContext context, TaskDate? date) async {
+    if (isStart) {
+      return onChange(
+        (task) =>
+            date == null ? task.withField('t', null) : task.withStart(date),
+      );
+    }
+    if (date == null) return onChange((task) => task.withDueDate(null));
+    final time = await _askForTime(
+      context,
+      task.time,
+      cancelText: Texts.of(context).skip,
+    );
+    if (!context.mounted) return;
+    // One change, so that there is one "Undo".
+    onChange((task) {
+      final dated = task.withDueDate(date);
+      return time == null ? dated : dated.withTime(time);
+    });
+  }
 
   Future<void> _pickDate(BuildContext context, TaskDate? date) async {
     final now = DateTime.now();
@@ -65,7 +89,8 @@ class DateChoices extends StatelessWidget {
       firstDate: current.isBefore(first) ? current : first,
       lastDate: current.isAfter(last) ? current : last,
     );
-    if (picked != null) _set(TaskDate(picked));
+    if (picked == null || !context.mounted) return;
+    await _set(context, TaskDate(picked));
   }
 
   Future<void> _pickTime(BuildContext context, TimeField? time) async {
@@ -87,13 +112,13 @@ class DateChoices extends StatelessWidget {
       ChoiceChip(
         label: Text(texts.noDate),
         selected: date == null,
-        onSelected: (_) => _set(null),
+        onSelected: (_) => _set(context, null),
       ),
       for (final MapEntry(key: day, value: name) in quick.entries)
         ChoiceChip(
           label: Text(name),
           selected: day == date,
-          onSelected: (_) => _set(day),
+          onSelected: (_) => _set(context, day),
         ),
       ChoiceChip(
         avatar: isOther ? null : const Icon(Icons.calendar_month),

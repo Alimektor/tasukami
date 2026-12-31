@@ -91,6 +91,7 @@ void main() {
       await tap(tester, find.text('Read'));
       await tap(tester, find.byTooltip(tooltip));
       if (choice != null) await tap(tester, find.text(choice));
+      if (choice == 'Today') await tap(tester, find.text('Skip'));
       expect(store.text, startsWith(expected));
       final isKept = !{'Delete', 'Complete'}.contains(tooltip);
       expect(selected(tester), isKept ? {'Buy', 'Read'} : isNull);
@@ -98,6 +99,35 @@ void main() {
       expect(store.text, lines);
       expect(selected(tester), isKept ? {'Buy', 'Read'} : isNull);
     }
+  });
+
+  testWidgets('asks for time after a date', (tester) async {
+    final today = TaskDate(DateTime.now());
+    const old = 'Buy due:2099-01-02 time:18:00\nRead\n';
+    store = await openApp(tester, tasks: old);
+    await tester.longPress(find.text('Buy'));
+    await tester.pumpAndSettle();
+    await tap(tester, find.byTooltip('Select all'));
+
+    await tap(tester, find.byTooltip('Due date'));
+    await tap(tester, find.widgetWithText(ChoiceChip, 'Today'));
+    expect(store.text, old, reason: 'the date and time are one change');
+    await tap(tester, find.text('OK'));
+    expect(
+      store.text,
+      'Buy due:$today time:09:00\nRead due:$today time:09:00\n',
+    );
+    await tap(tester, find.text('Undo'));
+    expect(store.text, old);
+
+    await tap(tester, find.byTooltip('Due date'));
+    await tap(tester, find.widgetWithText(ChoiceChip, 'Today'));
+    await tap(tester, find.text('Skip'));
+    expect(store.text, 'Buy due:$today time:18:00\nRead due:$today\n');
+
+    await tap(tester, find.byTooltip('Due date'));
+    await tap(tester, find.widgetWithText(ChoiceChip, 'No date'));
+    expect(store.text, 'Buy\nRead\n', reason: 'there is nothing to ask');
   });
 
   testWidgets('changes only time of all tasks', (tester) async {
