@@ -1,5 +1,12 @@
 # Changelog #
 
+## 0.1.3 ##
+
+- Several tasks can be added at once in **Quick Panel**: every line is a task, for example in a pasted list. One **Undo** removes all of them.
+- After a due date is chosen, for one task or several selected ones, the choice of time opens. **Skip** changes only the date.
+- **Estimate** has 5 minutes.
+- Sorting, filters and changes of many tasks are faster in lists with thousands of tasks.
+
 ## 0.1.2 ##
 
 - A list with thousands of tasks is much faster, for example when a task is completed: only visible sections are created.
