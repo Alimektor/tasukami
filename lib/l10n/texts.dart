@@ -1074,6 +1074,18 @@ abstract class Texts {
   /// **'Without them, deleting asks for a confirmation'**
   String get undoMessagesHelp;
 
+  /// No description provided for @keepSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Selection'**
+  String get keepSelection;
+
+  /// No description provided for @keepSelectionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks stay selected after you change their date, priority, estimate, projects or contexts'**
+  String get keepSelectionHelp;
+
   /// No description provided for @completionEffect.
   ///
   /// In en, this message translates to:

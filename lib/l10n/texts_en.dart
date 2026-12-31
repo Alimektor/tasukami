@@ -551,6 +551,13 @@ class TextsEn extends Texts {
       'Without them, deleting asks for a confirmation';
 
   @override
+  String get keepSelection => 'Keep Selection';
+
+  @override
+  String get keepSelectionHelp =>
+      'Tasks stay selected after you change their date, priority, estimate, projects or contexts';
+
+  @override
   String get completionEffect => 'Completion Effect';
 
   @override

@@ -32,6 +32,9 @@ class SelectionNotifier extends Notifier<Selection?> {
   /// The task from which a range starts.
   TaskEntry? _anchor;
 
+  /// Old entries by new ones for every action that has changed selected tasks.
+  final Expando<Map<TaskEntry, TaskEntry>> _replaced = Expando();
+
   @override
   Selection? build() {
     ref.listen(homeTabProvider, (_, _) => close());
@@ -80,6 +83,36 @@ class SelectionNotifier extends Notifier<Selection?> {
       state = (entries: previous, previous: null);
     } else {
       state = (entries: {...current, ...shown}, previous: current);
+    }
+  }
+
+  /// Keeps tasks selected after [action] has changed them. [changed] has new
+  /// entries by old ones.
+  void onChanged(Map<TaskEntry, TaskEntry> changed, TaskAction? action) {
+    final replaced = {
+      for (final MapEntry(key: old, value: entry) in changed.entries)
+        if (old != entry) entry: old,
+    };
+    if (replaced.isEmpty) return; // The action is about something else.
+    if (action != null) _replaced[action] = replaced;
+    _replace(changed);
+  }
+
+  /// Keeps tasks selected after [action] has been undone.
+  void onUndone(TaskAction action) {
+    if (_replaced[action] case final replaced?) _replace(replaced);
+  }
+
+  void _replace(Map<TaskEntry, TaskEntry> entries) {
+    Set<TaskEntry> replace(Set<TaskEntry> old) => {
+      for (final entry in old) entries[entry] ?? entry,
+    };
+    _anchor = entries[_anchor] ?? _anchor;
+    if (state case (entries: final selected, :final previous)) {
+      state = (
+        entries: replace(selected),
+        previous: previous == null ? null : replace(previous),
+      );
     }
   }
 

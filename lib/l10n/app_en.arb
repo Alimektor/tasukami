@@ -291,6 +291,8 @@
   "gestureNothing": "Nothing",
   "undoMessages": "Undo Messages",
   "undoMessagesHelp": "Without them, deleting asks for a confirmation",
+  "keepSelection": "Keep Selection",
+  "keepSelectionHelp": "Tasks stay selected after you change their date, priority, estimate, projects or contexts",
   "completionEffect": "Completion Effect",
   "completionCalm": "Calm",
   "completionCelebration": "Celebration",

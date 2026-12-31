@@ -66,13 +66,15 @@ class TaskActions {
     return null;
   }
 
-  Future<void> undo(TaskAction action) async =>
-      showError(await _tasks.undo(action));
+  Future<void> undo(TaskAction action) async => showError(await _undo(action));
+
+  Future<String?> _undo(TaskAction action) =>
+      _tasks.undo(action, onUndone: () => _selection.onUndone(action));
 
   Future<void> undoLast() async {
     final action = _tasks.lastAction;
     if (action == null) return;
-    final error = await _tasks.undo(action);
+    final error = await _undo(action);
     _messenger.show(error ?? _texts.actionUndone);
   }
 
@@ -112,14 +114,22 @@ class TaskActions {
 
   List<TaskEntry> get _selected => [...?_ref.read(selectionProvider)?.entries];
 
-  /// Changes selected tasks as one action and closes the selection.
+  /// Changes selected tasks as one action. They stay selected if the user has
+  /// not turned this off.
   Future<void> _changeSelected(
     TaskItem Function(TaskItem task) change, {
     required List<TaskEntry> entries,
   }) async {
-    _selection.close();
+    final isKept = _ref.read(settingsProvider).of(AppSettings.keepSelection);
+    if (!isKept) _selection.close();
     final error = await _change(
-      () => _tasks.changeAll(entries, change),
+      () => _tasks.changeAll(
+        entries,
+        change,
+        onChanged: isKept
+            ? (changed) => _selection.onChanged(changed, _tasks.lastAction)
+            : null,
+      ),
       _texts.tasksChanged(entries.length),
     );
     showError(error);

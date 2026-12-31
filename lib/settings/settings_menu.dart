@@ -48,6 +48,7 @@ class SettingsMenu {
         AppSettings.showFilterButton,
         AppSettings.overdueTasks,
         AppSettings.undoMessages,
+        AppSettings.keepSelection,
       ],
     ),
     SettingsMenu(

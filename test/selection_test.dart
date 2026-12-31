@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/selection.dart';
+import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 import 'support.dart';
@@ -90,10 +91,54 @@ void main() {
       await tap(tester, find.byTooltip(tooltip));
       if (choice != null) await tap(tester, find.text(choice));
       expect(store.text, startsWith(expected));
-      expect(selected(tester), isNull);
+      final isKept = !{'Delete', 'Complete'}.contains(tooltip);
+      expect(selected(tester), isKept ? {'Buy', 'Read'} : isNull);
       await tap(tester, find.text('Undo'));
       expect(store.text, lines);
+      expect(selected(tester), isKept ? {'Buy', 'Read'} : isNull);
     }
+  });
+
+  testWidgets('continues with the same tasks', (tester) async {
+    await start(tester);
+    await tap(tester, find.text('Read'));
+    await tap(tester, find.byTooltip('Priority'));
+    await tap(tester, find.widgetWithText(ChoiceChip, 'B'));
+    await tap(tester, find.byTooltip('Estimate'));
+    await tap(tester, find.text('Other'));
+    await tester.enterText(find.byType(TextFormField), '45m');
+    await tap(tester, find.text('Save'));
+    const changed = '(B) Buy @shop est:0:45\n(B) Read +home est:0:45\nCall';
+    expect(store.text, startsWith(changed));
+
+    // One of them is not selected anymore, and "Undo" does not return it.
+    await tap(tester, find.text('Read'));
+    await tap(tester, find.text('Undo'));
+    expect(store.text, startsWith('(B) Buy @shop\n(B) Read +home\nCall'));
+    expect(selected(tester), {'Buy'});
+  });
+
+  testWidgets('distinguishes tasks that become identical', (tester) async {
+    store = await openApp(tester, tasks: 'Buy\n(A) Buy\n(C) Buy\n');
+    await tester.longPress(find.text('Buy').first);
+    await tester.pumpAndSettle();
+    await tap(tester, find.byTooltip('Select all'));
+    await tap(tester, find.byTooltip('Priority'));
+    await tap(tester, find.widgetWithText(ChoiceChip, 'D'));
+    expect(store.text, '(D) Buy\n(D) Buy\n(D) Buy\n');
+    expect(containerOf(tester).read(selectionProvider)?.entries, hasLength(3));
+    await tap(tester, find.text('Undo'));
+    expect(store.text, 'Buy\n(A) Buy\n(C) Buy\n');
+    expect(containerOf(tester).read(selectionProvider)?.entries, hasLength(3));
+  });
+
+  testWidgets('can be closed after every change', (tester) async {
+    await start(tester);
+    await changeSetting(tester, AppSettings.keepSelection, false);
+    await tap(tester, find.byTooltip('Priority'));
+    await tap(tester, find.widgetWithText(ChoiceChip, 'B'));
+    expect(store.text, startsWith('(B) Buy @shop\n'));
+    expect(selected(tester), isNull);
   });
 
   testWidgets('sets any priority to all tasks', (tester) async {
@@ -103,7 +148,6 @@ void main() {
     await tap(tester, find.text('Other'));
     await tap(tester, find.widgetWithText(ChoiceChip, 'F'));
     expect(store.text, startsWith('(F) Buy @shop\n(F) Read +home\n'));
-    expect(selected(tester), isNull);
   });
 
   testWidgets('changes projects and contexts', (tester) async {

@@ -346,6 +346,13 @@ abstract final class AppSettings {
     help: (texts) => texts.undoMessagesHelp,
   );
 
+  static final keepSelection = SwitchSetting(
+    'keep_selection',
+    true,
+    title: (texts) => texts.keepSelection,
+    help: (texts) => texts.keepSelectionHelp,
+  );
+
   static final completionEffect = ChoiceSetting(
     'completion_effect',
     CompletionEffectKind.calm,
@@ -587,6 +594,7 @@ abstract final class AppSettings {
     showFilterButton,
     rememberFilter,
     undoMessages,
+    keepSelection,
     completionEffect,
     adaptToWidth,
     calendarPeriod,

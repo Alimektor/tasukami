@@ -83,7 +83,9 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
 
   /// Reverts [action]. Tasks that were changed since then stay as they are, and
   /// there is a message about it.
-  Future<String?> undo(TaskAction action) async {
+  ///
+  /// [onUndone] is called before the list changes, but not after an error.
+  Future<String?> undo(TaskAction action, {void Function()? onUndone}) async {
     if (!_actions.remove(action)) return null;
     return _run((service) async {
       final isMoved = action.archiveChanges.isNotEmpty;
@@ -91,6 +93,7 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
         action,
         archive: isMoved ? await ref.read(archiveStoreProvider.future) : null,
       );
+      onUndone?.call();
     });
   }
 
@@ -157,14 +160,18 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
   );
 
   /// Changes all [entries] in the same way, as one action.
+  ///
+  /// [onChanged] gets new entries by old ones. It is called before the list
+  /// changes, but not after an error.
   Future<String?> changeAll(
     Iterable<TaskEntry> entries,
-    TaskItem Function(TaskItem task) change,
-  ) => _run(
-    (service) => service.updateAll({
-      for (final entry in entries) entry: change(entry.task),
-    }),
-  );
+    TaskItem Function(TaskItem task) change, {
+    void Function(Map<TaskEntry, TaskEntry> changed)? onChanged,
+  }) => _run((service) async {
+    final tasks = {for (final entry in entries) entry: change(entry.task)};
+    final changed = await service.updateAll(tasks);
+    onChanged?.call(Map.fromIterables(tasks.keys, changed));
+  });
 
   Future<String?> removeAll(Iterable<TaskEntry> entries) =>
       _run((service) => service.removeAll(entries));
