@@ -220,20 +220,21 @@ class TaskActions {
 
   bool get _hasUndo => _ref.read(settingsProvider).of(AppSettings.undoMessages);
 
-  Future<String?> _add(String line) =>
-      _save(line, () => _tasks.add(line), _texts.taskAdded);
+  Future<String?> _add(List<String> lines) =>
+      _save(lines, () => _tasks.addAll(lines), _texts.tasksAdded(lines.length));
 
   Future<String?> _edit(TaskEntry entry, String line) =>
-      _save(line, () => _tasks.edit(entry, line), _texts.taskChanged);
+      _save([line], () => _tasks.edit(entry, line), _texts.taskChanged);
 
   /// The first task with time is a good moment to ask about notifications.
   Future<String?> _save(
-    String line,
+    List<String> lines,
     Future<String?> Function() change,
     String message,
   ) async {
     final error = await _change(change, message);
-    if (error == null && TaskItem.parse(line).time != null) {
+    if (error == null &&
+        lines.any((line) => TaskItem.parse(line).time != null)) {
       unawaited(_ref.read(remindersProvider.notifier).ask());
     }
     return error;
@@ -350,11 +351,16 @@ class TaskActions {
     final template = TaskItem.parse(due == null ? '' : 'due:$due');
     switch (_ref.read(settingsProvider).of(AppSettings.addTasksWith)) {
       case AddTasksWith.quickPanel:
-        _showSheet((context) => QuickPanel(template: template, onSave: _add));
+        _showSheet(
+          (context) => QuickPanel(
+            template: template,
+            onSave: (text) => _add(linesOf(text)),
+          ),
+        );
       case AddTasksWith.taskForm:
         _showSheet(
           (context) =>
-              TaskForm(template: template, onSave: (task) => _add('$task')),
+              TaskForm(template: template, onSave: (task) => _add(['$task'])),
           hasHandle: true,
         );
     }

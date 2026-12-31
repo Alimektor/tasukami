@@ -10,12 +10,14 @@ import 'package:tasukami_core/tasukami_core.dart';
 enum _Part { due, priority, start, repeat, estimate }
 
 /// One field with a task in the TODO.txt format, and buttons that change it.
+///
+/// Every line is a new task. Then buttons change all of them.
 class QuickPanel extends ConsumerStatefulWidget {
   /// The line to change, or `null` to add tasks.
   final String? line;
 
-  /// Saves the line. Returns an error message, or `null`.
-  final Future<String?> Function(String line) onSave;
+  /// Saves the text. Returns an error message, or `null`.
+  final Future<String?> Function(String text) onSave;
 
   /// What a new task has from the beginning.
   final TaskItem? template;
@@ -35,6 +37,12 @@ class _QuickPanelState extends ConsumerState<QuickPanel> {
   _Part? _part;
   String? _error;
   bool _isBusy = false;
+  bool _wasList = false;
+
+  List<String> get _lines => linesOf(_line.text);
+
+  /// Whether there are several new tasks.
+  bool get _isList => widget.line == null && _lines.length > 1;
 
   /// The text is typed before the fields.
   TextEditingValue get _newLine {
@@ -72,6 +80,7 @@ class _QuickPanelState extends ConsumerState<QuickPanel> {
       _error = error;
       if (error != null) return;
       _part = null;
+      _wasList = false;
       _line.value = _newLine;
     });
     _focus.requestFocus();
@@ -80,7 +89,30 @@ class _QuickPanelState extends ConsumerState<QuickPanel> {
   void _onChanged(String text) {
     final replaced = replaceDateWord(text, _line.selection.baseOffset);
     if (replaced != null) _setText(replaced.text, replaced.cursor);
+    final isList = _isList;
+    if (isList && !_wasList) _applyTemplate();
+    _wasList = isList;
     setState(() => _error = null);
+  }
+
+  /// Gives the due date of the template to all pasted tasks. Until now it was
+  /// only at the end of the text.
+  void _applyTemplate() {
+    final due = widget.template?.due?.date;
+    if (due == null) return;
+    final fields = ' ${widget.template}';
+    var text = _line.text;
+    if (text.endsWith(fields)) {
+      text = text.substring(0, text.length - fields.length);
+    }
+    final lines = [
+      for (final line in linesOf(text))
+        if (TaskItem.parse(line) case final task when task.due == null)
+          '${task.withDue(due)}'
+        else
+          line,
+    ].join('\n');
+    _setText(lines, lines.length);
   }
 
   void _setText(String text, int cursor) => _line.value = TextEditingValue(
@@ -89,7 +121,9 @@ class _QuickPanelState extends ConsumerState<QuickPanel> {
   );
 
   void _change(TaskItem Function(TaskItem task) change) => setState(() {
-    final text = '${change(TaskItem.parse(_line.text))}';
+    final tasks = _isList ? _lines : [_line.text];
+    final text = [for (final line in tasks) '${change(TaskItem.parse(line))}']
+        .join('\n');
     _setText(text, text.length);
     _error = null;
     _focus.requestFocus();
@@ -100,7 +134,7 @@ class _QuickPanelState extends ConsumerState<QuickPanel> {
     final text = _line.text;
     final offset = _line.selection.baseOffset;
     final cursor = offset < 0 ? text.length : offset;
-    final needsSpace = cursor > 0 && text[cursor - 1] != ' ';
+    final needsSpace = cursor > 0 && text[cursor - 1].trim().isNotEmpty;
     final word = needsSpace ? ' $sign' : sign;
     _setText(text.replaceRange(cursor, cursor, word), cursor + word.length);
     _part = null;
@@ -119,7 +153,9 @@ class _QuickPanelState extends ConsumerState<QuickPanel> {
   @override
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
-    final task = TaskItem.parse(_line.text);
+    final lines = _lines;
+    final isList = _isList;
+    final task = TaskItem.parse(isList ? lines.first : _line.text);
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
@@ -190,7 +226,13 @@ class _QuickPanelState extends ConsumerState<QuickPanel> {
                 const SizedBox(width: 8),
                 FilledButton(
                   onPressed: _isBusy ? null : _save,
-                  child: Text(widget.line == null ? texts.add : texts.save),
+                  child: Text(
+                    widget.line != null
+                        ? texts.save
+                        : isList
+                        ? texts.addSeveral(lines.length)
+                        : texts.add,
+                  ),
                 ),
               ],
             ),

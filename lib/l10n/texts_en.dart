@@ -31,6 +31,11 @@ class TextsEn extends Texts {
   String get add => 'Add';
 
   @override
+  String addSeveral(int count) {
+    return 'Add $count';
+  }
+
+  @override
   String get skip => 'Skip';
 
   @override
@@ -573,7 +578,15 @@ class TextsEn extends Texts {
   String get completionNone => 'None';
 
   @override
-  String get taskAdded => 'Task added';
+  String tasksAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks added',
+      one: 'Task added',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get taskCompleted => 'Task completed';

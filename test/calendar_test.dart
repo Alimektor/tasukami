@@ -173,6 +173,24 @@ void main() {
     expect(find.text('20'), findsOneWidget);
   });
 
+  testWidgets('pasted tasks are for the chosen day', (tester) async {
+    final store = await openCalendar(tester);
+    final tomorrow = today.addDays(1);
+    containerOf(tester).read(calendarDayProvider.notifier).choose(tomorrow);
+    await tester.pumpAndSettle();
+    await tap(tester, find.byTooltip('New task'));
+    await tester.enterText(
+      find.byKey(const ValueKey('quick panel')),
+      'Milk\nBread due:2099-01-01\nTea due:$tomorrow',
+    );
+    await tester.pumpAndSettle();
+    await tap(tester, find.widgetWithText(FilledButton, 'Add 3'));
+    expect(
+      store.text,
+      endsWith('Milk due:$tomorrow\nBread due:2099-01-01\nTea due:$tomorrow\n'),
+    );
+  });
+
   testWidgets('has the same functions as the list', (tester) async {
     final store = await openCalendar(tester);
     final tomorrow = today.addDays(1);

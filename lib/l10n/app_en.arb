@@ -7,6 +7,14 @@
   "settings": "Settings",
   "tryAgain": "Try again",
   "add": "Add",
+  "addSeveral": "Add {count}",
+  "@addSeveral": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "skip": "Skip",
   "remove": "Remove",
   "back": "Back",
@@ -298,7 +306,14 @@
   "completionCalm": "Calm",
   "completionCelebration": "Celebration",
   "completionNone": "None",
-  "taskAdded": "Task added",
+  "tasksAdded": "{count, plural, =1{Task added} other{{count} tasks added}}",
+  "@tasksAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "taskCompleted": "Task completed",
   "taskReturned": "Task returned",
   "taskChanged": "Task changed",

@@ -61,6 +61,47 @@ void main() {
     }
   });
 
+  testWidgets('adds every line as a task', (tester) async {
+    final store = await open(tester, 'Old\n');
+    final tomorrow = TaskDate(DateTime.now()).addDays(1);
+    await tester.tap(find.byTooltip('New task'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      panel,
+      '(A) Milk @shop\r\n\n  Bread due:tomorrow \n',
+    );
+    await tester.pumpAndSettle();
+    await tap(tester, find.byTooltip('Estimate'));
+    await tap(tester, find.widgetWithText(ChoiceChip, '5 min'));
+    expect(store.text, 'Old\n');
+    await tap(tester, find.text('Add 2'));
+    expect(
+      store.text,
+      'Old\n(A) Milk @shop est:0:05\nBread due:$tomorrow est:0:05\n',
+    );
+    expect(tester.widget<TextField>(panel).controller!.text, isEmpty);
+    expect(find.text('2 tasks added'), findsOneWidget);
+    await tester.tapAt(const Offset(200, 50)); // Closes the panel.
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Undo'));
+    expect(store.text, 'Old\n');
+  });
+
+  testWidgets('adds nothing if one line is wrong', (tester) async {
+    final store = await open(tester, 'Old\n');
+    await tester.tap(find.byTooltip('New task'));
+    await tester.pumpAndSettle();
+    await tester.enterText(panel, 'Milk\nBread due:someday');
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Add 2'));
+    expect(store.text, 'Old\n');
+    expect(find.textContaining('"someday" is not a date'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(panel).controller!.text,
+      'Milk\nBread due:someday',
+    );
+  });
+
   testWidgets('keeps the text of a rejected task', (tester) async {
     final store = await open(tester);
     await add(tester, '<<<<<<< x');

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:tasukami_core/tasukami_core.dart';
 
 /// Changes of a task made with separate controls.
@@ -72,6 +74,12 @@ extension TaskEdit on TaskItem {
     return task;
   }
 }
+
+/// Tasks in [text], one in a line. Empty lines are not tasks.
+List<String> linesOf(String text) => [
+  for (final line in const LineSplitter().convert(text))
+    if (line.trim() case final line when line.isNotEmpty) line,
+];
 
 /// Replaces a word that has just been typed in `due:` or `t:` with a date.
 ///

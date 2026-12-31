@@ -132,6 +132,12 @@ abstract class Texts {
   /// **'Add'**
   String get add;
 
+  /// No description provided for @addSeveral.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {count}'**
+  String addSeveral(int count);
+
   /// No description provided for @skip.
   ///
   /// In en, this message translates to:
@@ -1116,11 +1122,11 @@ abstract class Texts {
   /// **'None'**
   String get completionNone;
 
-  /// No description provided for @taskAdded.
+  /// No description provided for @tasksAdded.
   ///
   /// In en, this message translates to:
-  /// **'Task added'**
-  String get taskAdded;
+  /// **'{count, plural, =1{Task added} other{{count} tasks added}}'**
+  String tasksAdded(int count);
 
   /// No description provided for @taskCompleted.
   ///

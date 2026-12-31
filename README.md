@@ -14,6 +14,8 @@ Saved filters are shared with `tasu` on desktop: they are in the `[filters]` tab
 
 ## Several Tasks
 
+Paste a list into the panel for new tasks: every line in the TODO.txt format becomes a task. Buttons of the panel then change all of them.
+
 Hold a task to select it, then tap others. On a computer, use `Ctrl` and a click, or `Shift` and a click for a range. Selected tasks can be completed and deleted, and their date, time, priority, estimate, projects and contexts can be changed at once, with one **Undo**.
 
 Tasks stay selected after a change. **Settings → Tasks → Advanced → Keep Selection** turns this off.

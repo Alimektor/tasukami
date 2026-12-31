@@ -51,6 +51,7 @@ Cozy, soft and calm. Cats are an accent, not a background.
 ## Tasks
 
 - New tasks are added with the round button, in the quick panel or the form.
+  Every line in the panel is a task, and the button shows how many: "Add 3".
 - A choice of a due date opens the choice of time. Its button is "Skip", not
   "Cancel", because the date is set anyway.
 - A task has two layouts: compact (one or two rows of details) and detailed

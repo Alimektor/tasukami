@@ -147,9 +147,12 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
     return null;
   }
 
-  /// Adds a task from a [line] in the TODO.txt format.
-  Future<String?> add(String line) =>
-      _run((service) => service.add(TaskItem.parse(resolveDates(line))));
+  /// Adds tasks from [lines] in the TODO.txt format: either all or none.
+  Future<String?> addAll(Iterable<String> lines) => _run(
+    (service) => service.addAll([
+      for (final line in lines) TaskItem.parse(resolveDates(line)),
+    ]),
+  );
 
   /// Replaces the task of [entry] with the one from [line].
   Future<String?> edit(TaskEntry entry, String line) => _run(
