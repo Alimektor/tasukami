@@ -44,6 +44,7 @@ Cozy, soft and calm. Cats are an accent, not a background.
 - The filter field is as wide as the list. Buttons are above it, in one line
   with the number of tasks.
 - A long tap starts selecting tasks. Then actions replace the search field.
+  Eight buttons are narrower on a phone, so that the number always fits.
 - Settings are described in `lib/settings/app_settings.dart`, and menus in
   `lib/settings/settings_menu.dart`. Rare ones go to `advanced`.
 

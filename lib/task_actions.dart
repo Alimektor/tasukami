@@ -153,6 +153,10 @@ class TaskActions {
     (onChange) => PriorityChoices(task: TaskItem.parse(''), onChange: onChange),
   );
 
+  void changeSelectedEstimates() => _chooseForSelected(
+    (onChange) => EstimateChoices(task: TaskItem.parse(''), onChange: onChange),
+  );
+
   void _chooseForSelected(Widget Function(ChangeTask onChange) build) {
     final entries = _selected;
     _showSheet(

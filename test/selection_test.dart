@@ -64,6 +64,7 @@ void main() {
     final number = tester.renderObject<RenderParagraph>(find.text('25'));
     expect(number.didExceedMaxLines, isFalse);
     expect(number.size.width, greaterThanOrEqualTo(32));
+    expect(find.byTooltip('Delete').hitTestable(), findsOneWidget);
   });
 
   testWidgets('a right click opens the menu', (tester) async {
@@ -79,6 +80,7 @@ void main() {
     final today = TaskDate(DateTime.now());
     for (final (tooltip, choice, expected) in [
       ('Due date', 'Today', 'Buy @shop due:$today\nRead +home due:$today\n'),
+      ('Estimate', '30 min', 'Buy @shop est:0:30\nRead +home est:0:30\n'),
       ('Priority', 'B', '(B) Buy @shop\n(B) Read +home\n'),
       ('Delete', null, 'Call +home\nx Done\n'),
       ('Complete', null, 'x $today Buy @shop\nx $today Read +home\n'),

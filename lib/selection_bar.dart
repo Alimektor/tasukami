@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
@@ -6,8 +8,27 @@ import 'package:tasukami/shortcuts.dart';
 import 'package:tasukami/task_actions.dart';
 
 /// Is shown instead of the search field while tasks are being selected.
-class SelectionBar extends ConsumerWidget {
+class SelectionBar extends StatelessWidget {
+  static const _buttons = 8;
+
+  /// The space that the number of tasks always has.
+  static const _numberWidth = 40.0;
+
   const SelectionBar({super.key});
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    // Buttons are narrower than usual, or there is no space for the number on a
+    // phone.
+    builder: (context, box) =>
+        _Bar(buttonWidth: min(40, (box.maxWidth - _numberWidth) / _buttons)),
+  );
+}
+
+class _Bar extends ConsumerWidget {
+  final double buttonWidth;
+
+  const _Bar({required this.buttonWidth});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -24,9 +45,8 @@ class SelectionBar extends ConsumerWidget {
     }) => IconButton(
       tooltip: tooltip,
       onPressed: needsTasks && count == 0 ? null : action,
-      // Narrower than usual, or there is no space for the number on a phone.
       style: IconButton.styleFrom(
-        minimumSize: const Size(40, 48),
+        minimumSize: Size(buttonWidth, 48),
         padding: EdgeInsets.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
@@ -69,6 +89,11 @@ class SelectionBar extends ConsumerWidget {
             Icons.flag_outlined,
             texts.priority,
             actions.changeSelectedPriorities,
+          ),
+          button(
+            Icons.timer_outlined,
+            texts.estimate,
+            actions.changeSelectedEstimates,
           ),
           button(
             Icons.folder_outlined,
