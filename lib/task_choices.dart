@@ -342,6 +342,7 @@ class EstimateChoices extends StatelessWidget {
     final texts = Texts.of(context);
     final current = task.est?.duration;
     const usual = [
+      Duration(minutes: 5),
       Duration(minutes: 15),
       Duration(minutes: 30),
       Duration(hours: 1),

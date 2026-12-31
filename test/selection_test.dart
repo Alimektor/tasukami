@@ -82,6 +82,7 @@ void main() {
     for (final (tooltip, choice, expected) in [
       ('Due date', 'Today', 'Buy @shop due:$today\nRead +home due:$today\n'),
       ('Estimate', '30 min', 'Buy @shop est:0:30\nRead +home est:0:30\n'),
+      ('Estimate', '5 min', 'Buy @shop est:0:05\nRead +home est:0:05\n'),
       ('Priority', 'B', '(B) Buy @shop\n(B) Read +home\n'),
       ('Delete', null, 'Call +home\nx Done\n'),
       ('Complete', null, 'x $today Buy @shop\nx $today Read +home\n'),
