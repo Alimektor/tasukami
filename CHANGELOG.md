@@ -1,5 +1,11 @@
 # Changelog #
 
+## 0.1.2 ##
+
+- A list with thousands of tasks is much faster, for example when a task is completed: only visible sections are created.
+- **Time** and **Estimate** can be changed for several selected tasks at once.
+- Tasks stay selected after their date, time, priority, estimate, projects or contexts are changed, also after **Undo**. **Settings** → **Tasks** → **Advanced** → **Keep Selection** turns this off.
+
 ## 0.1.1 ##
 
 - Any priority from A to Z can be chosen for a task.

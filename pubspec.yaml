@@ -1,7 +1,7 @@
 name: tasukami
 description: "A TODO.txt-compliant task manager with a plugin system for extending functionality."
 publish_to: "none"
-version: 0.1.1+2
+version: 0.1.2+3
 
 environment:
   sdk: ^3.14.0
