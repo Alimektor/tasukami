@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/cat.dart';
 import 'package:tasukami/day_plan_page.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
@@ -78,5 +79,25 @@ void main() {
   testWidgets('has a message without tasks', (tester) async {
     await open(tester, 'Later due:$tomorrow\n');
     expect(find.text('Nothing to plan'), findsOneWidget);
+  });
+
+  testWidgets('makes the cat worried if today does not fit', (tester) async {
+    CatMood mood() => tester.widget<Cat>(find.byType(Cat).first).mood;
+    final busy = find.textContaining('too much for today');
+    await openApp(
+      tester,
+      tasks: 'A due:$today est:4h\nB\nC due:$tomorrow\n',
+      shared: MemoryTaskStore(shared),
+    );
+    expect(mood(), CatMood.awake, reason: 'exactly the rate fits');
+    expect(busy, findsNothing);
+
+    await openApp(
+      tester,
+      tasks: 'A due:$today est:4h\nB due:2020-01-01\n',
+      shared: MemoryTaskStore(shared),
+    );
+    expect(mood(), CatMood.worried);
+    expect(busy, findsOneWidget);
   });
 }

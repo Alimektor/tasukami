@@ -25,6 +25,23 @@ extension TodayTasks on Iterable<TaskEntry> {
     });
   }
 
+  /// Whether overdue tasks and the ones due today need more time than [rate].
+  /// Tasks without "est:" take [estimate].
+  bool isTodayTooBusy({
+    required Duration rate,
+    required Duration estimate,
+    DateTime? now,
+  }) {
+    final today = TaskDate(now ?? DateTime.now());
+    return pending
+            .where((entry) {
+              final due = entry.task.due?.date;
+              return due != null && today.daysUntil(due) <= 0;
+            })
+            .time(estimate) >
+        rate;
+  }
+
   /// Time for all tasks. The ones without "est:" take [estimate].
   Duration time(Duration estimate) => fold(
     Duration.zero,

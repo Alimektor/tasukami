@@ -1266,6 +1266,12 @@ abstract class Texts {
   /// **'Priority {name}'**
   String priorityName(String name);
 
+  /// No description provided for @todayTooBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'too much for today'**
+  String get todayTooBusy;
+
   /// No description provided for @moveToToday.
   ///
   /// In en, this message translates to:

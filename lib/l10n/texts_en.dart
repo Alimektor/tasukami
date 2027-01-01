@@ -662,6 +662,9 @@ class TextsEn extends Texts {
   }
 
   @override
+  String get todayTooBusy => 'too much for today';
+
+  @override
   String get moveToToday => 'Move to today';
 
   @override

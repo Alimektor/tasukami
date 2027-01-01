@@ -25,6 +25,7 @@ import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/shortcuts.dart';
 import 'package:tasukami/side_menu.dart';
 import 'package:tasukami/sort_button.dart';
+import 'package:tasukami/stats/shared_stats.dart';
 import 'package:tasukami/sync_notifier.dart';
 import 'package:tasukami/sync_services.dart';
 import 'package:tasukami/sync_setup_page.dart';
@@ -328,6 +329,10 @@ class _Header extends ConsumerWidget {
     final texts = Texts.of(context);
     final left = entries.pending.length;
     final isTodayDone = left > 0 && entries.isTodayDone();
+    final isTooBusy = entries.isTodayTooBusy(
+      rate: ref.watch(statsTimeProvider(AppSettings.taskRate)),
+      estimate: ref.watch(statsTimeProvider(AppSettings.defaultEstimate)),
+    );
     final count = texts.tasksDone(entries.length - left, entries.length);
     // With a filter, it is more important how many tasks it shows.
     final found = ref.watch(conditionProvider) == null
@@ -338,6 +343,7 @@ class _Header extends ConsumerWidget {
       _ when entries.isEmpty => ('Tasukami', null),
       0 => (texts.allDone, count),
       _ when isTodayDone => (texts.allDoneToday, count),
+      _ when isTooBusy => (count, texts.todayTooBusy),
       _ => (count, null),
     };
     final hasMenu = hasButtons && !isWideWindow(context, ref);
@@ -353,6 +359,7 @@ class _Header extends ConsumerWidget {
             mood: switch (left) {
               _ when entries.isEmpty => CatMood.asleep,
               _ when left == 0 || isTodayDone => CatMood.happy,
+              _ when isTooBusy => CatMood.worried,
               _ => CatMood.awake,
             },
           ),

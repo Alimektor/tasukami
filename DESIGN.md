@@ -86,7 +86,8 @@ Cozy, soft and calm. Cats are an accent, not a background.
 - Where not: edit form, dialogs, confirmations.
 - Style: flat, drawn in code by `Cat`, one color plus lines.
 - The mood has a meaning: awake (there are tasks), happy (all are done, or
-  all for today), asleep (no tasks), worried (an error).
+  all for today), asleep (no tasks), worried (an error, or overdue tasks and
+  the ones for today take more time than Task Rate).
 
 ## First start
 

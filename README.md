@@ -34,6 +34,8 @@ Tasks stay selected after a change. **Settings → Tasks → Advanced → Keep S
 
 The button at the bottom changes `due:` of chosen tasks to today, with one **Undo**. Other tasks stay as they are.
 
+If overdue tasks and tasks for today do not fit, the cat above the list is worried, and the text next to it says so.
+
 ## Settings
 
 The look, gestures, reminders and other settings of the screens belong only to this application. Paths to files, saved filters and synchronization are in `config.toml`, so `tasu` uses them too. Comments and other settings there are kept.
