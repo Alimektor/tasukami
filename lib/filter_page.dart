@@ -166,7 +166,7 @@ class _FilterPageState extends ConsumerState<FilterPage> {
         {
           for (final priority in Priority.values)
             if (priority != Priority.noPriority &&
-                (priority.index <= Priority.D.index ||
+                (priority.isImportant ||
                     entries.any((entry) => entry.task.priority == priority)))
               '(${priority.code})': priority.code,
         },

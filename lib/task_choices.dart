@@ -184,9 +184,6 @@ class PriorityChoices extends StatelessWidget {
     required this.onChange,
   });
 
-  /// Priorities with their own colors.
-  static const _usual = [Priority.A, Priority.B, Priority.C, Priority.D];
-
   void _set(Priority priority) =>
       onChange((task) => task.copyWith(priority: priority));
 
@@ -196,7 +193,7 @@ class PriorityChoices extends StatelessWidget {
       builder: (context) => _PriorityDialog(
         priorities: [
           for (final priority in Priority.values)
-            if (priority != Priority.noPriority && !_usual.contains(priority))
+            if (priority != Priority.noPriority && !priority.isImportant)
               priority,
         ],
         current: task.priority,
@@ -209,7 +206,7 @@ class PriorityChoices extends StatelessWidget {
   Widget build(BuildContext context) {
     final texts = Texts.of(context);
     final current = task.priority;
-    final isOther = current != Priority.noPriority && !_usual.contains(current);
+    final isOther = current != Priority.noPriority && !current.isImportant;
     return _Chips([
       ChoiceChip(
         showCheckmark: false,
@@ -217,7 +214,9 @@ class PriorityChoices extends StatelessWidget {
         selected: current == Priority.noPriority,
         onSelected: (_) => _set(Priority.noPriority),
       ),
-      for (final priority in _usual)
+      for (final priority in Priority.values.where(
+        (priority) => priority.isImportant,
+      ))
         _PriorityChip(
           priority,
           isSelected: priority == current,
