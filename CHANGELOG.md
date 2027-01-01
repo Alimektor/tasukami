@@ -1,5 +1,10 @@
 # Changelog #
 
+## 0.1.4 ##
+
+- Time can be typed in the 12-hour format: `time:6pm` and `time:6:30pm` become `time:18:00` and `time:18:30`.
+- Wrong time in a typed task, such as `time:25:00`, is an error now, as a wrong date.
+
 ## 0.1.3 ##
 
 - Several tasks can be added at once in **Quick Panel**: every line is a task, for example in a pasted list. One **Undo** removes all of them.
