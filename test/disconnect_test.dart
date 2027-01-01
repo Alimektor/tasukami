@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:tasukami/local_repository.dart';
 import 'package:tasukami/sync_notifier.dart';
+import 'package:tasukami/sync_services.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami/task_store_provider.dart';
 import 'package:tasukami_core/tasukami_core.dart';

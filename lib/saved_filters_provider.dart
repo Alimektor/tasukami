@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/error_message.dart';
-import 'package:tasukami/sync_notifier.dart';
+import 'package:tasukami/task_events.dart';
 import 'package:tasukami/task_store_provider.dart';
 import 'package:tasukami_core/tasukami_core_io.dart';
 
@@ -85,7 +85,7 @@ class SavedFiltersNotifier extends AsyncNotifier<List<SavedFilter>> {
       _run((saved) async {
         await action(saved);
         if (saved.isShared && ref.mounted) {
-          ref.read(syncProvider.notifier).onChanged();
+          ref.read(taskEventsProvider).onChanged?.call();
         }
       });
 

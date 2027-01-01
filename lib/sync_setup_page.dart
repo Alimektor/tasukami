@@ -5,6 +5,7 @@ import 'package:tasukami/error_message.dart';
 import 'package:tasukami/git_access_fields.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/sync_notifier.dart';
+import 'package:tasukami/sync_services.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami_git/tasukami_git.dart';
 

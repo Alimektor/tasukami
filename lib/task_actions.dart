@@ -18,6 +18,7 @@ import 'package:tasukami/selection.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/sync_notifier.dart';
+import 'package:tasukami/sync_services.dart';
 import 'package:tasukami/sync_setup_page.dart';
 import 'package:tasukami/tag_filter.dart';
 import 'package:tasukami/tags_sheet.dart';

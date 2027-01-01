@@ -1,10 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/error_message.dart';
 import 'package:tasukami/examples.dart';
-import 'package:tasukami/held_tasks.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
-import 'package:tasukami/sync_notifier.dart';
+import 'package:tasukami/task_events.dart';
 import 'package:tasukami/task_store_provider.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
@@ -74,7 +73,7 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
     if (_isArchivingOld && action.archiveChanges.isNotEmpty) return;
     _actions.add(action);
     if (_actions.length > _maxActions) _actions.removeAt(0);
-    ref.read(syncProvider.notifier).onChanged();
+    ref.read(taskEventsProvider).onChanged?.call();
   }
 
   /// The last change, which can be given to [undo].
@@ -243,9 +242,8 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
     final old = entries.toList();
     final completed = await service.completeAll(old);
     if (!_hasEffect || !ref.mounted) return;
-    ref
-        .read(heldTasksProvider.notifier)
-        .hold(Map.fromIterables(old, completed));
+    final changes = Map.fromIterables(old, completed);
+    ref.read(taskEventsProvider).onCompleted?.call(changes);
   }
 
   bool get _hasEffect =>
@@ -292,7 +290,7 @@ class TaskListNotifier extends AsyncNotifier<List<TaskEntry>> {
       rethrow;
     } finally {
       if (ref.mounted) {
-        if (!keepsHeld) ref.read(heldTasksProvider.notifier).release();
+        if (!keepsHeld) ref.read(taskEventsProvider).onUpdated?.call();
         state = AsyncData(_service.entries);
       }
     }

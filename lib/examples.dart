@@ -3,7 +3,7 @@ import 'dart:ui';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/settings_provider.dart';
-import 'package:tasukami/sync_notifier.dart';
+import 'package:tasukami/sync_services.dart';
 import 'package:tasukami/task_store_provider.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 

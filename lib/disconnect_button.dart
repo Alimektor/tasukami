@@ -4,6 +4,7 @@ import 'package:tasukami/error_message.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/local_repository.dart';
 import 'package:tasukami/sync_notifier.dart';
+import 'package:tasukami/sync_services.dart';
 import 'package:tasukami/task_store_provider.dart';
 
 /// Forgets the repository to connect another one, or deletes all tasks if there

@@ -13,7 +13,7 @@ import 'package:tasukami/main.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings/settings_menu.dart';
 import 'package:tasukami/settings_provider.dart';
-import 'package:tasukami/sync_notifier.dart';
+import 'package:tasukami/sync_services.dart';
 import 'package:tasukami/task_store_provider.dart';
 import 'package:tasukami/version.dart';
 import 'package:tasukami_git/tasukami_git.dart';

@@ -6,7 +6,7 @@ import 'package:tasukami/main.dart';
 import 'package:tasukami/reminders/notifications.dart';
 import 'package:tasukami/settings/setting.dart';
 import 'package:tasukami/settings_provider.dart';
-import 'package:tasukami/sync_notifier.dart';
+import 'package:tasukami/sync_services.dart';
 import 'package:tasukami/task_store_provider.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 

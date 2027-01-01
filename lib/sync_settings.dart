@@ -7,6 +7,7 @@ import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/last_commits.dart';
 import 'package:tasukami/share_settings_tile.dart';
 import 'package:tasukami/sync_notifier.dart';
+import 'package:tasukami/sync_services.dart';
 import 'package:tasukami/sync_setup_page.dart';
 
 /// Shows the state of synchronization and turns it on and off.

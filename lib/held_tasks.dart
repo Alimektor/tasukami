@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/settings_provider.dart';
+import 'package:tasukami/task_events.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 /// The list as it was before tasks were completed, so that they stay in their
@@ -28,6 +29,9 @@ class HeldTasksNotifier extends Notifier<HeldTasks?> {
   @override
   HeldTasks? build() {
     ref.onDispose(() => _timer?.cancel());
+    ref.read(taskEventsProvider)
+      ..onCompleted = hold
+      ..onUpdated = release;
     ref.listen(settingsProvider, (_, _) => release());
     ref.listen(currentFilterProvider, (_, _) => release());
     return null;
