@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasukami/error_message.dart';
+import 'package:tasukami/settings/app_settings.dart';
+import 'package:tasukami/settings/setting.dart';
+import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/task_events.dart';
 import 'package:tasukami/task_store_provider.dart';
 import 'package:tasukami_core/tasukami_core_io.dart';
@@ -75,10 +78,36 @@ class SavedFiltersNotifier extends AsyncNotifier<List<SavedFilter>> {
   Future<String?> remove(String name) => _change((saved) => saved.remove(name));
 
   /// Moves filters and other settings to the file for all devices.
+  ///
+  /// Settings of stats go there too if they were changed on this device, but
+  /// never replace shared ones.
   Future<String?> share(SharedSettings settings) => _change((saved) async {
     await settings.share();
+    if (await ref.read(sharedStoreProvider.future) case final store?) {
+      final shared = StatsSettings.parse(await store.read() ?? '');
+      final own = ref.read(settingsProvider);
+      Duration? valueOf(DurationSetting setting) =>
+          own.isChanged(setting) ? own.of(setting) : null;
+      await StatsSettings.save(
+        store,
+        rate: shared.rate == null ? valueOf(AppSettings.taskRate) : null,
+        estimate: shared.estimate == null
+            ? valueOf(AppSettings.defaultEstimate)
+            : null,
+      );
+    }
     await saved.refresh();
   });
+
+  /// Changes other settings in the file for all devices, if there is one.
+  Future<String?> changeShared(
+    Future<void> Function(TaskStore shared) change,
+  ) async {
+    if (await ref.read(sharedStoreProvider.future) case final store?) {
+      return _change((_) => change(store));
+    }
+    return null;
+  }
 
   /// Shared filters are sent as tasks are.
   Future<String?> _change(Future<void> Function(SavedFilters saved) action) =>

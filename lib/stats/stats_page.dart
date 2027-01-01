@@ -14,6 +14,7 @@ import 'package:tasukami/repetitions.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/stats/load_chart.dart';
+import 'package:tasukami/stats/shared_stats.dart';
 import 'package:tasukami/stats/stats.dart';
 import 'package:tasukami/stats/stats_provider.dart';
 import 'package:tasukami/task_list_provider.dart';
@@ -161,7 +162,7 @@ class StatsPage extends ConsumerWidget {
     final small = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    final estimate = ref.setting(AppSettings.defaultEstimate);
+    final estimate = ref.watch(statsTimeProvider(AppSettings.defaultEstimate));
     final hasRepetitions =
         ref.setting(AppSettings.countRepetitions) != RepetitionKind.none;
     return Card(
@@ -185,7 +186,10 @@ class StatsPage extends ConsumerWidget {
               const SizedBox(height: 8),
               Text(
                 texts.rateLine(
-                  durationLabel(texts, ref.setting(AppSettings.taskRate)),
+                  durationLabel(
+                    texts,
+                    ref.watch(statsTimeProvider(AppSettings.taskRate)),
+                  ),
                 ),
                 style: small,
               ),

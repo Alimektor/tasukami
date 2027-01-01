@@ -96,4 +96,34 @@ void main() {
       const Duration(hours: 2),
     );
   });
+
+  group('shared settings', () {
+    Future<void> enterRate(WidgetTester tester, String text) async {
+      await tap(tester, find.byIcon(Icons.settings_outlined));
+      await tap(tester, find.widgetWithText(ListTile, 'Stats'));
+      await tap(tester, find.text('Task Rate'));
+      await tester.enterText(find.byType(TextFormField), text);
+      await tap(tester, find.text('Save'));
+    }
+
+    testWidgets('have the rate for all devices', (tester) async {
+      final shared = MemoryTaskStore("[stats]\nrate = '5:00'\n");
+      await openApp(tester, tasks: 'A due:$today est:3h\n', shared: shared);
+      await tap(tester, find.byIcon(Icons.insert_chart_outlined));
+      expect(find.textContaining('5 h'), findsWidgets);
+
+      await enterRate(tester, '2h');
+      expect(shared.text, "[stats]\nrate = '2:00'\n");
+      expect(find.textContaining('2 h'), findsOneWidget);
+    });
+
+    testWidgets('are not changed if the file is wrong', (tester) async {
+      final shared = MemoryTaskStore('[stats\n');
+      await openApp(tester, tasks: 'A due:$today est:3h\n', shared: shared);
+      await enterRate(tester, '2h');
+      expect(shared.text, '[stats\n');
+      expect(find.textContaining('Invalid shared settings'), findsOneWidget);
+      expect(find.textContaining('16 h'), findsOneWidget);
+    });
+  });
 }

@@ -4,6 +4,7 @@ import 'package:tasukami/calendar_provider.dart';
 import 'package:tasukami/period.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
+import 'package:tasukami/stats/shared_stats.dart';
 import 'package:tasukami/stats/stats.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami_core/tasukami_core.dart';
@@ -37,8 +38,8 @@ final statsProvider = Provider.autoDispose<Stats>(
     entries: ref.watch(taskListProvider).value ?? const [],
     archive: ref.watch(archiveProvider).value ?? const [],
     options: (
-      rate: ref.watchSetting(AppSettings.taskRate),
-      estimate: ref.watchSetting(AppSettings.defaultEstimate),
+      rate: ref.watch(statsTimeProvider(AppSettings.taskRate)),
+      estimate: ref.watch(statsTimeProvider(AppSettings.defaultEstimate)),
       days: ref.watchSetting(AppSettings.countDays),
       repetitions: ref.watchSetting(AppSettings.countRepetitions),
       tasks: ref.watchSetting(AppSettings.workloadTasks),

@@ -1543,7 +1543,7 @@ class TextsEn extends Texts {
 
   @override
   String shareSettingsHelp(String file) {
-    return 'Settings are moved to $file next to tasks and synchronized with them. New filters will be shared too.';
+    return 'Settings are moved to $file next to tasks and synchronized with them. New filters, Task Rate and Default Estimate will be shared too.';
   }
 
   @override

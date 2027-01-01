@@ -2697,7 +2697,7 @@ abstract class Texts {
   /// No description provided for @shareSettingsHelp.
   ///
   /// In en, this message translates to:
-  /// **'Settings are moved to {file} next to tasks and synchronized with them. New filters will be shared too.'**
+  /// **'Settings are moved to {file} next to tasks and synchronized with them. New filters, Task Rate and Default Estimate will be shared too.'**
   String shareSettingsHelp(String file);
 
   /// No description provided for @settingsShared.

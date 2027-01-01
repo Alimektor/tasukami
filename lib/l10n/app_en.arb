@@ -779,7 +779,7 @@
     }
   },
   "shareSettingsQuestion": "Share settings with your devices?",
-  "shareSettingsHelp": "Settings are moved to {file} next to tasks and synchronized with them. New filters will be shared too.",
+  "shareSettingsHelp": "Settings are moved to {file} next to tasks and synchronized with them. New filters, Task Rate and Default Estimate will be shared too.",
   "@shareSettingsHelp": {
     "placeholders": {
       "file": {
