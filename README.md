@@ -107,4 +107,6 @@ The icon is drawn from the same cat as in the application: `tool/make_icons.sh`.
 
 ## License
 
+Copyright (C) 2025-2026 Alimektor
+
 [AGPL-3.0-or-later](LICENSE). Licenses of libraries are in **Settings → About → Licenses**.
