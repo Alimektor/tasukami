@@ -156,6 +156,45 @@ git push origin "refs/tags/${tag}" ||
     fail "the tag is not pushed: git push origin ${tag}"
 '''
 
+[tasks.release]
+description = "Build the signed APK and create a draft release on GitHub"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+
+fail() {
+    echo "release: ${1}" >&2
+    exit 1
+}
+
+command -v gh >/dev/null || fail "gh is not found, see https://cli.github.com"
+gh auth status >/dev/null 2>&1 || fail "run gh auth login first"
+
+version="$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)"
+tag="v${version}"
+apk="build/github/tasukami-${version}.apk"
+
+[[ -z "$(git status --porcelain)" ]] || fail "commit the changes first"
+git rev-parse --quiet --verify "refs/tags/${tag}" >/dev/null || fail "tag ${tag} is missing: run mise tag first"
+[[ "$(git rev-parse HEAD)" == "$(git rev-parse "refs/tags/${tag}^{commit}")" ]] ||
+    fail "HEAD must be at the tag ${tag}"
+git ls-remote --exit-code --tags origin "refs/tags/${tag}" >/dev/null ||
+    fail "push the tag first: git push origin ${tag}"
+if gh release view "${tag}" >/dev/null 2>&1; then
+    fail "release ${tag} already exists"
+fi
+
+mkdir -p build/github
+awk -v version="${version}" '/^## /{p = ($2 == version)} p && !/^## /' CHANGELOG.md > build/github/notes.md
+grep -q '[^[:space:]]' build/github/notes.md || fail "describe ${version} in CHANGELOG.md"
+
+mise run build github
+
+gh release create "${tag}" --draft --verify-tag --title "Tasukami ${version}" \
+    --notes-file build/github/notes.md "${apk}" "${apk}.sha256"
+echo "Draft of ${tag} is ready: check it on GitHub and publish."
+'''
+
 [tasks.clean]
 description = "Remove build results and caches of this project"
 run = '''

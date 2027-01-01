@@ -95,6 +95,13 @@ A release is signed with a key that is outside of the repository. Without it, `m
     mise run build github
     ```
 
+5. After the tag is pushed, create a draft release on GitHub with the APK, its checksum and the text of the version from `CHANGELOG.md`. It needs `gh` (`gh auth login` once). Check the draft and publish it on GitHub:
+
+    ```bash
+    mise tag
+    mise release
+    ```
+
 Android installs an update only if it has the same key, so never lose it.
 
 The first build also compiles Git libraries with memory pages of 16 KB by `tool/build_git_libraries.sh`: the ones in `git2dart_binaries` are for 4 KB. It needs NDK 28.2.13676358 and CMake from Android Studio.
