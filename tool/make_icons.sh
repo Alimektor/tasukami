@@ -21,3 +21,12 @@ replace() {
 replace "${ICON_DIR}/rounded.png" macos/Runner/Assets.xcassets/AppIcon.appiconset/*.png
 replace "${ICON_DIR}/square.png" ios/Runner/Assets.xcassets/AppIcon.appiconset/*.png
 replace "${ICON_DIR}/square.png" android/app/src/main/res/mipmap-*/ic_launcher.png
+
+# One file for Windows has all sizes.
+windows_images=()
+for size in 16 24 32 48 64 128 256; do
+    sips -z "${size}" "${size}" "${ICON_DIR}/rounded.png" \
+        --out "${ICON_DIR}/${size}.png" >/dev/null
+    windows_images+=("${ICON_DIR}/${size}.png")
+done
+dart run tool/make_ico.dart windows/runner/resources/app_icon.ico "${windows_images[@]}"
