@@ -10,7 +10,8 @@ val uploadStoreFile = providers.gradleProperty("tasukamiStoreFile").orNull
 
 android {
     namespace = "io.github.alimektor.tasukami"
-    compileSdk = flutter.compileSdkVersion
+    // Required by flutter_local_notifications. Flutter 3.50 has 36 by default.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
