@@ -28,6 +28,12 @@ Hold a task to select it, then tap others. On a computer, use `Ctrl` and a click
 
 Tasks stay selected after a change. **Settings → Tasks → Advanced → Keep Selection** turns this off.
 
+## Day Plan
+
+**Day Plan** in the side menu, and the calendar button next to **Move to today**, show overdue tasks, tasks for today and tasks without a date. Choose what to do today: the page shows how much time it takes by `est:` and whether it fits into **Task Rate** from the settings of **Stats**. Overdue tasks are chosen from the start.
+
+The button at the bottom changes `due:` of chosen tasks to today, with one **Undo**. Other tasks stay as they are.
+
 ## Settings
 
 The look, gestures, reminders and other settings of the screens belong only to this application. Paths to files, saved filters and synchronization are in `config.toml`, so `tasu` uses them too. Comments and other settings there are kept.

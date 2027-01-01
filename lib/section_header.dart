@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/date_label.dart';
+import 'package:tasukami/day_plan_page.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
@@ -95,13 +96,19 @@ class SectionHeader extends ConsumerWidget {
                     ),
                   ),
           ),
-          if (hasMove)
+          if (hasMove) ...[
+            IconButton(
+              tooltip: texts.dayPlan,
+              onPressed: () => DayPlanPage.open(context),
+              icon: const Icon(Icons.event_available_outlined),
+            ),
             TextButton(
               onPressed: () => ref
                   .read(taskActionsProvider)
                   .moveToToday(entries.dueBeforeToday()),
               child: Text(texts.moveToToday),
             ),
+          ],
           // With a filter, there can be other completed tasks.
           if (section.title.kind == TaskGroupKind.done)
             TextButton(

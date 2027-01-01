@@ -4,6 +4,7 @@ import 'package:tasukami/archive_page.dart';
 import 'package:tasukami/cat.dart';
 import 'package:tasukami/chosen_filter.dart';
 import 'package:tasukami/counted_filters.dart';
+import 'package:tasukami/day_plan_page.dart';
 import 'package:tasukami/draggable_sliver.dart';
 import 'package:tasukami/filter_provider.dart';
 import 'package:tasukami/l10n/texts.dart';
@@ -245,6 +246,18 @@ class SideMenu extends ConsumerWidget {
                 children: [
                   const Divider(),
                   const SyncRow(),
+                  ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.event_available_outlined),
+                    title: Text(
+                      texts.dayPlan,
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
+                    onTap: () {
+                      onChosen();
+                      DayPlanPage.open(context);
+                    },
+                  ),
                   ListTile(
                     dense: true,
                     leading: const Icon(Icons.inventory_2_outlined),

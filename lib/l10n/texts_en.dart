@@ -676,6 +676,42 @@ class TextsEn extends Texts {
   }
 
   @override
+  String get dayPlan => 'Day Plan';
+
+  @override
+  String get nothingToPlan => 'Nothing to plan';
+
+  @override
+  String get chooseAllOverdue => 'Choose all overdue tasks';
+
+  @override
+  String plannedTime(String load, String rate) {
+    return 'Planned $load of $rate';
+  }
+
+  @override
+  String timeLeft(String time) {
+    return '$time left';
+  }
+
+  @override
+  String timeOver(String time) {
+    return '$time does not fit';
+  }
+
+  @override
+  String moveTasksToToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Move $count tasks to today',
+      one: 'Move 1 task to today',
+      zero: 'No tasks to move',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get sort => 'Sort';
 
   @override

@@ -1278,6 +1278,48 @@ abstract class Texts {
   /// **'{count, plural, =1{1 task moved to today} other{{count} tasks moved to today}}'**
   String tasksMoved(int count);
 
+  /// No description provided for @dayPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Day Plan'**
+  String get dayPlan;
+
+  /// No description provided for @nothingToPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to plan'**
+  String get nothingToPlan;
+
+  /// No description provided for @chooseAllOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose all overdue tasks'**
+  String get chooseAllOverdue;
+
+  /// No description provided for @plannedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned {load} of {rate}'**
+  String plannedTime(String load, String rate);
+
+  /// No description provided for @timeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} left'**
+  String timeLeft(String time);
+
+  /// No description provided for @timeOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} does not fit'**
+  String timeOver(String time);
+
+  /// No description provided for @moveTasksToToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No tasks to move} =1{Move 1 task to today} other{Move {count} tasks to today}}'**
+  String moveTasksToToday(int count);
+
   /// No description provided for @sort.
   ///
   /// In en, this message translates to:

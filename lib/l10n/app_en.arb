@@ -353,6 +353,44 @@
       }
     }
   },
+  "dayPlan": "Day Plan",
+  "nothingToPlan": "Nothing to plan",
+  "chooseAllOverdue": "Choose all overdue tasks",
+  "plannedTime": "Planned {load} of {rate}",
+  "@plannedTime": {
+    "placeholders": {
+      "load": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "timeLeft": "{time} left",
+  "@timeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timeOver": "{time} does not fit",
+  "@timeOver": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "moveTasksToToday": "{count, plural, =0{No tasks to move} =1{Move 1 task to today} other{Move {count} tasks to today}}",
+  "@moveTasksToToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "sort": "Sort",
   "sortDue": "Due Date",
   "sortTime": "Time",

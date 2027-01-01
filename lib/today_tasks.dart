@@ -24,4 +24,10 @@ extension TodayTasks on Iterable<TaskEntry> {
       return due != null && today.daysUntil(due) < 0;
     });
   }
+
+  /// Time for all tasks. The ones without "est:" take [estimate].
+  Duration time(Duration estimate) => fold(
+    Duration.zero,
+    (sum, entry) => sum + (entry.task.est?.duration ?? estimate),
+  );
 }
