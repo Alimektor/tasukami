@@ -143,7 +143,7 @@ void main() {
     Process.runSync('git', ['clone', '--quiet', remote, other]);
     final theirs = File(p.join(other, 'tasukami.toml'));
     theirs.writeAsStringSync(
-      "${theirs.readAsStringSync()}Home = '@home'\n[stats]\nrate = 1\n",
+      "${theirs.readAsStringSync()}Home = '@home'\n[future]\na = 1\n",
     );
     for (final arguments in [
       ['add', '.'],
@@ -168,6 +168,6 @@ void main() {
       container.read(savedFiltersProvider).value!.map((filter) => filter.name),
       ['Work', 'Home'],
     );
-    await waitFor(tester, find.textContaining('"stats"'));
+    await waitFor(tester, find.textContaining('"future"'));
   }, skip: Platform.isWindows);
 }
