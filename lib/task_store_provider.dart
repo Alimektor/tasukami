@@ -82,11 +82,9 @@ String todoPathOf(Map<String, String> environment) {
 ///
 /// Without "done_file" in the config, this is DONE.txt next to [todo], or
 /// done.txt for todo.txt, as in `tasu`.
-String donePathOf(Map<String, String> environment, String todo) {
-  final name = p.basename(todo) == 'todo.txt' ? 'done.txt' : 'DONE.txt';
-  return TasukamiConfig.load(environment).doneFile ??
-      p.join(p.dirname(todo), name);
-}
+String donePathOf(Map<String, String> environment, String todo) =>
+    TasukamiConfig.load(environment).doneFile ??
+    TasukamiConfig.defaultDoneFile(todo);
 
 /// Turns off automatic retries of Riverpod: an invalid config or a merge
 /// conflict must be fixed by the user first.
