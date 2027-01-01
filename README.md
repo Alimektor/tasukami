@@ -2,6 +2,10 @@
 
 > A task manager for Android, iOS and computers that keeps tasks in a `TODO.txt` file.
 
+## Install on Android
+
+Download `tasukami-<version>.apk` from [Releases](https://github.com/Alimektor/tasukami/releases) and open it. Android asks to allow installing from this source. The file `.sha256` next to it has its checksum. There are no automatic updates: a new version is installed in the same way, and tasks stay.
+
 ## New Tasks
 
 The round button opens a panel with one field in the TODO.txt format and buttons for dates, a priority and other parts of a task. In `due:` and `t:`, words such as `tomorrow`, `sat` and `+3d` become dates, and `time:6pm` becomes `time:18:00`. **Settings → Tasks → Add Tasks With** replaces the panel with a form.
@@ -84,11 +88,14 @@ A release is signed with a key that is outside of the repository. Without it, `m
     ```
 
 3. Raise the version, see [Versions](#versions).
-4. Build `build/app/outputs/bundle/release/app-release.aab`:
+4. Build `build/app/outputs/bundle/release/app-release.aab` for Google Play, or `build/github/tasukami-<version>.apk` and its checksum for a [release on GitHub](https://github.com/Alimektor/tasukami/releases):
 
     ```bash
     mise run build google-play
+    mise run build github
     ```
+
+Android installs an update only if it has the same key, so never lose it.
 
 The first build also compiles Git libraries with memory pages of 16 KB by `tool/build_git_libraries.sh`: the ones in `git2dart_binaries` are for 4 KB. It needs NDK 28.2.13676358 and CMake from Android Studio.
 

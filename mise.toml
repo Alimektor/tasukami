@@ -2,7 +2,7 @@
 description = "Build the application for an OS (the current one by default)"
 usage = '''
 arg "[os]" help="Target OS" {
-  choices "macos" "linux" "windows" "android" "google-play" "ios"
+  choices "macos" "linux" "windows" "android" "google-play" "github" "ios"
 }
 '''
 run = '''
@@ -12,6 +12,14 @@ set -euo pipefail
 fail() {
     echo "build: ${1}" >&2
     exit 1
+}
+
+# A build for other people can not have the debug key: Android does not install
+# an update with another key. Google Play also does not accept pages of 4 KB.
+prepare_release() {
+    grep -qs '^tasukamiStoreFile=' "${GRADLE_USER_HOME:-${HOME}/.gradle}/gradle.properties" ||
+        fail "set the upload key, see README.md"
+    [[ -d android/app/src/main/jniLibs/arm64-v8a ]] || tool/build_git_libraries.sh
 }
 
 case "$(uname -s)" in
@@ -24,7 +32,7 @@ os="${usage_os:-${current_os}}"
 
 # Flutter can build for Android on any OS, but not for the others.
 case "${os}" in
-    android | google-play) required_os="${current_os}" ;;
+    android | google-play | github) required_os="${current_os}" ;;
     ios) required_os=macos ;;
     *) required_os="${os}" ;;
 esac
@@ -45,11 +53,17 @@ case "${os}" in
     windows) flutter build windows --release ;;
     android) flutter build apk --release ;;
     google-play)
-        # Google Play does not accept the debug key and pages of 4 KB.
-        grep -qs '^tasukamiStoreFile=' "${GRADLE_USER_HOME:-${HOME}/.gradle}/gradle.properties" ||
-            fail "set the upload key, see README.md"
-        [[ -d android/app/src/main/jniLibs/arm64-v8a ]] || tool/build_git_libraries.sh
+        prepare_release
         flutter build appbundle --release
+        ;;
+    github)
+        prepare_release
+        flutter build apk --release
+        version="$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)"
+        apk="tasukami-${version}.apk"
+        mkdir -p build/github
+        cp build/app/outputs/flutter-apk/app-release.apk "build/github/${apk}"
+        (cd build/github && shasum -a 256 "${apk}" | tee "${apk}.sha256")
         ;;
     # The result must be signed before it is installed on a device.
     ios) flutter build ios --release --no-codesign ;;
