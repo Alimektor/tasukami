@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/disconnect_button.dart';
+import 'package:tasukami/error_message.dart';
 import 'package:tasukami/git_access_fields.dart';
+import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/last_commits.dart';
 import 'package:tasukami/share_settings_tile.dart';
 import 'package:tasukami/sync_notifier.dart';
 import 'package:tasukami/sync_setup_page.dart';
-import 'package:tasukami/task_list_provider.dart';
 
 /// Shows the state of synchronization and turns it on and off.
 class SyncSettings extends ConsumerWidget {

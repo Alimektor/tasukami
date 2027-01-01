@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/error_message.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/saved_filters_provider.dart';
-import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami_core/tasukami_core_io.dart';
 
 /// Shares saved filters with other devices and shows whether it is done.

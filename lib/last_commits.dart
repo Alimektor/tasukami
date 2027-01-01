@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/date_label.dart';
+import 'package:tasukami/error_message.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/sync_notifier.dart';
-import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 /// The last commits of the repository, so the user sees what was sent and

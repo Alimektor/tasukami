@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/error_message.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/local_repository.dart';
 import 'package:tasukami/sync_notifier.dart';
-import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami/task_store_provider.dart';
 
 /// Forgets the repository to connect another one, or deletes all tasks if there

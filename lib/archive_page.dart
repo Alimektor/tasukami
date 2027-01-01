@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/archive_provider.dart';
 import 'package:tasukami/cat.dart';
 import 'package:tasukami/date_label.dart';
+import 'package:tasukami/error_message.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/page_body.dart';
 import 'package:tasukami/section_header.dart';

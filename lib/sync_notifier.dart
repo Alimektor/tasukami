@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
+import 'package:tasukami/error_message.dart';
 import 'package:tasukami/git_connection.dart';
 import 'package:tasukami/known_hosts.dart';
 import 'package:tasukami/libgit2_backend.dart';

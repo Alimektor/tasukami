@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tasukami/error_message.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/sync_notifier.dart';
 import 'package:tasukami/task_actions.dart';
-import 'package:tasukami/task_list_provider.dart';
 
 /// Shows the state of synchronization. A tap starts it, or sets it up.
 class SyncRow extends ConsumerWidget {
