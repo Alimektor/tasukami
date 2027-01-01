@@ -37,6 +37,9 @@ class SettingsNotifier extends Notifier<Settings> {
   /// Used by `pinsProvider`.
   static const pins = 'pins';
 
+  /// Used by `tagOrderProvider`.
+  static const draggedTags = 'dragged_tags';
+
   /// Used by `chosenPinProvider`.
   static const lastPin = 'last_pin';
 
@@ -57,6 +60,7 @@ class SettingsNotifier extends Notifier<Settings> {
             knownHosts,
             hasExamples,
             pins,
+            draggedTags,
             lastPin,
             lastQuery,
             hasAskedNotifications,

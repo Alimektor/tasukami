@@ -4,6 +4,7 @@ import 'package:tasukami/chosen_filter.dart';
 import 'package:tasukami/pins_provider.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/side_menu.dart';
+import 'package:tasukami/tag_order.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 import 'support.dart';
@@ -155,5 +156,45 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getSize(chip('Shop')).height, greaterThan(normal));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('drags projects and contexts', (tester) async {
+    await openApp(tester, tasks: 'A +one @x\nB +two @y\nC +three\nD +three\n');
+    await openMenu(tester);
+    expectRows(tester, ['one', 'three', 'two', 'x', 'y']);
+    final height = tester.getSize(row('one')).height;
+    await drag(tester, row('one'), Offset(0, height * 2.2));
+    expectRows(tester, ['three', 'two', 'one', 'x', 'y']);
+    await drag(tester, row('y'), Offset(0, -height * 1.2));
+    expectRows(tester, ['three', 'two', 'one', 'y', 'x']);
+
+    // Without a movement, it is the menu. A new name keeps the place.
+    await tester.longPress(row('two'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, 'Rename'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'zoo');
+    await tester.tap(find.widgetWithText(FilledButton, 'Rename'));
+    await tester.pumpAndSettle();
+    expectRows(tester, ['three', 'zoo', 'one', 'y', 'x']);
+
+    await changeSetting(tester, AppSettings.tagOrder, TagOrder.alphabetical);
+    expectRows(tester, ['one', 'three', 'zoo', 'x', 'y']);
+    await changeSetting(tester, AppSettings.tagOrder, TagOrder.mostTasks);
+    expectRows(tester, ['three', 'one', 'zoo', 'x', 'y']);
+    await changeSetting(tester, AppSettings.tagOrder, TagOrder.dragging);
+    expectRows(tester, ['three', 'zoo', 'one', 'y', 'x']);
+  });
+
+  testWidgets('a project without tasks keeps its place', (tester) async {
+    await openApp(tester, tasks: 'A +one\nB +two\nC +three\n');
+    final order = containerOf(tester).read(tagOrderProvider.notifier);
+    order.move(['+one', '+three', '+two'], 2, 0);
+    order.move(['+two', '+three'], 1, 0);
+    expect(containerOf(tester).read(tagOrderProvider), [
+      '+three',
+      '+one',
+      '+two',
+    ]);
   });
 }

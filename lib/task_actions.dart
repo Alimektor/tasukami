@@ -25,6 +25,7 @@ import 'package:tasukami/tags_sheet.dart';
 import 'package:tasukami/task_choices.dart';
 import 'package:tasukami/task_edit.dart';
 import 'package:tasukami/task_form.dart';
+import 'package:tasukami/tag_order.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami/task_menu.dart';
 import 'package:tasukami_core/tasukami_core.dart';
@@ -289,6 +290,7 @@ class TaskActions {
     if (error == null) {
       _ref.read(pinsProvider.notifier).rename(Pin(tag), Pin(name));
       _ref.read(chosenPinProvider.notifier).rename(Pin(tag), Pin(name));
+      _ref.read(tagOrderProvider.notifier).rename(tag, name);
     }
     final filter = _ref.read(filterProvider);
     if (error == null && filter.query.trim() == conditionOf(tag)) {

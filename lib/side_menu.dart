@@ -13,15 +13,18 @@ import 'package:tasukami/saved_filters_provider.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/sync_row.dart';
+import 'package:tasukami/tag_order.dart';
 import 'package:tasukami/task_actions.dart';
 import 'package:tasukami/task_list_provider.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
-/// Projects or contexts with numbers of tasks left, in the chosen order.
+/// Projects or contexts with numbers of tasks left, in the chosen order. New
+/// ones are after those in the order of dragging, [dragged].
 List<({String tag, int count})> _countTags(
   Iterable<TaskEntry> entries,
   Iterable<Object> Function(TaskItem task) tagsOf,
   TagOrder order,
+  List<String> dragged,
 ) {
   final counts = <String, int>{};
   for (final entry in entries.pending) {
@@ -34,11 +37,18 @@ List<({String tag, int count})> _countTags(
       (tag: tag, count: count),
   ];
   return tags..sort((a, b) {
-    final byCount = order == TagOrder.mostTasks
-        ? b.count.compareTo(a.count)
-        : 0;
-    return byCount != 0
-        ? byCount
+    int place(String tag) {
+      final index = dragged.indexOf(tag);
+      return index == -1 ? dragged.length : index;
+    }
+
+    final result = switch (order) {
+      TagOrder.dragging => place(a.tag).compareTo(place(b.tag)),
+      TagOrder.alphabetical => 0,
+      TagOrder.mostTasks => b.count.compareTo(a.count),
+    };
+    return result != 0
+        ? result
         : a.tag.toLowerCase().compareTo(b.tag.toLowerCase());
   });
 }
@@ -59,6 +69,7 @@ class SideMenu extends ConsumerWidget {
         ref.setting(AppSettings.filterOrder) == FilterOrder.dragging;
     final pins = ref.watch(pinsProvider);
     final order = ref.setting(AppSettings.tagOrder);
+    final dragged = ref.watch(tagOrderProvider);
     final hasCounts = ref.setting(AppSettings.showTagCounts);
 
     _TileAction pinAction(Pin pin) {
@@ -76,30 +87,52 @@ class SideMenu extends ConsumerWidget {
             );
     }
 
+    List<_TileAction> tagActions(String tag) => [
+      pinAction(Pin(tag)),
+      (
+        icon: Icons.edit_outlined,
+        label: texts.rename,
+        onTap: () => _renameTag(context, ref, tag),
+      ),
+    ];
+
+    // The title and the list, which can be dragged.
     List<Widget> tags(
       String title,
       IconData icon,
       Iterable<Object> Function(TaskItem task) tagsOf,
     ) {
-      final tags = _countTags(entries, tagsOf, order);
+      final tags = _countTags(entries, tagsOf, order, dragged);
+      if (tags.isEmpty) return const [];
+      final isDraggable = order == TagOrder.dragging;
+      Widget tile(BuildContext context, int index) {
+        final (:tag, :count) = tags[index];
+        return _FilterTile(
+          key: ValueKey(tag),
+          icon: icon,
+          name: tag.substring(1),
+          pin: Pin(tag),
+          count: hasCounts ? count : null,
+          onChosen: onChosen,
+          actions: tagActions(tag),
+          isDraggable: isDraggable,
+        );
+      }
+
       return [
-        if (tags.isNotEmpty) _Title(title),
-        for (final (:tag, :count) in tags)
-          _FilterTile(
-            icon: icon,
-            name: tag.substring(1),
-            pin: Pin(tag),
-            count: hasCounts ? count : null,
-            onChosen: onChosen,
-            actions: [
-              pinAction(Pin(tag)),
-              (
-                icon: Icons.edit_outlined,
-                label: texts.rename,
-                onTap: () => _renameTag(context, ref, tag),
-              ),
-            ],
-          ),
+        SliverToBoxAdapter(child: _Title(title)),
+        if (isDraggable)
+          DraggableSliver(
+            itemCount: tags.length,
+            itemBuilder: tile,
+            onHold: (index) =>
+                _openActions(context, tagActions(tags[index].tag)),
+            onMove: (from, to) => ref
+                .read(tagOrderProvider.notifier)
+                .move([for (final (:tag, count: _) in tags) tag], from, to),
+          )
+        else
+          SliverList.builder(itemCount: tags.length, itemBuilder: tile),
       ];
     }
 
@@ -190,20 +223,26 @@ class SideMenu extends ConsumerWidget {
                       itemBuilder: filterTile,
                     ),
             ),
+            for (final sliver in [
+              ...tags(
+                texts.projects,
+                Icons.folder_outlined,
+                (task) => task.projects,
+              ),
+              ...tags(
+                texts.contexts,
+                Icons.alternate_email,
+                (task) => task.contexts,
+              ),
+            ])
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                sliver: sliver,
+              ),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
               sliver: SliverList.list(
                 children: [
-                  ...tags(
-                    texts.projects,
-                    Icons.folder_outlined,
-                    (task) => task.projects,
-                  ),
-                  ...tags(
-                    texts.contexts,
-                    Icons.alternate_email,
-                    (task) => task.contexts,
-                  ),
                   const Divider(),
                   const SyncRow(),
                   ListTile(

@@ -1497,7 +1497,7 @@ abstract class Texts {
   /// No description provided for @tagOrderHelp.
   ///
   /// In en, this message translates to:
-  /// **'Also of contexts'**
+  /// **'Also of contexts. To drag, hold one in the side menu'**
   String get tagOrderHelp;
 
   /// No description provided for @tagOrderAlphabetical.

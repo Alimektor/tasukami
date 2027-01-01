@@ -18,7 +18,7 @@ enum TextLines { three, one, all }
 /// The order of projects and contexts.
 enum FilterOrder { dragging, alphabetical, mostTasks }
 
-enum TagOrder { alphabetical, mostTasks }
+enum TagOrder { dragging, alphabetical, mostTasks }
 
 /// Where completed tasks are shown.
 enum DoneTasks { section, archiveView }
@@ -278,10 +278,11 @@ abstract final class AppSettings {
 
   static final tagOrder = ChoiceSetting(
     'tag_order',
-    TagOrder.alphabetical,
+    TagOrder.dragging,
     title: (texts) => texts.tagOrder,
     help: (texts) => texts.tagOrderHelp,
     labels: {
+      TagOrder.dragging: (texts) => texts.filterOrderDragging,
       TagOrder.alphabetical: (texts) => texts.tagOrderAlphabetical,
       TagOrder.mostTasks: (texts) => texts.tagOrderMostTasks,
     },

@@ -403,7 +403,7 @@
   "filterOrderHelp": "To drag, hold a filter in the side menu",
   "filterOrderDragging": "By Dragging",
   "tagOrder": "Order of Projects",
-  "tagOrderHelp": "Also of contexts",
+  "tagOrderHelp": "Also of contexts. To drag, hold one in the side menu",
   "tagOrderAlphabetical": "Alphabetical",
   "tagOrderMostTasks": "Most Tasks First",
   "showTagCounts": "Show Number of Tasks",

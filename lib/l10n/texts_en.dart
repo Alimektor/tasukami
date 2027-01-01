@@ -790,7 +790,8 @@ class TextsEn extends Texts {
   String get tagOrder => 'Order of Projects';
 
   @override
-  String get tagOrderHelp => 'Also of contexts';
+  String get tagOrderHelp =>
+      'Also of contexts. To drag, hold one in the side menu';
 
   @override
   String get tagOrderAlphabetical => 'Alphabetical';
