@@ -1,5 +1,11 @@
 # Changelog #
 
+## 0.1.6 ##
+
+- **Day Plan** in the side menu and next to **Move to today**: choose tasks for today from overdue ones and the ones without a date, and see whether they fit into **Task Rate**. One **Undo** returns all dates.
+- The cat above the list is worried if overdue tasks and tasks for today do not fit.
+- **Task Rate** and **Default Estimate** are the same on all devices if settings are shared. Update the application and `tasu` on all devices: previous versions show a warning about the table `[stats]`.
+
 ## 0.1.5 ##
 
 - Projects and contexts in the side menu can be dragged: hold one of them. **Settings** has the alphabetical order and the one by the number of tasks.
