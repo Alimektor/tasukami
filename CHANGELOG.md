@@ -1,5 +1,12 @@
 # Changelog #
 
+## 0.1.5 ##
+
+- Projects and contexts in the side menu can be dragged: hold one of them. **Settings** has the alphabetical order and the one by the number of tasks.
+- Tasks show Markdown: `**bold**`, `*italic*`, `~~struck~~`, `` `code` `` and `[title](https://dart.dev)`. The file does not change.
+- The identifier on macOS, iOS and Linux is `io.github.alimektor.tasukami`. On macOS, settings of the previous version are not moved automatically.
+- The icon on Windows is the cat.
+
 ## 0.1.4 ##
 
 - Time can be typed in the 12-hour format: `time:6pm` and `time:6:30pm` become `time:18:00` and `time:18:30`.
