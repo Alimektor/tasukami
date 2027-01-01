@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:tasukami/git_connection.dart';
 import 'package:tasukami/libgit2_backend.dart';
 import 'package:tasukami_core/tasukami_core_io.dart';
+import 'package:tasukami_git/backend_checks.dart';
 import 'package:tasukami_git/tasukami_git.dart';
 
 // Merging is checked in tasukami_git. Here the same scenarios check that
@@ -72,6 +73,10 @@ void main() {
     git('', ['init', '--quiet', '--bare', '-b', 'main', 'remote.git']);
   });
   tearDown(() => dir.deleteSync(recursive: true));
+
+  group('does the same as the git program:', () {
+    gitBackendChecks.forEach((name, check) => test(name, () => check(backend)));
+  });
 
   group('synchronization', () {
     setUp(() {
