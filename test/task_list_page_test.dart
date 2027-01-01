@@ -7,7 +7,6 @@ import 'package:tasukami/paw_checkbox.dart';
 import 'package:tasukami/section_header.dart';
 import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
-import 'package:tasukami/task_text.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 import 'support.dart';
@@ -291,15 +290,16 @@ void main() {
     expect(height(), greaterThan(three));
   });
 
-  test('splits links', () {
-    expect(splitLinks('Read https://dart.dev/guides?a=b now'), [
-      (text: 'Read ', link: null),
-      (text: 'dart.dev', link: Uri.parse('https://dart.dev/guides?a=b')),
-      (text: ' now', link: null),
-    ]);
-    for (final text in ['No links', 'http://', 'a:b', '']) {
-      expect(splitLinks(text).map((part) => part.link), everyElement(isNull));
-    }
+  testWidgets('shows Markdown and does not change the file', (tester) async {
+    const text = 'Read **the [guide](https://dart.dev/guides)** `a_b`\n';
+    final store = await open(tester, text);
+    final finder = find.text('Read the guide a_b', findRichText: true);
+    expect(finder, findsOneWidget);
+    expect(find.bySemanticsLabel('Read the guide a_b'), findsOneWidget);
+    await tester.longPress(finder);
+    await tester.pumpAndSettle();
+    expect(finder, findsWidgets);
+    expect(store.text, text);
   });
 
   testWidgets('buttons of the panel change the text', (tester) async {

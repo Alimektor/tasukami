@@ -10,6 +10,8 @@ Every line in the panel is a task, so a whole list can be pasted at once. Then t
 
 After a due date is chosen with a button, the application asks for time. **Skip** leaves only the date.
 
+Markdown inside a line is shown in the list: `**bold**`, `*italic*`, `~~struck~~`, `` `code` `` and `[title](https://dart.dev)`. The file always has the text as it was typed.
+
 ## Filters
 
 The field above the list searches tasks and filters them, similar to Todoist: `(today | overdue) & @work & !+home`. All conditions are described in [tasukami_core](https://pub.dev/packages/tasukami_core). Completed tasks are shown only if the filter contains `done` or `all`.

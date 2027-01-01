@@ -12,6 +12,7 @@ import 'package:tasukami/settings/app_settings.dart';
 import 'package:tasukami/settings_provider.dart';
 import 'package:tasukami/task_actions.dart';
 import 'package:tasukami/task_gestures.dart';
+import 'package:tasukami/task_markdown.dart';
 import 'package:tasukami/task_text.dart';
 import 'package:tasukami/time_label.dart';
 import 'package:tasukami_core/tasukami_core.dart';
@@ -67,6 +68,7 @@ class TaskTile extends ConsumerWidget {
     final color = PriorityColors.of(context).colorOf(task.priority);
     // A task can consist only of tags.
     final title = task.content.value.isEmpty ? entry.line : task.content.value;
+    final name = withoutMarkdown(title);
     final isDetailed =
         ref.setting(AppSettings.taskLayout) == TaskLayout.detailed;
     final details = isDetailed
@@ -105,13 +107,13 @@ class TaskTile extends ConsumerWidget {
                           value: isCompleted,
                           onChanged: () => actions.toggle(entry),
                           color: hasPriority ? color : scheme.outline,
-                          label: Texts.of(context).doneLabel(title),
+                          label: Texts.of(context).doneLabel(name),
                         )
                       : IgnorePointer(
                           child: Checkbox(
                             value: isSelected,
                             onChanged: (_) {},
-                            semanticLabel: title,
+                            semanticLabel: name,
                           ),
                         ),
                   const SizedBox(width: 8),

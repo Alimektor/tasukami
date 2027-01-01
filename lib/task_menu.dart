@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tasukami/l10n/texts.dart';
 import 'package:tasukami/task_choices.dart';
+import 'package:tasukami/task_text.dart';
 import 'package:tasukami_core/tasukami_core.dart';
 
 /// Quick changes of a task, opened with a right click. Any choice is saved at once.
@@ -38,10 +39,9 @@ class TaskMenu extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 8,
           children: [
-            Text(
+            TaskText(
               task.content.value,
               maxLines: 2,
-              overflow: TextOverflow.ellipsis,
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
