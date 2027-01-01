@@ -70,11 +70,11 @@ If a build is broken, run `mise run clean`. It removes `build` with all ready bu
 
 A release is signed with a key that is outside of the repository. Without it, `mise run build android` signs with the debug key: such a build works, but cannot be published.
 
-1. Create the key once, and keep a copy of the file and its passwords. `keytool` is a part of Java, which Android Studio also has:
+1. Create the key once, and keep a copy of the file and its passwords. `keytool` is a part of Java, which Android Studio also has. Its directory is first in `PATH`, because `/usr/bin/keytool` of macOS does not work without a separate Java:
 
     ```bash
     mkdir -p ~/keys
-    export PATH="${PATH}:/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin"
+    export PATH="/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin:${PATH}"
     keytool -genkeypair -v -keystore ~/keys/tasukami-upload.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000
     ```
 
