@@ -1,5 +1,5 @@
 name: tasukami
-description: "A TODO.txt-compliant task manager with a plugin system for extending functionality."
+description: "A task manager for TODO.txt: filters, repeating tasks, a calendar and synchronization using Git."
 publish_to: "none"
 version: 0.1.4+5
 
